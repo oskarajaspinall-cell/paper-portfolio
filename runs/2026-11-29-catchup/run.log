@@ -195,3 +195,69 @@ OK research/ASX-QBE/2026-11-29-evaluation.md Bear case=144 Bull case=136 decisio
 [01:50:25] $ bin/py scripts/valuation.py ASX:QBE --asof 2026-11-29 --eval research/ASX-QBE/2026-11-29-evaluation.md
 [01:50:25] {"out": "research/ASX-QBE/2026-11-29-valuation.md", "used": ["pb_roe", "pe"], "fair_value": {"bear": 9.15, "base": 19.58, "bull": 30.51}, "price": 26.64}
 [01:50:26] == done ASX:QBE
+[01:50:31] == Research batch 01: 6 researched, 0 BUY, 6 AVOID -> reports/research/2026-11-29-batch-01.md; uploaded to GitHub
+[01:50:31] == screened out SWX:SOON: price above base fair value (-41.3%; floor +0%); passes on trend strength (price +30% vs 200-day, FCF yield 4.2%); but the scorecard's measurable parts give 4 points (floor 5): conviction 4 is out of reach (no AI research)
+[01:50:52] == initiate NSE:TMCV
+[01:50:52] $ bin/py scripts/sec_delta.py NSE:TMCV --asof 2026-11-29
+[01:50:52] SKIP NSE:TMCV: not a US listing (SEC filers only)
+[01:50:52] $ claude -p Ticker NSE:TMCV, note type CORE, date 2026-11-29. Reason for review: screen. Facts: source: global core ranking. --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[01:50:59] == initiate SWX:LOGN
+[01:50:59] $ bin/py scripts/sec_delta.py SWX:LOGN --asof 2026-11-29
+[01:50:59] SKIP SWX:LOGN: not a US listing (SEC filers only)
+[01:50:59] $ claude -p Ticker SWX:LOGN, note type CORE, date 2026-11-29. Reason for review: screen. Facts: source: global core ranking. --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[01:51:34] Note: research/NSE-TMCV/2026-11-29.md
+Fact sheet: research/NSE-TMCV/factsheet-2026-11-29.md
+check_docs: OK research/NSE-TMCV/2026-11-29.md type=CORE 1=53 2=133 3=131 4=32 5=56 6=57 total=462
+
+Data gaps and blocked URLs:
+- The fact sheet has no 5-year multiple history, fair value, beta or short interest for TMCV (all [data unavailable]). TMCV is a recently demerged entity.
+- I made no WebFetch calls, so no URLs were blocked.
+- The revenue split by country is [data unavailable] in the note, and the sources I used don't show it.
+- No data conflicts.
+[01:51:34] $ bin/py scripts/check_docs.py note research/NSE-TMCV/2026-11-29.md
+[01:51:34] OK research/NSE-TMCV/2026-11-29.md type=CORE 1=53 2=133 3=131 4=32 5=56 6=57 total=462
+[01:51:34] $ claude -p Ticker NSE:TMCV, date 2026-11-29. Research: research/NSE-TMCV/factsheet-2026-11-29.md, research/NSE-TMCV/2026-11-29.md. Macro snapshot: reports/macro/2026-11-29.md. Write research/NSE-TMCV/2026-11-29-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[01:51:52] research/NSE-TMCV/2026-11-29-macro.md
+OK research/NSE-TMCV/2026-11-29-macro.md macro_weight=context words=129
+[01:51:52] $ bin/py scripts/check_docs.py macro research/NSE-TMCV/2026-11-29-macro.md
+[01:51:52] OK research/NSE-TMCV/2026-11-29-macro.md macro_weight=context words=129
+[01:51:52] $ claude -p Evaluate NSE:TMCV for 2026-11-29: fact sheet research/NSE-TMCV/factsheet-2026-11-29.md, note research/NSE-TMCV/2026-11-29.md, state portfolio/state.json, macro overlay research/NSE-TMCV/2026-11-29-macro.md. Reason for review: screen. Facts: source: global core ranking. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[01:52:02] Note: research/SWX-LOGN/2026-11-29.md
+Fact sheet: research/SWX-LOGN/factsheet-2026-11-29.md
+Check: OK research/SWX-LOGN/2026-11-29.md type=CORE 1=54 2=135 3=124 4=38 5=42 6=42 total=435
+
+Blocked URLs (both WebFetch calls, so the note has no `[company-reported]` figures):
+- https://ir.logitech.com/news-and-events/default.aspx
+- https://www.logitech.com/en-us/investors.html
+
+Data gap: regional revenue mix is marked [data unavailable] in section 1, so any ~10%+ foreign-country exposure is unchecked for the macro overlay.
+
+I picked CRSR, HPQ, GRMN and SONO as peers. There was no sec-delta file because the caller didn't name one.
+[01:52:02] $ bin/py scripts/check_docs.py note research/SWX-LOGN/2026-11-29.md
+[01:52:02] OK research/SWX-LOGN/2026-11-29.md type=CORE 1=54 2=135 3=124 4=38 5=42 6=42 total=435
+[01:52:02] $ claude -p Ticker SWX:LOGN, date 2026-11-29. Research: research/SWX-LOGN/factsheet-2026-11-29.md, research/SWX-LOGN/2026-11-29.md. Macro snapshot: reports/macro/2026-11-29.md. Write research/SWX-LOGN/2026-11-29-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[01:52:21] research/SWX-LOGN/2026-11-29-macro.md
+OK research/SWX-LOGN/2026-11-29-macro.md macro_weight=context words=41
+[01:52:21] $ bin/py scripts/check_docs.py macro research/SWX-LOGN/2026-11-29-macro.md
+[01:52:22] OK research/SWX-LOGN/2026-11-29-macro.md macro_weight=context words=41
+[01:52:22] $ claude -p Evaluate SWX:LOGN for 2026-11-29: fact sheet research/SWX-LOGN/factsheet-2026-11-29.md, note research/SWX-LOGN/2026-11-29.md, state portfolio/state.json, macro overlay research/SWX-LOGN/2026-11-29-macro.md. Reason for review: screen. Facts: source: global core ranking. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[01:52:33] research/NSE-TMCV/2026-11-29-evaluation.md
+OK research/NSE-TMCV/2026-11-29-evaluation.md Bear case=136 Bull case=105 decision=AVOID scorecard=6->3
+
+The decision is AVOID at conviction 3, CORE. The scorecard scored it 6 and the checker passed. No valuation points were possible because the fact sheet has no fair value and no own-history multiples, and the price is just below its 200-day average, so it gets no trend-strength points either.
+
+I set `entry_price` to null because a lower price alone wouldn't fix the problem. The returns look like a cyclical peak and there is no valuation anchor. I didn't read `portfolio/state.json` because an AVOID doesn't need it.
+[01:52:33] $ bin/py scripts/check_docs.py eval research/NSE-TMCV/2026-11-29-evaluation.md
+[01:52:33] OK research/NSE-TMCV/2026-11-29-evaluation.md Bear case=136 Bull case=105 decision=AVOID scorecard=6->3
+[01:52:33] $ bin/py scripts/valuation.py NSE:TMCV --asof 2026-11-29 --eval research/NSE-TMCV/2026-11-29-evaluation.md
+[01:52:33] {"out": "research/NSE-TMCV/2026-11-29-valuation.md", "used": null, "fair_value": {}, "price": 426.8}
+[01:52:34] == done NSE:TMCV
+[01:53:03] research/SWX-LOGN/2026-11-29-evaluation.md
+OK research/SWX-LOGN/2026-11-29-evaluation.md Bear case=141 Bull case=135 decision=AVOID scorecard=7->3
+
+AVOID at conviction 3. The business scores at the top for quality, direction and balance sheet. Valuation earned only 1 point, because the price is above base fair value and the 12-month change is negative. The regional revenue mix is unavailable, so country exposure is still unchecked. The entry price of 68.15 is base fair value less 15%. Python recalculates the watched entry level anyway.
+[01:53:03] $ bin/py scripts/check_docs.py eval research/SWX-LOGN/2026-11-29-evaluation.md
+[01:53:04] OK research/SWX-LOGN/2026-11-29-evaluation.md Bear case=141 Bull case=135 decision=AVOID scorecard=7->3
+[01:53:04] $ bin/py scripts/valuation.py SWX:LOGN --asof 2026-11-29 --eval research/SWX-LOGN/2026-11-29-evaluation.md
+[01:53:04] {"out": "research/SWX-LOGN/2026-11-29-valuation.md", "used": ["dcf", "ev_ebitda"], "fair_value": {"bear": 35.86, "base": 80.18, "bull": 102.97}, "price": 86.56}
+[01:53:05] == done SWX:LOGN
