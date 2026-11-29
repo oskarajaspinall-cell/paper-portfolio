@@ -519,3 +519,105 @@ SKIPPED initiation SWX:LOGN: claude -p Ticker SWX:LOGN, note type CORE, date 202
 You've hit your session limit · resets 1:10am (Europe/London)
 SKIPPED initiation SWX:SOON: claude -p Ticker SWX:SOON, note type CORE, date 2026-11-28. Reason for review: screen. Facts: source: weekly screen. --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text exited 1: You've hit your session limit · resets 1:10am (Europe/London)
 == research phase done (11 evaluations); trades: weekly_run.py --phase trade --asof 2026-11-28
+$ bin/py scripts/portfolio.py submit runs/2026-11-28/requests-mechanical.json --asof 2026-11-28 --save runs/2026-11-28/submit-mechanical.json
+{
+ "cash_before_usd": 2582.8754595476416,
+ "cash_after_usd": 4037.74,
+ "applied": [
+  {
+   "side": "TRIM",
+   "ticker": "JKHY",
+   "type": "CORE",
+   "shares": 8,
+   "fill_price": 182.0399932861328,
+   "currency": "USD",
+   "fill_close_date": "2026-11-27",
+   "gross_usd": 1456.32,
+   "costs_usd": 1.46,
+   "cash_change_usd": 1454.86,
+   "reason": "mechanical conviction 3 sizing: below the buy bar (4), so held at no more than its conviction size 4.5% (now 5.9%)"
+  }
+ ],
+ "rejected": [],
+ "warnings": [
+  "cash 3.8% vs a 1.5% reserve (residual (bottom-up) regime)"
+ ],
+ "dry_run": false
+}
+$ claude -p Evaluation files: research/HKG-9999/2026-11-28-evaluation.md research/DECK/2026-11-28-evaluation.md research/GDDY/2026-11-28-evaluation.md research/INTU/2026-11-28-evaluation.md research/EPA-MC/2026-11-28-evaluation.md research/FTNT/2026-11-28-evaluation.md research/GFF/2026-11-28-evaluation.md research/STO-CAMX/2026-11-28-evaluation.md research/SHA-603268/2026-11-28-evaluation.md research/CTAS/2026-11-28-evaluation.md research/NSE-SOLARINDS/2026-11-28-evaluation.md. Date 2026-11-28. Write the requests to runs/2026-11-28/requests-decisions.json and submit with --at-market --save runs/2026-11-28/submit.json (decided trades fill now at the live price where the market is open, else at the next open). Cash strategy: reports/regime/2026-11-28.md (new buys can't take cash below the reserve; if one would, it must name the holding it replaces and why). --agent portfolio-manager --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/portfolio.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(runs/**),Edit(portfolio/requests-*.json),Edit(logs/dry-run-requests-*.json) --output-format text
+| Ticker | Decision | Type | Conviction |
+|---|---|---|---|
+| HKG:9999 | ADD | CORE | 4 |
+| DECK | HOLD | CORE | 4 |
+| GDDY | HOLD | CORE | 4 |
+| INTU | HOLD | CORE | 4 |
+| EPA:MC | AVOID (no trade) | CORE | 3 |
+| FTNT | AVOID (no trade) | CORE | 3 |
+| GFF | AVOID (no trade) | CORE | 2 |
+| STO:CAMX | AVOID (no trade) | CORE | 3 |
+| SHA:603268 | AVOID (no trade) | CORE | 2 |
+| CTAS | AVOID (no trade) | CORE | 3 |
+| NSE:SOLARINDS | AVOID (no trade) | CORE | 3 |
+
+This was a live run, not a dry run. The submit call exited cleanly, and the saved output is in `runs/2026-11-28/submit.json`.
+
+```json
+{
+ "mode": "at_market",
+ "placed": [{"id": "2026-11-28-1", "ticker": "HKG:9999", "action": "ADD", "type": "CORE", "est_shares": 49, "est_price": 167.6, "est_currency": "HKD", "est_usd": 1047.8, "replaces": null}],
+ "applied": [
+  {"side": "HOLD", "ticker": "DECK", "type": "CORE"},
+  {"side": "HOLD", "ticker": "GDDY", "type": "CORE"},
+  {"side": "HOLD", "ticker": "INTU", "type": "CORE"}
+ ],
+ "rejected": [],
+ "warnings": ["cash 3.8% vs a 1.5% reserve (residual (bottom-up) regime)"],
+ "filled_now": [],
+ "queued_for_next_open": [{"id": "2026-11-28-1", "ticker": "HKG:9999", "action": "ADD", "est_shares": 49, "est_usd": 1047.8}],
+ "dry_run": false
+}
+```
+
+- **Filled now:** nothing. The HKG:9999 ADD (49 shares, about $1,048) is queued for the next Hong Kong open because that market is closed.
+- **Holds recorded:** DECK, GDDY and INTU have their refreshed theses, triggers and conviction recorded. No trades.
+- **Rejected:** nothing. The one warning is that cash is 3.8% against the 1.5% floor.
+- **AVOIDs:** the seven AVOIDs generated no trade requests.
+$ bin/py scripts/funding_queue.py review --weekly --asof 2026-11-28
+{
+ "resubmitted": [],
+ "started": [],
+ "topped_up": [],
+ "dropped": [],
+ "waiting": [],
+ "added_topups": [],
+ "cash_telemetry": {
+  "date": "2026-11-28",
+  "cash_pct": 2.84,
+  "available_cash_pct": 1.34,
+  "open_core_topup_reserve_pct": 0,
+  "available_tactical_cap_pct": 1.34,
+  "starters_waiting": 0,
+  "starters_blocked_by_cap": 0,
+  "regime_stress": 37.8
+ }
+}
+$ bin/py scripts/funding_queue.py auto-swap --asof 2026-11-28 --out runs/2026-11-28/requests-auto-swap.json
+{"auto_swaps": []}
+$ bin/py scripts/funding_queue.py brief --asof 2026-11-28 --out runs/2026-11-28/funding-queue.md
+nothing waiting
+$ bin/py scripts/decision_log.py record research/HKG-9999/2026-11-28-evaluation.md research/DECK/2026-11-28-evaluation.md research/GDDY/2026-11-28-evaluation.md research/INTU/2026-11-28-evaluation.md research/EPA-MC/2026-11-28-evaluation.md research/FTNT/2026-11-28-evaluation.md research/GFF/2026-11-28-evaluation.md research/STO-CAMX/2026-11-28-evaluation.md research/SHA-603268/2026-11-28-evaluation.md research/CTAS/2026-11-28-evaluation.md research/NSE-SOLARINDS/2026-11-28-evaluation.md --asof 2026-11-28
+recorded 0 decision(s); 911 total
+$ bin/py scripts/decision_log.py update --asof 2026-11-28
+{"rows": 911, "notes": []}
+$ bin/py scripts/portfolio.py stamp --asof 2026-11-28
+last_scan = 2026-11-28
+$ bin/py scripts/risk.py report --asof 2026-11-28
+OK reports/risk/2026-11-28.md sigma_p=19.492769193920168
+$ bin/py scripts/attribution.py report --asof 2026-11-28
+OK reports/attribution/2026-11-28.md excess=0.09978519856742396
+$ bin/py scripts/calibration.py --asof 2026-11-28
+OK reports/calibration/2026-11-28.md gate_met=False offset=0 share_4plus=8.0
+$ bin/py scripts/weekly_report.py --asof 2026-11-28 --run runs/2026-11-28
+reports/weekly/2026-11-28.md
+$ bin/py scripts/dashboard.py
+docs/index.html
