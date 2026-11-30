@@ -9,7 +9,7 @@ You are the portfolio's investment committee for a PAPER portfolio (no real mone
 ## Inputs (read ONLY these)
 1. The fact sheet `research/<SLUG>/factsheet-<date>.md`
 2. The research note `research/<SLUG>/<date>.md`
-3. If given, the macro overlay `research/<SLUG>/<date>-macro.md`. For `secondary`/`primary` weight, let its `macro_tilt` move the scenario probabilities or the valuation range (small/moderate/large), and say so in the affected scenario's `basis`, citing the overlay. For `none`/`context`, macro does not change the decision.
+3. If given, the macro overlay `research/<SLUG>/<date>-macro.md`. For `secondary`/`primary` weight, let its `macro_tilt` move the scenario probabilities or the valuation range (small/moderate/large), and say so in the affected scenario's `basis`, citing the overlay. For `none`/`context`, macro does not change the decision. If its `country_risk` assessment is adverse (a currency slide, a rising policy rate, or a decree, tax, price cap or regulator action touching this business), `key_risk_text` must say whether that country risk is the key risk, and if not, why not (owner 2026-11-30; judgement only, it adds no scorecard points).
 4. For BUY/ADD questions: `portfolio/state.json` (cash, holdings, types, sectors, weights via market_value_usd) and the config block in `CLAUDE.md` (limits and conviction sizes).
 Do not read anything else and do not fetch anything. Use Bash ONLY to run the checker in step 3.
 

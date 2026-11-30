@@ -28,7 +28,7 @@ Token efficiency is a design requirement: Python scripts do all data work and ar
 ## Investment approach
 - **Position size** (design by Claude 2026-10-16): a core position's target is its conviction size scaled by its own volatility (x0.6–1.4 against the core holdings' median, `[core].vol_*`), set at entry and stored as `target_pct`; existing positions keep their size until an ADD/TRIM. A scale-up stops at the room above the cash reserve and never goes below the plain conviction size (2026-10-17).
 - **Only high conviction is bought**: a BUY or ADD (core or tactical) needs conviction >= `min_buy_conviction` (4). Anything less is AVOID (new names) or HOLD (holdings).
-- **Country risk** (owner request 2026-11-08): when a company earns a material share of its business in a country other than its home market (especially an emerging market), the `macro-overlay` must check that country: its currency against the reporting currency (FRED, `[macro].fred_series`), the local policy rate's direction (central bank) and any recent or coming election, regulation or court ruling (official sources, and the company's own releases on its domain; wire services block automated reads, so an event no official or company source confirms is marked unverified). It records this as `country_risk` in the overlay; the evaluator weighs it in the bear case. The researcher states the revenue mix by country/region in "1. Business" when one foreign country is ~10%+.
+- **Country risk** (owner request 2026-11-08): when a company earns a material share of its business in a country other than its home market (especially an emerging market), OR its home market has a country risk premium of 1%+ (`[valuation.country_risk_premium]` by financials currency; owner 2026-11-30, enforced by `check_docs.py macro`), the `macro-overlay` must check that country: its currency against the reporting currency (FRED, `[macro].fred_series`), the local policy rate's direction (central bank) and any recent or coming election, regulation or court ruling (official sources, and the company's own releases on its domain; wire services block automated reads, so an event no official or company source confirms is marked unverified). It records this as `country_risk` in the overlay; the evaluator weighs it in the bear case. The researcher states the revenue mix by country/region in "1. Business" when one foreign country is ~10%+.
 - **Recent direction** (owner request 2026-11-08): fact sheets add a rolling-12-month table (ROIC, ROCE, operating and FCF margin: latest TTM vs a year earlier, and the 2-year high) from the site's `?p=trailing` statements, plus a **Direction change** line when the last year contradicts the 5-year trend, falls 2pp+, or sits 2pp+ below the 2-year high. The evaluator must address it rather than call a metric "rising" on fiscal-year endpoints alone.
 - **Evaluation safeguards** (owner-approved 2026-11-09, after OKE flipped AVOID 3 -> BUY 4 on the same fact sheet):
   1. *Neutral prompts*: callers pass only a reason code (`screen | recheck | tripwire | entry_hit | dip | owner_request`) and plain facts (`weekly_run.reason_text`, enforced by `check_reason`); how each reason is handled lives in `.claude/agents/*.md`.
@@ -420,12 +420,18 @@ fred_series = [
   { id = "DEXBZUS", label = "Brazilian reais per US dollar" },
   { id = "DEXMXUS", label = "Mexican pesos per US dollar" },
   { id = "DEXINUS", label = "Indian rupees per US dollar" },
+  # 2026-11-30 (owner): markets we hold or research that had no currency series (Richter's forint is OECD monthly)
+  { id = "DEXKOUS", label = "South Korean won per US dollar" },
+  { id = "DEXTAUS", label = "Taiwan dollars per US dollar" },
+  { id = "DEXSZUS", label = "Swiss francs per US dollar" },
+  { id = "CCUSMA02HUM618N", label = "Hungarian forints per US dollar (monthly average)" },
 ]
 # Banco Central do Brasil SGS series (official API, daily; replaces FRED's monthly Brazil rate, owner request 2026-11-08)
 bcb_series = [{ code = 432, label = "Brazil Selic target rate, %" }]
 official_sources = ["fred.stlouisfed.org", "federalreserve.gov", "ecb.europa.eu", "bankofengland.co.uk", "ons.gov.uk",
                     "bls.gov", "bea.gov", "pbc.gov.cn", "stats.gov.cn", "hkma.gov.hk",
-                    "bcb.gov.br", "ibge.gov.br", "tse.jus.br", "gov.br", "banxico.org.mx", "rbi.org.in", "boj.or.jp"]
+                    "bcb.gov.br", "ibge.gov.br", "tse.jus.br", "gov.br", "banxico.org.mx", "rbi.org.in", "boj.or.jp",
+                    "mnb.hu", "bok.or.kr", "cbc.gov.tw", "sama.gov.sa", "snb.ch", "rba.gov.au", "bankofcanada.ca"]
 max_fetches = 3                   # official pages the macro-overlay agent may read per stock
 
 [agents]

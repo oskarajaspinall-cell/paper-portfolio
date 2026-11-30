@@ -842,3 +842,17 @@ def test_research_phase_then_trade_phase(fake_repo, monkeypatch):
     assert seen == ["portfolio-manager"] and not any("weekly_scan.py" in c for c in calls)
     assert any("decision_log.py record" in c and "TRIG" in c for c in calls)
     assert not (run / "evals.json").exists() and (run / "evals-traded.json").exists()   # never trades twice
+
+
+def test_check_macro_home_market_country_risk(real_cfg, tmp_path):
+    """2026-11-30 (owner): a home market with a 1%+ country risk premium needs the country check too (Yifeng)."""
+    from check_docs import check_macro, home_currency
+    ctx = macro_md(macro_weight="context", dominant_chain=None, refresh_triggers=None)
+    assert any("country_risk is required" in e for e in check_macro(ctx, real_cfg, "CNY")[0])
+    ok = {"country": "China", "exposure": "home market, all revenue", "assessment": "stable"}
+    assert check_macro(macro_md(macro_weight="context", dominant_chain=None, refresh_triggers=None, country_risk=ok),
+                       real_cfg, "CNY")[0] == []
+    assert check_macro(ctx, real_cfg, "USD")[0] == [] and check_macro(ctx, real_cfg, "EUR")[0] == []
+    (tmp_path / "factsheet-2026-11-28.md").write_text("Sector: X · Price ccy: HKD · Financials ccy: CNY · Market cap")
+    (tmp_path / "factsheet-2026-12-05.md").write_text("Price ccy: USD")
+    assert home_currency(tmp_path / "2026-11-28-macro.md") == "CNY"   # the fact sheet of that date, not a later one

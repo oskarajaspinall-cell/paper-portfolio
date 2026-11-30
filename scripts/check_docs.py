@@ -541,7 +541,16 @@ def override_problems(ovs) -> list[str]:
 MACRO_WEIGHTS = ("none", "context", "secondary", "primary")
 
 
-def check_macro(md: str, cfg: dict) -> tuple[list[str], dict]:
+def home_currency(macro_path: Path) -> str | None:
+    """Financials (else price) currency from the latest fact sheet next to a macro file, on or before its date."""
+    date = macro_path.name[:10]
+    sheets = [f for f in sorted(macro_path.parent.glob("factsheet-*.md")) if f.name[10:20] <= date]
+    m = re.search(r"Financials ccy: (\w+)", sheets[-1].read_text()) if sheets else None
+    m = m or (re.search(r"Price ccy: (\w+)", sheets[-1].read_text()) if sheets else None)
+    return m.group(1) if m else None
+
+
+def check_macro(md: str, cfg: dict, ccy: str | None = None) -> tuple[list[str], dict]:
     errs = []
     heads = [h for h, _ in sections(md)]
     if heads != ["Assessment", "Overlay"]:
@@ -579,6 +588,10 @@ def check_macro(md: str, cfg: dict) -> tuple[list[str], dict]:
         errs.append(f"a {w} assessment should be ~2 sentences, plus the country risk when there is one "
                     f"(got {counts['words']} words)")
     cr = d.get("country_risk")
+    import valuation as V  # 2026-11-30 (owner): the home market counts when its country risk premium is 1%+
+    if cr is None and ccy and V.country_risk(ccy, cfg.get("valuation", {})) >= 0.01:
+        errs.append(f"country_risk is required: the company reports in {ccy} (country risk premium 1%+), so its "
+                    "home market gets the Step 0 check")
     if cr is not None:  # owner request 2026-11-08
         if not isinstance(cr, dict) or not all(str(cr.get(k, "")).strip() for k in ("country", "exposure", "assessment")):
             errs.append("country_risk needs country, exposure and assessment (plus currency, policy_rate, politics "
@@ -640,7 +653,7 @@ def main(argv=None) -> int:
         if sheets:
             errs += note_number_problems(md, _sources_for(path, False)[0])
     elif a.kind == "macro":
-        errs, counts = check_macro(md, load_config())
+        errs, counts = check_macro(md, load_config(), home_currency(Path(a.path)))
     elif a.kind == "short":
         errs, counts = check_short(md, load_config())
     elif a.kind == "regime":  # reports/regime/<date>-view.md, checked against reports/regime/<date>.json
