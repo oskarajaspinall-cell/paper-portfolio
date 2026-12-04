@@ -36,7 +36,8 @@ def kind_of(reason: str) -> tuple[str, str]:
     m = re.match(r"replaced by (\S+?):\s", reason or "")
     if m:
         return "swap", m.group(1)
-    return ("sizing" if (reason or "").startswith("conviction 3 sizing") else "research"), ""
+    # 2026-12-05: weekly-run trims read "mechanical conviction 3 sizing: ..." (JKHY 2026-11-28 was logged as research)
+    return ("sizing" if re.search(r"\bconviction \d sizing", reason or "") else "research"), ""
 
 
 def usd_price(r: dict) -> float:
@@ -52,8 +53,9 @@ def rebuild(ledger: list[dict], old: list[dict], mkt) -> list[dict]:
         if t["side"] not in ("TRIM", "SELL"):
             continue
         key = (t["date"], t["ticker"], t["side"])
-        if key in keep:
-            rows.append(keep[key])
+        if key in keep:  # keeps its filled outcomes; the kind is re-read so a classifier fix reaches old rows
+            kind, rep = kind_of(t.get("reason", ""))
+            rows.append({**keep[key], "kind": kind, "replaced_by": rep})
             continue
         kind, rep = kind_of(t.get("reason", ""))
         rows.append({"date": t["date"], "ticker": t["ticker"], "type": t["type"], "decision": t["side"],

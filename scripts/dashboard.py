@@ -305,7 +305,7 @@ def funnel(decisions: list[dict], ledger: list[dict], today: str) -> dict:
 
 
 def attention(pending: list[dict], holdings: list[dict], entry_hits: list[dict], watch: list[dict], queue: list,
-              min_buy: int) -> list[dict]:
+              min_buy: int, dip_hits: list[dict] | None = None) -> list[dict]:
     """The short list of things worth a look today, each with the tab that shows it."""
     out = []
     for o in pending:
@@ -318,6 +318,8 @@ def attention(pending: list[dict], holdings: list[dict], entry_hits: list[dict],
                                                     f"(held as {h['conviction']}); not applied to the position yet"})
     if entry_hits:
         out.append({"page": "pipeline", "text": "Entry price hit, waiting for re-research: " + ", ".join(h["ticker"] for h in entry_hits)})
+    if dip_hits:  # 2026-12-05: the daily report lists them, the attention box didn't
+        out.append({"page": "pipeline", "text": "Unusual fall (dip radar), waiting for re-research: " + ", ".join(h["ticker"] for h in dip_hits)})
     skipped = [r["ticker"] for r in watch if r.get("skipped_hit_date")]
     if skipped:
         out.append({"page": "pipeline", "text": "Hit skipped (too far from a 4 at any price): " + ", ".join(skipped)})
@@ -536,7 +538,8 @@ def build_data(live: bool = True) -> dict:
                                 for o in state.get("pending", [])], hold,
                                [h for h in state.get("entry_hits") or []  # still unresearched (the same test as the loop and weekly run)
                                 if h["ticker"] not in state.get("holdings", {}) and not entry_watch.researched_since(h)], all_watch,
-                               state.get("funding_queue") or [], int(cfg["core"].get("min_buy_conviction", 4))),
+                               state.get("funding_queue") or [], int(cfg["core"].get("min_buy_conviction", 4)),
+                               [h for h in state.get("dip_hits") or [] if not entry_watch.researched_since(h)]),
         "funnel": funnel(decisions, all_ledger, today),
         "scoreboard": {"asof": cal.get("asof"), "by_conviction": cal.get("by_conviction") or {}, "by_points": cal.get("by_points") or {}},
         "health": health(ROOT / "logs", today),

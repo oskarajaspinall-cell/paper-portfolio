@@ -36,6 +36,7 @@ def test_attention_lists_what_is_waiting():
     assert "BUY T" in text and "CI:" in text and "OTIS" not in text and "re-research: X" in text
     assert "skipped" in text and "S" in text and "Within 2% of entry price: N" in text and "1 conviction-4" in text
     assert D.attention([], [], [], [], [], 4) == []
+    assert "HKG:1024" in D.attention([], [], [], [], [], 4, [{"ticker": "HKG:1024"}])[0]["text"]
 
 
 def test_health_reads_the_last_run_and_problem_lines(tmp_path):

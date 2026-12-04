@@ -22,6 +22,7 @@ def led(date, t, side, px, reason="", shares=10):
 def test_kind_from_real_ledger_reasons():
     assert X.kind_of("replaced by HKG:0291: Adding this name would take China/HK") == ("swap", "HKG:0291")
     assert X.kind_of("conviction 3 sizing: below the buy bar (4)") == ("sizing", "")
+    assert X.kind_of("mechanical conviction 3 sizing: below the buy bar (4)") == ("sizing", "")
     assert X.kind_of("The quality thesis holds, but") == ("research", "")
 
 
