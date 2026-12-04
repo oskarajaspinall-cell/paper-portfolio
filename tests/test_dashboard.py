@@ -84,3 +84,23 @@ def test_review_items_have_a_status_each():
     items = D.review_items([{"date": "2026-11-17", "decision": "BUY", "ticker": "RELY", "excess_1m": ""}], "2026-11-18")
     assert len(items) == 10 and all(i["status"] and i["question"] and i["decides"] for i in items)
     assert "RELY" in items[1]["status"] and items[0]["status"].startswith("first one-month results")
+
+
+def test_stock_vs_index_replays_the_same_dollars():
+    from dashboard import stock_vs_index
+    ledger = [
+        {"date": "2026-10-01", "ticker": "A", "side": "BUY", "cash_change_usd": "-1000"},
+        {"date": "2026-10-10", "ticker": "A", "side": "TRIM", "cash_change_usd": "600"},
+        {"date": "2026-10-15", "ticker": "A", "side": "DIVIDEND", "cash_change_usd": "10"},
+        {"date": "2026-10-01", "ticker": "B", "side": "BUY", "cash_change_usd": "-500"},
+        {"date": "2026-10-10", "ticker": "B", "side": "SELL", "cash_change_usd": "450"},
+    ]
+    state = {"holdings": {"A": {"market_value_usd": 700.0}}, "receivables": [{"ticker": "A", "net_usd": 5}]}
+    spy = {"2026-10-01": 100.0, "2026-10-10": 120.0, "2026-10-20": 110.0}
+    rows = {r["ticker"]: r for r in stock_vs_index(ledger, state, spy, None)}
+    a = rows["A"]
+    # ours: -1000 + 600 + 10 + 700 + 5 = 315; index: 10 units bought, 5 sold at 120 -> 5 left x 110 = 550, cash -400 -> 150
+    assert (a["held"], a["invested"], a["gain"], a["vs_spy"], a["vs_vt"]) == (True, 1000, 315, 165, None)
+    b = rows["B"]
+    # ours: -50; index: 5 units, 3.75 sold at 120 -> 1.25 x 110 = 137.5, cash -50 -> 87.5
+    assert (b["held"], b["gain"], b["vs_spy"]) == (False, -50, -137.5)

@@ -176,6 +176,45 @@ def add_world(ser: list[dict], closes: dict | None) -> None:
         p["world"] = c / base * 100 if c else None
 
 
+def stock_vs_index(ledger: list[dict], state: dict, spy: dict, vt: dict | None) -> list[dict]:
+    """Owner request 2026-12-05: each stock bought (sold ones too) against the same money put into the S&P 500 / VT
+    on the same dates. Our gain = every ledger cash flow (buys -, sells/trims/dividends +) + today's value + dividends
+    still due. Index gain = the same buys and sells replayed in the index at the close on or before each date
+    (dividend rows are not replayed). `spy` / `vt`: {date: close}, dividends included."""
+    def close(c, d):
+        ds = [x for x in c if x <= d]
+        return c[max(ds)] if ds else None
+    due = {}
+    for r in state.get("receivables") or []:
+        due[r.get("ticker")] = due.get(r.get("ticker"), 0) + float(r.get("net_usd") or 0)
+    rows = {}
+    for r in ledger:
+        if r.get("side") not in ("BUY", "ADD", "TRIM", "SELL", "DIVIDEND"):
+            continue
+        rows.setdefault(r["ticker"], []).append(r)
+    out = []
+    for t, rs in rows.items():
+        h = state["holdings"].get(t)
+        flows = [(r["date"], r["side"], float(r.get("cash_change_usd") or 0)) for r in rs]
+        invested = -sum(c for _, side, c in flows if side in ("BUY", "ADD"))
+        gain = sum(c for *_, c in flows) + (h["market_value_usd"] if h else 0) + due.get(t, 0)
+        rel = {}
+        for k, c in (("spy", spy), ("vt", vt)):
+            if not c:
+                rel[k] = None
+                continue
+            units = cash = 0.0
+            for d, side, cf in flows:
+                if side == "DIVIDEND" or not close(c, d):
+                    continue
+                units -= cf / close(c, d)
+                cash += cf
+            rel[k] = round(gain - (cash + units * c[max(c)]), 2)
+        out.append({"ticker": t, "held": bool(h), "invested": round(invested, 2), "gain": round(gain, 2),
+                    "vs_spy": rel["spy"], "vs_vt": rel["vt"]})
+    return sorted(out, key=lambda r: -(r["vs_spy"] or 0))
+
+
 REVIEW_DATE = "early January 2027"
 SCORECARD_FROM = "2026-11-08"  # scorecard-era decisions: their first one-month results arrive from 2026-12-08
 
@@ -403,6 +442,13 @@ def build_data(live: bool = True) -> dict:
         wc = weekly_report.world_closes()
     add_world(ser, wc)
     all_ledger = _csv(port / "ledger.csv")
+    spy_c, div0 = {}, None
+    for v in vals:  # SPY close plus its dividends since the start, as the chart's S&P line
+        if v.get("spy_close") not in ("", None):
+            dv = float(v["spy_div_cum"]) if v.get("spy_div_cum") not in ("", None) else None
+            div0 = dv if div0 is None and dv is not None else div0
+            spy_c[v["date"]] = float(v["spy_close"]) + ((dv or 0) - (div0 or 0) if dv is not None else 0)
+    stock_excess = [{**r, "name": names.get(r["ticker"], "")} for r in stock_vs_index(all_ledger, state, spy_c, wc)]
     ledger = all_ledger[-25:][::-1]
     decisions = _csv(port / "decisions.csv")
     today = dt.date.today().isoformat()
@@ -538,6 +584,7 @@ def build_data(live: bool = True) -> dict:
                                                                   "mcr_pct", "risk_share_pct", "flag")}
                                           for r in risk["rows"]), key=lambda r: -(r["risk_share_pct"] or 0))},
         "attribution": attr if attr and not attr.get("note") else None,
+        "stock_excess": stock_excess,
         "funding_queue": fq,
         "dip": dip and {"asof": dip["asof"], "watched": len(dip["assessed"]), "hits": [h["ticker"] for h in dip["hits"]],
                         "no_data": len(dip.get("failed") or []),
@@ -641,7 +688,9 @@ __DAILY__
 <div class="legend"><span><span class="sw" style="background:var(--s1)"></span>Share of portfolio risk</span><span><span class="sw" style="background:var(--axis)"></span>Share of invested money</span></div>
 <div id="risk"></div><div class="sub" id="corrPairs"></div><details><summary>Show as a table</summary><div class="tw"><table id="riskTable"></table></div></details></section>
 <section class="card"><h2>Where the excess return came from</h2><div class="sub" id="attrSub"></div><div class="tiles" id="attrTiles"></div>
-<div class="tw" style="margin-top:12px"><table id="attrTable"></table></div></section></div>
+<div class="tw" style="margin-top:12px"><table id="attrTable"></table></div>
+<h3 style="margin:18px 0 4px;font-size:15px">By stock: gain against the same money in the index</h3><div class="sub" id="stockExSub"></div>
+<div class="tw" style="margin-top:8px"><table id="stockExTable"></table></div></section></div>
 </div>
 <div class="page" data-page="pipeline">
 <section class="card"><h2>Pending orders</h2><div class="sub">Decided trades fill at the next opening price of their own market; every rule is checked again at that price. The 21:30 UK job records the fills.</div><div class="tw"><table id="pending"></table></div></section>
@@ -840,9 +889,17 @@ function riskBars(){const box=$('risk');box.replaceChildren();const R=D.risk;
    tile('Stock picking (selection)',p2(A.selection),'our stocks vs their sector',cls(A.selection)),
    tile('Interaction',p2(A.interaction),'overweight where we also picked well (or not)',cls(A.interaction)));
   const rows=Object.entries(A.sectors).map(([s,e])=>({s,...e,t:e.allocation+e.selection+e.interaction})).filter(r=>r.wp_avg>0||Math.abs(r.t)>5e-5).sort((a,b)=>Math.abs(b.t)-Math.abs(a.t));
-  table('attrTable',[{h:'Sector',f:r=>r.s},{h:'Our weight',n:1,f:r=>(r.wp_avg*100).toFixed(1)+'%'},{h:'Index',n:1,f:r=>(r.wb*100).toFixed(1)+'%'},
-   {h:'Allocation',n:1,f:r=>p2(r.allocation),c:r=>cls(r.allocation)},{h:'Selection',n:1,f:r=>p2(r.selection),c:r=>cls(r.selection)},
-   {h:'Interaction',n:1,f:r=>p2(r.interaction),c:r=>cls(r.interaction)},{h:'Total',n:1,f:r=>p2(r.t),c:r=>cls(r.t)}],rows,'');}}
+  table('attrTable',[{h:'Sector',f:r=>r.s},{h:'Total',n:1,f:r=>p2(r.t),c:r=>cls(r.t)},
+   {h:'Selection',n:1,f:r=>p2(r.selection),c:r=>cls(r.selection)},{h:'Allocation',n:1,f:r=>p2(r.allocation),c:r=>cls(r.allocation)},
+   {h:'Interaction',n:1,f:r=>p2(r.interaction),c:r=>cls(r.interaction)},
+   {h:'Our weight',n:1,f:r=>(r.wp_avg*100).toFixed(1)+'%'},{h:'Index',n:1,f:r=>(r.wb*100).toFixed(1)+'%'}],rows,'');}}
+{const R=D.stock_excess||[],usd=x=>x==null?'n/a':(x<0?'−$':'+$')+Math.abs(Math.round(x)).toLocaleString('en-US'),
+  sum=k=>R.some(r=>r[k]==null)?null:R.reduce((a,r)=>a+r[k],0);
+ if(!R.length){$('stockExSub').textContent='Appears after the first buy.';}
+ else{$('stockExSub').textContent=`Each stock we bought (sold ones too) against putting the same dollars into the S&P 500 or global shares (VT) on the same dates, to the latest close. Stock picks ${usd(sum('vs_spy'))} vs the S&P 500 · ${usd(sum('vs_vt'))} vs VT. The table above compares sectors with a sector-weighted S&P 500, so its total differs; the rest of the gap is cash held while the market moved, and costs.`;
+  table('stockExTable',[{h:'Stock',f:r=>r.ticker},{h:'vs S&P 500',n:1,f:r=>usd(r.vs_spy),c:r=>cls(r.vs_spy)},
+   {h:'vs VT',n:1,f:r=>usd(r.vs_vt),c:r=>cls(r.vs_vt)},{h:'Our gain',n:1,f:r=>usd(r.gain),c:r=>cls(r.gain)},
+   {h:'Invested',n:1,f:r=>'$'+Math.round(r.invested).toLocaleString('en-US')},{h:'',f:r=>r.held?'held':'sold'}],R,'',{limit:50});}}
 {let r0='All';try{r0=localStorage.getItem('chartRange')||r0}catch(e){}RANGE=RANGES.some(([r])=>r===r0)?r0:'All';
  document.querySelectorAll('.rng').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.r===RANGE)));}
 setTab();
