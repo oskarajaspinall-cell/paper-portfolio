@@ -688,6 +688,19 @@ class Engine:
             if not isinstance(c, int) or not 1 <= c <= 5:
                 raise Reject("SCHEMA", "conviction must be an integer 1-5")
 
+    def _timing_note(self, t: str) -> str:
+        """Owner request 2026-12-04: record the technical entry timing of each core buy (scripts/entry_timing.py).
+        Measured only, never changes the size or the fill, until the January review."""
+        tc = self.cfg.get("entry_timing")
+        if not tc:
+            return ""
+        try:
+            import entry_timing
+            v = entry_timing.assess(self.mkt.history(t)["rows"], tc)
+        except (DataError, KeyError, TypeError, ZeroDivisionError):
+            return ""
+        return f" [entry timing: {v['verdict']}: {v['why']}]"
+
     # ---- per-action validation + application on working state `s`; returns ledger rows
     def _apply(self, s, r) -> list[dict]:
         t, act, ptype = r["ticker"], r["action"], r["position_type"]
@@ -748,7 +761,8 @@ class Engine:
                 s["holdings"][t] = self._new_holding(t, ptype, r, q)
                 if ptype == "CORE":
                     s["holdings"][t]["target_pct"] = target_pct
-                rows.append(self._execute(s, t, ptype, "BUY", shares, q, r["reason"]))
+                note = self._timing_note(t) if ptype == "CORE" else ""
+                rows.append(self._execute(s, t, ptype, "BUY", shares, q, r["reason"] + note))
         elif act == "HOLD":  # re-initiation outcome: no trade, but a new decision record for the holding
             if not held:
                 raise Reject("NOT_HELD", f"{t} is not held")
@@ -795,7 +809,8 @@ class Engine:
                     if n < 1:
                         raise Reject("CORE_SIZE" if ptype == "CORE" else "TACTICAL_SIZE",
                                      f"ADD to {target_pct}% does not increase the position (now {cur / pv * 100:.2f}%)")
-                    rows.append(self._execute(s, t, ptype, "ADD", n, q, r["reason"]))
+                    note = self._timing_note(t) if ptype == "CORE" and r.get("cap_pct") is None else ""
+                    rows.append(self._execute(s, t, ptype, "ADD", n, q, r["reason"] + note))
                     held = s["holdings"][t]
                     held["conviction"] = r["conviction"]
                     if ptype == "CORE":

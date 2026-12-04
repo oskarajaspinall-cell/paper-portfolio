@@ -872,3 +872,15 @@ def test_mark_never_moves_a_holding_back_to_an_older_close(cfg):
     s["holdings"] = {"AAPL": {"type": "CORE", "sector": "Technology", "shares": 10, "last_close": 101.0, "last_close_date": "2026-11-17", "market_value_usd": 1010.0}}
     mark(s, Stale())
     assert s["holdings"]["AAPL"]["market_value_usd"] == 1010.0 and s["holdings"]["AAPL"]["last_close_date"] == "2026-11-17"
+
+
+def test_core_buy_records_entry_timing_without_changing_size(cfg, monkeypatch):
+    # owner request 2026-12-04: measured only -- an "extended" buy still buys full size and carries the timing note
+    # (the verdict logic itself is checked by `python scripts/entry_timing.py`)
+    import entry_timing
+    monkeypatch.setattr(entry_timing, "assess", lambda rows, tc: {"verdict": "extended", "why": "RSI 78"})
+    e = engine(cfg)
+    e.process([core_buy("AAPL", conv=4)])
+    row = e.ledger[0]
+    assert row["shares"] == 35
+    assert row["reason"].endswith("[entry timing: extended: RSI 78]")

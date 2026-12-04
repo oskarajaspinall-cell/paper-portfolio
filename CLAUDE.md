@@ -56,6 +56,7 @@ Token efficiency is a design requirement: Python scripts do all data work and ar
 - **Funding queue** (design by Claude, owner-approved 2026-10-18; `[funding_queue]`): a conviction-4+ CORE BUY rejected only because it would take cash below the reserve (or the cash floor) is not lost. It waits in `state.json` `funding_queue`; weekdays it is resubmitted for the next open once there is room above the reserve (best upside first — to a 50/50 blend of the base fair value and the expected 12-month value (the latest evaluation's probability-weighted scenario targets), either alone when the other is missing (`fair_value_weight`, owner rule 2026-11-08), every rule re-checked); weekly the `swap-reviewer` weighs the best waiting idea against the weakest CORE holdings and may swap (a BUY with `replaces`, only when clearly better). It drops out after 30 days or once its close is 10% above the decision price. When the best idea doesn't fit at full size but the room above the reserve is at least half its target, it starts with a **starter position** using that room (one at a time, owner-approved 2026-10-19); the rest stays queued as a top-up (an ADD in steps of 1%+ as room appears, same 30-day / 10% limits; the holding's `target_pct` is the full size). The reserve itself is never relaxed.
 - **Dip radar** (design by Claude, owner request 2026-10-19; `[dip]`): every weekday night `scripts/dip_radar.py` checks holdings and recent conviction-3+ AVOIDs for an unusual stock-specific fall since our last research (beta-adjusted, in standard deviations of the stock's own moves) with the price at or below base fair value; the best few are re-researched the next day in the intraday window (holdings as re-initiations: ADD is the question). Complements the entry prices, which only cover names with a price-based obstacle. A dip is never a buy on its own.
 - **Shadow shorts** (owner 2026-11-18; `[short]`, `scripts/short_screen.py`, `scripts/shadow_shorts.py`, agent `short-evaluator`): SHADOW ONLY, never a trade, never in state.json/cash/ledger. Every night the screen lists conviction 1-2 CORE AVOIDs whose earnings sit far above their own 5-year history (a cyclical peak, with a positive margin), scores each 0-7 for confidence, and lets one qualify only at 5+ with the trend turned and no guard; a qualifier gets a fresh fact sheet and a short evaluation (Python sets its conviction from the parts) and, at 4+, a shadow position: a put 90-180 days out plus the stock against its US sector ETF, at most 3 open, one per industry. Recorded in `portfolio/shadow_shorts.csv`, shown on the dashboard's Activity tab. Go live only on the January bar (20+ closed, 5+ industries, stock below its sector, puts profitable after spreads).
+- **Entry timing** (owner request 2026-12-04; `[entry_timing]`): every core BUY and research ADD records a technical timing verdict (good / extended / breaking_down from support levels, moving averages, RSI and volume) in its ledger reason. Measured, not acted on, until the January review: staging buys by it would have cost $616 on our first 21 buys.
 - **Dividends and splits** (owner request 2026-10-16): credited / applied mechanically by `scripts/corporate_actions.py` before every re-pricing (`[corporate_actions]`). A split never reads as a price move: shares, entry prices, tactical levels, watchlist entry prices and decision scoring are all adjusted.
 - **Country exposure** (owner-approved 2026-10-19; `[portfolio].country_group_caps`): China + Hong Kong combined (companies reporting in CNY or HKD) is capped at 25%, enforced by `portfolio.py` like the sector cap. Evaluators judge each stock on its merits and do NOT lower conviction for portfolio concentration: the caps handle it.
 - When the portfolio is at the max holdings, or a new buy would breach a cash, sleeve, sector, correlation-cluster or country limit, a BUY must name the holding it replaces and state why the new idea is better. The replacement is sold in the same order (both sides fill at the next open).
@@ -221,6 +222,20 @@ intraday_max_research = 3         # re-researches a day triggered by the intrada
 skip_hit_points_short = 2         # owner 2026-11-17: a hit triggers no re-research when today's scorecard stays this many
                                   # points (or more) short of conviction 4 at ANY price (price is not the obstacle; 12 hits
                                   # gave 1 BUY). The row stays; the skipped hit is dated in `skipped_hit_date`. 0 = off
+
+[entry_timing]
+# Technical entry timing (owner request 2026-12-04; scripts/entry_timing.py, no AI). MEASURED ONLY until the January
+# review: each core BUY / research ADD records a verdict in its ledger reason, never changing size or fill. extended =
+# more than extended_atr ATRs above the nearest support (50/200-day average or a recent swing low), RSI(14) above max_rsi,
+# or more than max_above_sma50_pct above the 50-day; breaking_down = below the 50-day and the last swing low with
+# down-day volume >= distribution_ratio x up-day volume over volume_sessions; else good. Backtest 2026-12-04: buying half
+# and waiting would have made $616 less on our 21 buys; 353 decisions showed no clear gap between verdicts.
+extended_atr = 3
+max_rsi = 70
+max_above_sma50_pct = 15
+distribution_ratio = 1.3
+volume_sessions = 20
+max_wait_sessions = 20            # for a staged buy, if one is ever adopted
 
 [dip]
 # Dip radar (design by Claude, owner request 2026-10-19; scripts/dip_radar.py, daily in bin/fill-pending, no AI). Watches
