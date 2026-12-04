@@ -614,6 +614,7 @@ main{max-width:1120px;margin:0 auto;padding:0 16px 48px}
 h1{font-size:20px;margin:0}h2{font-size:16px;margin:0 0 4px}.sub{color:var(--ink2);font-size:13px}.muted{color:var(--muted)}
 .card{background:var(--surface);border:1px solid var(--ring);border-radius:12px;padding:16px;margin-top:16px}
 .hero{font-size:48px;font-weight:600;line-height:1.1;margin:8px 0 2px}
+.lead{margin:14px 0 4px;padding:12px 14px;border:1px solid var(--grid);border-radius:10px}.lead .lv{font-size:28px;font-weight:600;line-height:1.15}.lead svg{display:block;width:100%;height:56px;margin-top:8px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:12px}
 .tile .l{color:var(--ink2);font-size:13px}.tile .v{font-size:22px;font-weight:600}.tile .d{font-size:13px}
 .up{color:var(--up)}.down{color:var(--down)}
@@ -672,6 +673,7 @@ td.nm{max-width:180px;overflow:hidden;text-overflow:ellipsis}
 <div class="page" data-page="overview">
 __INTRO__
 <section class="card" aria-label="Summary"><div class="sub">Portfolio value</div><div class="hero" id="hero"></div><div class="sub" id="heroSub"></div>
+<div class="lead" id="lead"></div>
 <div class="tiles" id="tiles"></div></section>
 <section class="card" id="attCard"><h2>Needs attention</h2><ul class="att" id="att"></ul></section>
 __DAILY__
@@ -751,6 +753,20 @@ $('hero').textContent=usd(D.total);
 const I=D.invested;
 $('heroSub').textContent=(D.inception?`At the ${D.close_date} close`:'No trades yet: the portfolio is all cash')
  +(D.live_total!=null&&D.holdings.some(h=>h.live_day_pct!=null)?` · live estimate ${usd(D.live_total)} (${pct((D.live_total/D.total-1)*100,2)} since the close) at ${D.live_at}`:'');
+{// owner 2026-12-05: how far ahead of (or behind) the S&P 500 bought on day one, in points and dollars, and how it got here
+ const pts=D.series.filter(p=>p.portfolio!=null&&p.spy!=null).map(p=>({d:p.date,g:p.portfolio-p.spy}));
+ if(D.inception&&D.since!=null&&D.since_spy!=null&&pts.length>1){
+  const g=(D.since-D.since_spy)*100,spyNow=D.start*(1+D.since_spy),gap=D.total-spyNow,best=pts.reduce((a,b)=>b.g>a.g?b:a),worst=pts.reduce((a,b)=>b.g<a.g?b:a);
+  const box=$('lead');
+  box.append(el('div',{class:'sub'},'Against the S&P 500 bought on day one'),
+   el('div',{class:'lv '+cls(g)},`${g>=0?'+':'−'}${Math.abs(g).toFixed(1)} pts ${g>=0?'ahead':'behind'}`),
+   el('div',{class:'sub'},`${gap>=0?'+':'−'}${usd(Math.abs(gap))} vs ${usd(D.start)} in SPY on ${pts[0].d} (worth ${usd(spyNow)} now) · widest lead ${best.g>=0?'+':''}${best.g.toFixed(1)} pts (${best.d})`+(worst.g<=-0.5?` · furthest behind ${worst.g.toFixed(1)} pts (${worst.d})`:'')));
+  const W=600,H=56,lo=Math.min(0,worst.g),hi=Math.max(0,best.g),X=i=>i/(pts.length-1)*W,Y=v=>4+(hi-v)/((hi-lo)||1)*(H-8);
+  const svg=sv('svg',{viewBox:`0 0 ${W} ${H}`,preserveAspectRatio:'none',role:'img','aria-label':`Lead over the S&P 500 in points, ${pts[0].d} to ${pts[pts.length-1].d}: now ${g.toFixed(1)}, widest ${best.g.toFixed(1)} on ${best.d}`});
+  svg.append(sv('line',{x1:0,x2:W,y1:Y(0),y2:Y(0),stroke:'var(--axis)','stroke-width':1,'vector-effect':'non-scaling-stroke'}));
+  svg.append(sv('path',{d:pts.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(p.g).toFixed(1)).join(' '),fill:'none',stroke:g>=0?'var(--up)':'var(--down)','stroke-width':2,'vector-effect':'non-scaling-stroke'}));
+  const t=sv('title');t.textContent='Lead over the S&P 500 (percentage points) at each daily close';svg.prepend(t);box.append(svg);
+ } else $('lead').remove();}
 const tile=(l,v,d,c)=>el('div',{class:'tile'},el('div',{class:'l'},l),el('div',{class:'v'},v),d?el('div',{class:'d '+(c||'')},d):'');
 $('tiles').append(
  I?tile('Return on invested money',pct(I.pct*100),`time-weighted, cash excluded · ${usd(I.gain)} gained`+(I.spy_pct==null?'':` · S&P 500 from day one ${pct(I.spy_pct*100)}`),cls(I.spy_pct==null?null:I.pct-I.spy_pct))
