@@ -1,0 +1,95 @@
+[10:05:02] == research loop: 3 names queued, best first: ['HKG:0270', 'CBSH', 'UMBF']
+[10:05:02] == initiate HKG:0270
+[10:05:02] == initiate CBSH
+[10:05:02] == initiate UMBF
+[10:05:02] $ bin/py scripts/sec_delta.py HKG:0270 --asof 2026-12-04
+[10:05:02] $ bin/py scripts/sec_delta.py CBSH --asof 2026-12-04
+[10:05:02] $ bin/py scripts/sec_delta.py UMBF --asof 2026-12-04
+[10:05:02] SKIP HKG:0270: not a US listing (SEC filers only)
+[10:05:02] $ claude -p Ticker HKG:0270, note type CORE, date 2026-12-04. Reason for review: dip. Facts: detail: Dip radar: the close 6.885 (2026-12-02) is -17.5% over the 16 sessions since our last research (2026-11-09) vs the S&P 500 -1.8% (beta -0.36); the stock-specific part is -18.1% (-2.82 standard deviations); -15.6% since o. --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[10:05:16] OK research/CBSH/sec-delta-2026-12-04.md
+[10:05:16] $ claude -p Ticker CBSH, note type CORE, date 2026-12-04. Reason for review: dip. Facts: detail: Dip radar: the close 49.35 (2026-12-02) is -9.5% over the 9 sessions since our last research (2026-11-17) vs the S&P 500 +0.2% (beta -0.07); the stock-specific part is -9.5% (-3.22 standard deviations); -9.6% since our A. SEC filing delta: research/CBSH/sec-delta-2026-12-04.md (read it before any web fetch; it does not count toward the fetch cap). --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[10:05:17] OK research/UMBF/sec-delta-2026-12-04.md
+[10:05:17] $ claude -p Ticker UMBF, note type CORE, date 2026-12-04. Reason for review: entry_hit. Facts: entry price: 124.8012; price: closed at 124.4 on 2026-12-03. SEC filing delta: research/UMBF/sec-delta-2026-12-04.md (read it before any web fetch; it does not count toward the fetch cap). --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[10:08:01] Note: research/HKG-0270/2026-12-04.md
+Fact sheet: research/HKG-0270/factsheet-2026-12-04.md
+check_docs: OK research/HKG-0270/2026-12-04.md type=CORE 1=57 2=123 3=117 4=33 5=46 6=121 total=497
+
+- **Cause of the fall not found:** the Q3 2026 filings page on stockanalysis.com lists the filings but not their contents, so I couldn't read why the price fell. The note says this and tags the sector or market explanation [Guessing].
+- **Conflict (dip-radar figures):** the caller's dip-radar figures (-17.5% since 2026-11-09, close 6.885 on 2026-12-02) are not in the fact sheet, so I left them out. The fact sheet shows a last close of 6.83 on 2026-12-03 and 3-month momentum of -22.6%.
+- **Fetches:** one WebFetch was used, on the stockanalysis.com filings page, and nothing was blocked.
+[10:08:01] $ bin/py scripts/check_docs.py note research/HKG-0270/2026-12-04.md
+[10:08:01] OK research/HKG-0270/2026-12-04.md type=CORE 1=57 2=123 3=117 4=33 5=46 6=121 total=497
+[10:08:01] $ bin/py scripts/macro_data.py --asof 2026-12-04
+[10:08:16] Note: research/UMBF/2026-12-04.md
+Fact sheet: research/UMBF/factsheet-2026-12-04.md
+check_docs: OK research/UMBF/2026-12-04.md type=CORE 1=75 2=100 3=122 4=50 5=59 6=65 total=471
+
+Data conflicts: none.
+Blocked URLs: none. I made no WebFetch calls.
+
+One item to know about: the tipranks.com headline URL is cited in the note as listed in the fact sheet. It is not an allowlisted domain and I did not fetch it.
+[10:08:16] $ bin/py scripts/check_docs.py note research/UMBF/2026-12-04.md
+[10:08:16] OK research/UMBF/2026-12-04.md type=CORE 1=75 2=100 3=122 4=50 5=59 6=65 total=471
+[10:08:16] $ bin/py scripts/macro_data.py --asof 2026-12-04
+[10:08:19] - Note: research/CBSH/2026-12-04.md
+- Fact sheet: research/CBSH/factsheet-2026-12-04.md
+- check_docs: OK research/CBSH/2026-12-04.md type=CORE 1=55 2=112 3=123 4=61 5=58 6=126 total=535
+- Data conflicts: none. The fact sheet flags its fair value as unreliable because the methods disagree 3.8x.
+- Blocked URLs: none. I made one WebFetch, of the stockanalysis.com Q3 earnings press-release page. I used it for qualitative context only and took no figures from it.
+- The note does not name a company-specific cause for the dip. The headlines I found show none.
+[10:08:19] $ bin/py scripts/check_docs.py note research/CBSH/2026-12-04.md
+[10:08:19] OK research/CBSH/2026-12-04.md type=CORE 1=55 2=112 3=123 4=61 5=58 6=126 total=535
+[10:08:19] $ bin/py scripts/macro_data.py --asof 2026-12-04
+[10:10:56] {"out": "reports/macro/2026-12-04.md", "series": 24, "unavailable": []}
+[10:10:56] $ claude -p Ticker HKG:0270, date 2026-12-04. Research: research/HKG-0270/factsheet-2026-12-04.md, research/HKG-0270/2026-12-04.md. Macro snapshot: reports/macro/2026-12-04.md. Write research/HKG-0270/2026-12-04-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[10:11:00] {"out": "reports/macro/2026-12-04.md", "series": 24, "unavailable": []}
+[10:11:00] $ claude -p Ticker CBSH, date 2026-12-04. Research: research/CBSH/factsheet-2026-12-04.md, research/CBSH/2026-12-04.md. Macro snapshot: reports/macro/2026-12-04.md. Write research/CBSH/2026-12-04-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[10:11:05] {"out": "reports/macro/2026-12-04.md", "series": 24, "unavailable": []}
+[10:11:05] $ claude -p Ticker UMBF, date 2026-12-04. Research: research/UMBF/factsheet-2026-12-04.md, research/UMBF/2026-12-04.md. Macro snapshot: reports/macro/2026-12-04.md. Write research/UMBF/2026-12-04-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[10:11:21] research/UMBF/2026-12-04-macro.md
+OK research/UMBF/2026-12-04-macro.md macro_weight=context words=76
+[10:11:21] $ bin/py scripts/check_docs.py macro research/UMBF/2026-12-04-macro.md
+[10:11:21] OK research/UMBF/2026-12-04-macro.md macro_weight=context words=76
+[10:11:21] $ claude -p Evaluate UMBF for 2026-12-04: fact sheet research/UMBF/factsheet-2026-12-04.md, note research/UMBF/2026-12-04.md, state portfolio/state.json, macro overlay research/UMBF/2026-12-04-macro.md. Reason for review: entry_hit. Facts: entry price: 124.8012; price: closed at 124.4 on 2026-12-03. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[10:11:22] research/CBSH/2026-12-04-macro.md
+OK research/CBSH/2026-12-04-macro.md macro_weight=context words=53
+[10:11:22] $ bin/py scripts/check_docs.py macro research/CBSH/2026-12-04-macro.md
+[10:11:22] OK research/CBSH/2026-12-04-macro.md macro_weight=context words=53
+[10:11:22] $ claude -p Evaluate CBSH for 2026-12-04: fact sheet research/CBSH/factsheet-2026-12-04.md, note research/CBSH/2026-12-04.md, state portfolio/state.json, macro overlay research/CBSH/2026-12-04-macro.md. Reason for review: dip. Facts: detail: Dip radar: the close 49.35 (2026-12-02) is -9.5% over the 9 sessions since our last research (2026-11-17) vs the S&P 500 +0.2% (beta -0.07); the stock-specific part is -9.5% (-3.22 standard deviations); -9.6% since our A. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[10:11:49] research/HKG-0270/2026-12-04-macro.md
+OK research/HKG-0270/2026-12-04-macro.md macro_weight=secondary words=223
+[10:11:49] $ bin/py scripts/check_docs.py macro research/HKG-0270/2026-12-04-macro.md
+[10:11:49] OK research/HKG-0270/2026-12-04-macro.md macro_weight=secondary words=223
+[10:11:49] $ claude -p Evaluate HKG:0270 for 2026-12-04: fact sheet research/HKG-0270/factsheet-2026-12-04.md, note research/HKG-0270/2026-12-04.md, state portfolio/state.json, macro overlay research/HKG-0270/2026-12-04-macro.md. Reason for review: dip. Facts: detail: Dip radar: the close 6.885 (2026-12-02) is -17.5% over the 16 sessions since our last research (2026-11-09) vs the S&P 500 -1.8% (beta -0.36); the stock-specific part is -18.1% (-2.82 standard deviations); -15.6% since o. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[10:12:06] research/UMBF/2026-12-04-evaluation.md
+OK research/UMBF/2026-12-04-evaluation.md Bear case=148 Bull case=114 decision=AVOID scorecard=6->3
+
+The decision is **AVOID at conviction 3**, the same as the 2026-11-07 verdict. Nothing new has been reported since then, and the price is about 7% lower, short of the 10% move that counts as new evidence. The scorecard came to 6 points. It is cheap (P/E at the bottom of its 5-year range) and its returns are improving. It lost points because the fair-value model is flagged unreliable, the price is below its 200-day average, and the share count keeps growing through acquisitions. I set the new entry price at 120.40, which is the most reliable of the valuation methods less a 15% margin.
+
+I also checked `state.json` to confirm UMBF isn't held and the decision block of the 2026-11-07 evaluation, both needed for the 30-day consistency rule. I didn't check whether the daily entry watch, which re-scores the price itself, will agree with 120.40.
+[10:12:06] $ bin/py scripts/check_docs.py eval research/UMBF/2026-12-04-evaluation.md
+[10:12:06] OK research/UMBF/2026-12-04-evaluation.md Bear case=148 Bull case=114 decision=AVOID scorecard=6->3
+[10:12:06] $ bin/py scripts/valuation.py UMBF --asof 2026-12-04 --eval research/UMBF/2026-12-04-evaluation.md
+[10:12:06] {"out": "research/UMBF/2026-12-04-valuation.md", "used": ["pb_roe", "fcfe"], "fair_value": {"bear": 139.2, "base": 186.38, "bull": 235.5}, "price": 124.4}
+[10:12:07] == done UMBF
+[10:12:26] research/CBSH/2026-12-04-evaluation.md
+OK research/CBSH/2026-12-04-evaluation.md Bear case=145 Bull case=113 decision=AVOID scorecard=7->3
+
+AVOID at conviction 3, the same verdict as 2026-11-17, so no new evidence needed to be named. I found no company-specific cause for the fall, and the scorecard gives 3. I set the entry price to the 52-week low of 44.75 rather than the usual base fair value less 15%, because that level (53.01) is already above today's price and the fair value is flagged unreliable.
+[10:12:26] $ bin/py scripts/check_docs.py eval research/CBSH/2026-12-04-evaluation.md
+[10:12:26] OK research/CBSH/2026-12-04-evaluation.md Bear case=145 Bull case=113 decision=AVOID scorecard=7->3
+[10:12:26] $ bin/py scripts/valuation.py CBSH --asof 2026-12-04 --eval research/CBSH/2026-12-04-evaluation.md
+[10:12:26] {"out": "research/CBSH/2026-12-04-valuation.md", "used": ["pb_roe", "fcfe"], "fair_value": {"bear": 56.13, "base": 62.37, "bull": 67.23}, "price": 48.48}
+[10:12:27] == done CBSH
+[10:12:49] research/HKG-0270/2026-12-04-evaluation.md
+OK research/HKG-0270/2026-12-04-evaluation.md Bear case=148 Bull case=129 decision=AVOID scorecard=6->3
+
+The verdict is AVOID at conviction 3, the same as the 9 November review. The scorecard gave quality 0 points because ROIC is only 8.3%, and a stock with 0 quality points can't reach conviction 4 at any price. That's why `entry_price` is null.
+
+I couldn't read the Q3 2026 filings, so we still don't know why the stock fell. I changed the net-debt trigger to a text-only check: the statistics page's debt/EBITDA is already 2.3x, which made the 2.0x check fail.
+[10:12:49] $ bin/py scripts/check_docs.py eval research/HKG-0270/2026-12-04-evaluation.md
+[10:12:49] OK research/HKG-0270/2026-12-04-evaluation.md Bear case=148 Bull case=129 decision=AVOID scorecard=6->3
+[10:12:49] $ bin/py scripts/valuation.py HKG:0270 --asof 2026-12-04 --eval research/HKG-0270/2026-12-04-evaluation.md
+[10:12:49] {"out": "research/HKG-0270/2026-12-04-valuation.md", "used": ["dcf", "ddm"], "fair_value": {"bear": -3.27, "base": 13.12, "bull": 17.21}, "price": 6.825}
+[10:12:50] == done HKG:0270

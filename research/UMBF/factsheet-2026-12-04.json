@@ -1,0 +1,192 @@
+{
+ "ticker": "UMBF",
+ "asof": "2026-12-04",
+ "sector": "Financials",
+ "industry": "Banks - Regional",
+ "quality": {
+  "ROIC": {
+   "ttm": null,
+   "fy_5y_change": null,
+   "fy_5y_label": "[data unavailable]"
+  },
+  "ROCE": {
+   "ttm": null,
+   "fy_5y_change": null,
+   "fy_5y_label": "[data unavailable]"
+  },
+  "ROE": {
+   "ttm": 13.499,
+   "fy_5y_change": 1.1309999999999985,
+   "fy_5y_label": "rising"
+  },
+  "Gross margin": {
+   "ttm": null,
+   "fy_5y_change": null,
+   "fy_5y_label": "[data unavailable]"
+  },
+  "Operating margin": {
+   "ttm": null,
+   "fy_5y_change": null,
+   "fy_5y_label": "[data unavailable]"
+  },
+  "Net margin": {
+   "ttm": 35.60845761569624,
+   "fy_5y_change": 0.16369136080182045,
+   "fy_5y_label": "flat"
+  },
+  "FCF margin": {
+   "ttm": 39.3784191876655,
+   "fy_5y_change": -0.46956995213579233,
+   "fy_5y_label": "flat"
+  },
+  "FCF conversion (FCF/NI)": {
+   "ttm": 110.58726444334242,
+   "fy_5y_change": -2.4949127984375536,
+   "fy_5y_label": "falling"
+  },
+  "Net debt / EBITDA (debt \u2212 cash & ST inv.)": {
+   "ttm": null,
+   "fy_5y_change": null,
+   "fy_5y_label": null
+  },
+  "Net debt / EBITDA (site definition)": {
+   "ttm": null,
+   "fy_5y_change": null,
+   "fy_5y_label": null
+  }
+ },
+ "recent": {
+  "FCF margin": {
+   "latest": 39.3784191876655,
+   "change": 3.035875353931715,
+   "direction": "rising",
+   "change_3y": 4.5556718510777685,
+   "direction_3y": "rising",
+   "high": 39.3784191876655
+  }
+ },
+ "valuation": {
+  "P/E": {
+   "current": 9.42497,
+   "pos_pct": 1.5026016573521013,
+   "peer_premium_pct": -20.904917757636788
+  },
+  "EV/EBITDA": {
+   "current": null,
+   "pos_pct": null,
+   "peer_premium_pct": null
+  },
+  "EV/Sales": {
+   "current": null,
+   "pos_pct": null,
+   "peer_premium_pct": null
+  },
+  "P/FCF": {
+   "current": 8.27542,
+   "pos_pct": 12.51612599019238,
+   "peer_premium_pct": -16.468961340466336
+  },
+  "P/B": {
+   "current": 1.24999,
+   "pos_pct": 23.02828282828283,
+   "peer_premium_pct": -4.871385083713864
+  }
+ },
+ "trend": {
+  "price_vs_sma200_pct": -5.607405721223147,
+  "ch1y_pct": 12.07,
+  "fcf_yield_pct": 12.084
+ },
+ "fair_value": {
+  "price": 124.4,
+  "fair_value": {
+   "bear": 139.1957768599092,
+   "base": 186.37595779444254,
+   "bull": 235.49572906403296
+  },
+  "methods": [
+   {
+    "model": "pb_roe",
+    "label": "P/B + ROE",
+    "slot": "best",
+    "status": "ok",
+    "values": {
+     "bear": 125.77028747615552,
+     "base": 141.65129619955974,
+     "bull": 153.58662547886445
+    },
+    "cost_of_equity": 0.09587600000000002,
+    "assumptions": {
+     "roe": {
+      "bear": 0.11457,
+      "base": 0.12588,
+      "bull": 0.13438
+     },
+     "justified_pb": {
+      "bear": 1.2637564196625088,
+      "base": 1.423330887747615,
+      "bull": 1.5432586489079514
+     },
+     "bvps": 99.520988
+    }
+   },
+   {
+    "model": "fcfe",
+    "label": "FCFE DCF",
+    "slot": "second",
+    "status": "ok",
+    "values": {
+     "bear": 166.0467556274165,
+     "base": 275.8252809842082,
+     "bull": 399.31393623437003
+    },
+    "implied_growth": -0.08226043807151298,
+    "discount_rate": 0.09587600000000002,
+    "cost_of_equity": 0.09587600000000002,
+    "assumptions": {
+     "cash_flow": "net income (cash flow distorted by float / balance-sheet flows)",
+     "growth": {
+      "bear": 0.0754700555141214,
+      "base": 0.11005315563272099,
+      "bull": 0.20427251150264114
+     },
+     "cash_flow_margin": {
+      "bear": 0.24636703919501218,
+      "base": 0.3560845761569624,
+      "bull": 0.3560845761569624
+     },
+     "cagr_3y": 0.20427251150264114,
+     "cagr_5y": 0.18594011102824282,
+     "terminal_growth": 0.025
+    }
+   },
+   {
+    "model": "ddm",
+    "label": "dividend discount",
+    "slot": "second",
+    "status": "ok",
+    "quote_ccy": true,
+    "values": {
+     "bear": 25.10015332113358,
+     "base": 28.923754162198758,
+     "bull": 34.00354819633352
+    },
+    "cost_of_equity": 0.09587600000000002,
+    "assumptions": {
+     "dividend_growth": {
+      "bear": 0.015000000000000001,
+      "base": 0.025,
+      "bull": 0.035
+     },
+     "dps": 2.0
+    }
+   }
+  ],
+  "reliability": {
+   "reliable": false,
+   "reasons": [
+    "methods disagree 9.5x (base 28.92-275.83)"
+   ]
+  }
+ }
+}

@@ -1,0 +1,138 @@
+{
+ "industry": {
+  "industry": "Banks - Regional",
+  "known": true,
+  "best": "P/B + sustainable ROE",
+  "second": "FCFE / DDM",
+  "best_models": [
+   "pb_roe"
+  ],
+  "second_models": [
+   "fcfe",
+   "ddm"
+  ],
+  "stockanalysis": "Neither"
+ },
+ "methods": [
+  {
+   "model": "pb_roe",
+   "label": "P/B + ROE",
+   "slot": "best",
+   "status": "ok",
+   "values": {
+    "bear": 56.70178308538813,
+    "base": 61.2978409150685,
+    "bull": 61.76726186331811
+   },
+   "cost_of_equity": 0.0907,
+   "assumptions": {
+    "roe": {
+     "bear": 0.15787,
+     "base": 0.16864,
+     "bull": 0.16974
+    },
+    "justified_pb": {
+     "bear": 2.022374429223744,
+     "base": 2.186301369863014,
+     "bull": 2.2030441400304412
+    },
+    "bvps": 28.037233
+   }
+  },
+  {
+   "model": "fcfe",
+   "label": "FCFE DCF",
+   "slot": "second",
+   "status": "ok",
+   "values": {
+    "bear": 54.997874038824705,
+    "base": 64.52637553647256,
+    "bull": 78.1565638361616
+   },
+   "implied_growth": -0.034325810210880686,
+   "discount_rate": 0.0907,
+   "cost_of_equity": 0.0907,
+   "assumptions": {
+    "cash_flow": "net income (cash flow distorted by float / balance-sheet flows)",
+    "growth": {
+     "bear": -5.101575746073103e-05,
+     "base": 0.03357329742219471,
+     "bull": 0.049395221203700324
+    },
+    "cash_flow_margin": {
+     "bear": 0.30764012309216177,
+     "base": 0.31356792523085697,
+     "bull": 0.35569245986803394
+    },
+    "cagr_3y": 0.049395221203700324,
+    "cagr_5y": 0.034897968485078534,
+    "terminal_growth": 0.025
+   }
+  },
+  {
+   "model": "ddm",
+   "label": "dividend discount",
+   "slot": "second",
+   "status": "ok",
+   "quote_ccy": true,
+   "values": {
+    "bear": 14.749009247027741,
+    "base": 17.16133942161339,
+    "bull": 20.439856373429087
+   },
+   "cost_of_equity": 0.0907,
+   "assumptions": {
+    "dividend_growth": {
+     "bear": 0.015000000000000001,
+     "base": 0.025,
+     "bull": 0.035
+    },
+    "dps": 1.1
+   }
+  }
+ ],
+ "price": 48.48,
+ "risk_free": 0.0507,
+ "country_risk_premium": 0.0,
+ "reporting_currency": "USD",
+ "terminal_growth": 0.025,
+ "overrides": [],
+ "fair_value": {
+  "bear": 56.13381340320032,
+  "base": 62.37401912220319,
+  "bull": 67.2303625209326
+ },
+ "used": [
+  "pb_roe",
+  "fcfe"
+ ],
+ "weights": [
+  2,
+  1
+ ],
+ "upside": {
+  "bear": 0.15787568900990778,
+  "base": 0.2865928036758083,
+  "bull": 0.3867649034845835
+ },
+ "implied_growth": -0.034325810210880686,
+ "reliability": {
+  "reliable": false,
+  "reasons": [
+   "methods disagree 3.8x (base 17.16-64.53)"
+  ]
+ },
+ "ticker": "CBSH",
+ "asof": "2026-12-04",
+ "quote_currency": "USD",
+ "financials_currency": "USD",
+ "fx_fin_to_quote": 1.0,
+ "price_date": "2026-12-03",
+ "sources": {
+  "income": "https://stockanalysis.com/stocks/cbsh/financials/income-statement/",
+  "balance": "https://stockanalysis.com/stocks/cbsh/financials/balance-sheet/",
+  "cashflow": "https://stockanalysis.com/stocks/cbsh/financials/cash-flow-statement/",
+  "ratios": "https://stockanalysis.com/stocks/cbsh/financials/ratios/",
+  "statistics": "https://stockanalysis.com/stocks/cbsh/statistics/"
+ }
+}
