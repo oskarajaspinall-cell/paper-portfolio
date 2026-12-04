@@ -119,6 +119,15 @@ def build(asof: str, log_text: str = "") -> tuple[str, str]:
     at = _json(ROOT / "reports" / "attribution" / f"{asof}.json")
     rk = _json(ROOT / "reports" / "risk" / f"{asof}.json")
     bits = []
+    vals = _csv(port / "valuations.csv")
+    first = next((v for v in vals if v.get("spy_close")), None)
+    last = by_date[dates[-1]] if dates else None
+    if first and last and last.get("spy_close"):  # owner 2026-12-05: the headline = all of it in SPY on day one
+        div = lambda v: float(v["spy_div_cum"]) if v.get("spy_div_cum") not in ("", None) else 0.0  # noqa: E731
+        spy = (float(last["spy_close"]) + div(last) - div(first)) / float(first["spy_close"]) - 1
+        ours = tt["total"] / float(cfg["portfolio"]["starting_cash_usd"]) - 1
+        bits.append(f"**{(ours - spy) * 100:+.1f} pts vs the S&P 500 bought on day one** (portfolio {ours * 100:+.2f}%, "
+                    f"SPY {spy * 100:+.2f}% since {first['date']})")
     if at:
         bits.append(f"excess return vs a sector-weighted S&P 500 since {at.get('start')}: {at['excess'] * 100:+.2f}%")
     if rk and rk.get("sigma_p_pct"):
