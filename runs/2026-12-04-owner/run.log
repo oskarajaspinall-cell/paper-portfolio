@@ -93,3 +93,76 @@ I couldn't read the Q3 2026 filings, so we still don't know why the stock fell. 
 [10:12:49] $ bin/py scripts/valuation.py HKG:0270 --asof 2026-12-04 --eval research/HKG-0270/2026-12-04-evaluation.md
 [10:12:49] {"out": "research/HKG-0270/2026-12-04-valuation.md", "used": ["dcf", "ddm"], "fair_value": {"bear": -3.27, "base": 13.12, "bull": 17.21}, "price": 6.825}
 [10:12:50] == done HKG:0270
+[10:12:54] == Research batch 01: 3 researched, 0 BUY, 3 AVOID -> reports/research/2026-12-04-batch-01.md; uploaded to GitHub
+[10:12:54] == pre-screen: 0 names skipped without AI research (reports/prescreen/)
+[10:12:54] == research loop stopped (queue finished)
+[14:44:57] == research loop: 0 names queued, best first: []
+[14:44:57] == pre-screen: 0 names skipped without AI research (reports/prescreen/)
+[14:44:57] == research loop stopped (queue finished)
+[14:45:20] == research loop: 1 names queued, best first: ['INTU']
+[14:45:20] == initiate INTU
+[14:45:20] $ bin/py scripts/sec_delta.py INTU --asof 2026-12-04
+[14:45:31] OK research/INTU/sec-delta-2026-12-04.md
+[14:45:31] $ claude -p Ticker INTU, note type CORE, date 2026-12-04. Reason for review: owner_request. Facts: source: global core ranking. SEC filing delta: research/INTU/sec-delta-2026-12-04.md (read it before any web fetch; it does not count toward the fetch cap). --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[14:47:01] I've finished the INTU note and it passes the check. Here is the result.
+
+- Note: `research/INTU/2026-12-04.md`
+- Fact sheet: `research/INTU/factsheet-2026-12-04.md`
+- Check: `OK research/INTU/2026-12-04.md type=CORE 1=71 2=137 3=141 4=51 5=64 6=73 total=537`
+- Data conflicts: none.
+- Blocked URLs: none. I made no WebFetch calls.
+- One fact-sheet row looks stale: it lists the next earnings date as Nov 19, 2026, which has already passed. I didn't use it.
+
+I took the news items from the headline feed, cited by URL, and used no numbers from them.
+[14:47:01] $ bin/py scripts/check_docs.py note research/INTU/2026-12-04.md
+[14:47:01] OK research/INTU/2026-12-04.md type=CORE 1=71 2=137 3=141 4=51 5=64 6=73 total=537
+[14:47:01] $ claude -p Ticker INTU, date 2026-12-04. Research: research/INTU/factsheet-2026-12-04.md, research/INTU/2026-12-04.md. Macro snapshot: reports/macro/2026-12-04.md. Write research/INTU/2026-12-04-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[14:47:22] research/INTU/2026-12-04-macro.md
+OK research/INTU/2026-12-04-macro.md macro_weight=context words=47
+
+I skipped the WebFetch calls. I didn't need them, because INTU reports in USD and has no foreign revenue flagged at about 10% or more.
+[14:47:22] $ bin/py scripts/check_docs.py macro research/INTU/2026-12-04-macro.md
+[14:47:22] OK research/INTU/2026-12-04-macro.md macro_weight=context words=47
+[14:47:22] $ claude -p Evaluate INTU for 2026-12-04: fact sheet research/INTU/factsheet-2026-12-04.md, note research/INTU/2026-12-04.md, state portfolio/state.json, macro overlay research/INTU/2026-12-04-macro.md. Reason for review: owner_request. Facts: source: global core ranking. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[14:48:08] research/INTU/2026-12-04-evaluation.md
+OK research/INTU/2026-12-04-evaluation.md Bear case=141 Bull case=137 decision=HOLD scorecard=9->4
+
+The decision is HOLD at conviction 4. The scorecard allowed an ADD, but I held because the position is about 6% against its 7% size and cash is near the 1.5% floor; that was my call, not an owner rule. I set no entry price because the stock already scores 4 at today's price. I didn't open the 2026-11-28 evaluation because the inputs rule out reading it, but the checker passed the verdict, which matches that HOLD at 4.
+[14:48:08] $ bin/py scripts/check_docs.py eval research/INTU/2026-12-04-evaluation.md
+[14:48:08] OK research/INTU/2026-12-04-evaluation.md Bear case=141 Bull case=137 decision=HOLD scorecard=9->4
+[14:48:08] $ bin/py scripts/valuation.py INTU --asof 2026-12-04 --eval research/INTU/2026-12-04-evaluation.md
+[14:48:08] {"out": "research/INTU/2026-12-04-valuation.md", "used": ["dcf", "ev_revenue"], "fair_value": {"bear": 252.62, "base": 593.72, "bull": 704.29}, "price": 272.51}
+[14:48:10] == portfolio-manager INTU (HOLD 4)
+[14:48:10] $ claude -p Evaluation files: research/INTU/2026-12-04-evaluation.md. Date 2026-12-04. Write the requests to runs/2026-12-04-owner/requests-INTU.json and submit with --at-market --save runs/2026-12-04-owner/submit-INTU.json (decided trades fill now at the live price where the market is open, else at the next open). --agent portfolio-manager --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/portfolio.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(runs/**),Edit(portfolio/requests-*.json),Edit(logs/dry-run-requests-*.json) --output-format text
+[14:48:57] | Ticker | Decision | Type | Conviction |
+|---|---|---|---|
+| INTU | HOLD | CORE | 4 |
+
+Script output:
+```json
+{
+ "mode": "at_market",
+ "placed": [],
+ "applied": [
+  {
+   "side": "HOLD",
+   "ticker": "INTU",
+   "type": "CORE",
+   "shares": 0,
+   "reason": "Quality, direction and balance sheet are top-scoring and the price sits below every 5-year multiple minimum; the AI threat to the consumer franchise and a broken price trend keep it at conviction 4, not 5. The position is near its conviction size and cash is close to the floor, so HOLD rather than ADD."
+  }
+ ],
+ "rejected": [],
+ "warnings": [
+  "cash 2.8% vs a 1.5% reserve (residual (bottom-up) regime)"
+ ],
+ "filled_now": [],
+ "queued_for_next_open": [],
+ "dry_run": false
+}
+```
+
+This was not a dry run. The HOLD made no trade. It recorded the refreshed thesis, triggers and conviction for INTU. Nothing was filled, queued or rejected.
+
+I did not run `check_docs.py` on the evaluation file, because the caller had already checked it. The results are saved to `runs/2026-12-04-owner/submit-INTU.json`.
+[14:48:57] == done INTU
