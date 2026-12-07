@@ -13,7 +13,7 @@ A stock is screenable only if it is a primary-listed common stock, its quote cur
 on stockanalysis.com (see implied_fx), and it is not tagged `screen=no`.
 
 Usage:
-    python scripts/universe.py build [--allworld-size 3800]
+    python scripts/universe.py build [--allworld-size 8000]
 """
 from __future__ import annotations
 
@@ -92,7 +92,7 @@ def build(fetcher, cfg: dict, allworld_size: int | None = None, ftse_path: Path 
           custom_path: Path | None = None) -> list[dict]:
     """Sources are switched on/off in CLAUDE.md [universe]; allworld_size overrides the config."""
     ucfg = cfg.get("universe", {})
-    size = ucfg.get("allworld_size", 3800) if allworld_size is None else allworld_size
+    size = ucfg.get("allworld_size", 8000) if allworld_size is None else allworld_size
     ftse_path = ftse_path or ROOT / "universe" / "ftse100.txt"
     custom_path = custom_path or (ROOT / ucfg["custom_file"] if ucfg.get("custom_file") else None)
     uni: dict[str, dict] = {}

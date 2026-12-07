@@ -1,6 +1,8 @@
 #!/bin/bash
 # Schedule the portfolio on this Mac with macOS's built-in scheduler (launchd):
-#   Saturday 15:00 bin/weekly-local   screen + weekly review, commit, upload (owner request 2026-11-06)
+#   Saturday 15:00 bin/weekly-local --research   universe, screen, research and evaluations, no trades (owner 2026-11-23)
+#   Sunday 10:00   bin/weekly-local --trade      the trades step on Saturday's evaluations, in a fresh usage window,
+#                  then the catch-up research of picks Saturday skipped (owner 2026-12-07)
 #   Weekdays 21:30 bin/fill-pending   fill pending orders at the next open, commit, upload
 #   Weekdays 14:30 + 15:30 bin/entry-intraday   ~10:30 New York: live prices vs entry prices (acts only in the
 #                  New York window, so exactly one of the two runs across the UK/US clock-change weeks)
@@ -13,14 +15,14 @@ DIR="$(cd "$(dirname "$0")/.." && pwd)"
 AGENTS="$HOME/Library/LaunchAgents"
 UIDN="$(id -u)"
 
-plist() { # label script calendar-xml
+plist() { # label script calendar-xml [argument]
   cat <<XML
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
   <key>Label</key><string>$1</string>
-  <key>ProgramArguments</key><array><string>/bin/bash</string><string>$DIR/bin/$2</string></array>
+  <key>ProgramArguments</key><array><string>/bin/bash</string><string>$DIR/bin/$2</string>${4:+<string>$4</string>}</array>
   <key>WorkingDirectory</key><string>$DIR</string>
   <!-- 2026-11-17: launchd kills a finished job's process group; the 21:30 run starts a detached research loop -->
   <key>AbandonProcessGroup</key><true/>
@@ -33,7 +35,7 @@ $3
 XML
 }
 
-JOBS="com.paperportfolio.weekly com.paperportfolio.fills com.paperportfolio.entry-intraday com.paperportfolio.live-dashboard"
+JOBS="com.paperportfolio.weekly com.paperportfolio.weekly-trade com.paperportfolio.fills com.paperportfolio.entry-intraday com.paperportfolio.live-dashboard"
 # Unloading a job kills its running processes: never reinstall while one is mid-run (e.g. the Saturday weekly run).
 for label in $JOBS; do
   pid=$(launchctl list | awk -v l="$label" '$3 == l {print $1}')
@@ -53,7 +55,10 @@ fi
 mkdir -p "$AGENTS" "$DIR/logs"
 plist com.paperportfolio.weekly weekly-local \
   "  <dict><key>Weekday</key><integer>6</integer><key>Hour</key><integer>15</integer><key>Minute</key><integer>0</integer></dict>" \
-  > "$AGENTS/com.paperportfolio.weekly.plist"
+  --research > "$AGENTS/com.paperportfolio.weekly.plist"
+plist com.paperportfolio.weekly-trade weekly-local \
+  "  <dict><key>Weekday</key><integer>0</integer><key>Hour</key><integer>10</integer><key>Minute</key><integer>0</integer></dict>" \
+  --trade > "$AGENTS/com.paperportfolio.weekly-trade.plist"
 days=""
 for d in 1 2 3 4 5; do days="$days    <dict><key>Weekday</key><integer>$d</integer><key>Hour</key><integer>21</integer><key>Minute</key><integer>30</integer></dict>
 "; done
@@ -73,4 +78,4 @@ for label in $JOBS; do
   plutil -lint -s "$AGENTS/$label.plist"
   launchctl bootstrap "gui/$UIDN" "$AGENTS/$label.plist"
 done
-echo "Scheduled: Saturday 15:00 weekly run; weekdays 21:30 order fills; weekdays ~10:30 New York intraday entry check; live dashboard every 15 min in market hours. Logs in $DIR/logs/."
+echo "Scheduled: Saturday 15:00 weekly research; Sunday 10:00 weekly trades + catch-up; weekdays 21:30 order fills; weekdays ~10:30 New York intraday entry check; live dashboard every 15 min in market hours. Logs in $DIR/logs/."
