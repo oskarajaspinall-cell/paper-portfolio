@@ -1,0 +1,126 @@
+== start Mon Dec  7 21:35:15 GMT 2026
+{
+ "applied": [],
+ "rejected": [],
+ "still_pending": [],
+ "expired": []
+}
+== 21:35:15 corporate_actions.py
+{
+ "dry_run": false,
+ "applied": [],
+ "receivables": [
+  {
+   "ticker": "OTIS",
+   "ex_date": "2026-11-13",
+   "pay_date": "2026-12-11",
+   "net_usd": 26.18
+  },
+  {
+   "ticker": "HKG:9999",
+   "ex_date": "2026-12-02",
+   "pay_date": "2026-12-14",
+   "net_usd": 40.37
+  },
+  {
+   "ticker": "CI",
+   "ex_date": "2026-12-03",
+   "pay_date": "2026-12-17",
+   "net_usd": 23.87
+  }
+ ],
+ "upcoming": [
+  {
+   "ticker": "HKG:3998",
+   "ex_date": "2026-12-17",
+   "pay_date": "2027-01-12",
+   "amount": 0.066,
+   "currency": "HKD"
+  },
+  {
+   "ticker": "INTU",
+   "ex_date": "2027-01-08",
+   "pay_date": "2027-01-15",
+   "amount": 1.38,
+   "currency": "USD"
+  },
+  {
+   "ticker": "JKHY",
+   "ex_date": "2026-12-09",
+   "pay_date": "2026-12-30",
+   "amount": 0.61,
+   "currency": "USD"
+  },
+  {
+   "ticker": "LDOS",
+   "ex_date": "2026-12-15",
+   "pay_date": "2026-12-31",
+   "amount": 0.45,
+   "currency": "USD"
+  },
+  {
+   "ticker": "TYO:2875",
+   "ex_date": "2027-03-30",
+   "pay_date": "2027-06-28",
+   "amount": 140.0,
+   "currency": "JPY"
+  }
+ ],
+ "notes": [
+  "RELY: dividend page not read, retried next run (https://stockanalysis.com/stocks/rely/dividend/ :: field 'http' :: status 404)"
+ ]
+}
+== 21:36:54 portfolio.py
+{"total": 106171.39, "cash": 2990.92, "core": 103090.05, "tactical": 0, "receivable": 90.42, "sectors": {"Financials": 10195.67, "Healthcare": 27167.45, "Consumer Discretionary": 15192.259999999998, "Technology": 34365.56, "Communication Services": 7125.83, "Consumer Staples": 9043.28}, "n": 14}
+== 21:37:49 entry_watch.py
+{"watching": 227, "hits": ["DECK"], "close_to_entry": ["DECK", "MSM:OMIF", "TADAWUL:4190", "HAL", "SHA:601336", "SHA:600030", "HKG:0966", "BVMF:ABEV3", "HLNE", "EPA:RMS", "EPA:DSY", "TEL", "INVH", "CPT", "HKG:0322", "JSE:AVI", "BMV:OMA.B", "ATAT", "RJF", "JSE:SLM", "SHE:002001", "LON:MONY", "AMS:WKL", "STO:HACK", "HKG:6862", "DOC"], "entered": ["DOC", "HLNE", "JSE:AVI", "LON:MONY", "MSM:OMIF", "STO:HACK"]}
+{"asof": "2026-12-08", "spy_close": 721.14, "close_date": "2026-12-07", "high_52w": 779.09, "drawdown_pct": 7.44, "multiplier": 1.0, "weekly_regime": "neutral", "reserve_pct": 15.0}
+{"asof": "2026-12-08", "watched": 521, "signals": 1, "queued": ["DECK"], "no_data": 0}
+{
+ "resubmitted": [],
+ "started": [],
+ "topped_up": [],
+ "dropped": [],
+ "waiting": [],
+ "added_topups": [],
+ "cash_telemetry": {
+  "date": "2026-12-07",
+  "cash_pct": 2.82,
+  "available_cash_pct": 1.32,
+  "open_core_topup_reserve_pct": 0,
+  "available_tactical_cap_pct": 1.32,
+  "starters_waiting": 0,
+  "starters_blocked_by_cap": 0,
+  "regime_stress": 33.8
+ }
+}
+{"auto_swaps": []}
+OK reports/attribution/2026-12-08.md excess=0.11339677115796121
+OK reports/risk/2026-12-08.md sigma_p=19.13653082671881
+== 21:49:27 decision_log.py
+{"rows": 946, "notes": []}
+{"rows": 10, "notes": []}
+== 21:50:38 shadow_shorts.py
+short universe pass: 22 at a profit peak
+$ claude -p Ticker TYO:285A. Date 2026-12-08. Fact sheet: research/TYO-285A/factsheet-2026-12-08.md. No earlier research: found by the universe-wide short screen; judge from the fact sheet alone. Write research/TYO-285A/2026-12-08-short-evaluation.md. --agent short-evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+You've hit your session limit · resets 10:40pm (Europe/London)
+Traceback (most recent call last):
+  File "/Users/oskaraspinall/paper-portfolio/scripts/shadow_shorts.py", line 388, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/Users/oskaraspinall/paper-portfolio/scripts/shadow_shorts.py", line 383, in main
+    print(json.dumps(run(a.asof, cfg, mkt, not a.no_agent)))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/oskaraspinall/paper-portfolio/scripts/shadow_shorts.py", line 342, in run
+    d, path = evaluate(c, asof, log)
+              ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/oskaraspinall/paper-portfolio/scripts/shadow_shorts.py", line 273, in evaluate
+    claude_agent("short-evaluator", prompt, log)
+  File "/Users/oskaraspinall/paper-portfolio/scripts/weekly_run.py", line 83, in claude_agent
+    return sh(["claude", "-p", prompt, "--agent", name, "--permission-mode", "dontAsk", "--allowedTools", TOOLS[name],
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/oskaraspinall/paper-portfolio/scripts/weekly_run.py", line 77, in sh
+    raise StepFailed(f"{' '.join(args)} exited {p.returncode}: {detail}")
+weekly_run.StepFailed: claude -p Ticker TYO:285A. Date 2026-12-08. Fact sheet: research/TYO-285A/factsheet-2026-12-08.md. No earlier research: found by the universe-wide short screen; judge from the fact sheet alone. Write research/TYO-285A/2026-12-08-short-evaluation.md. --agent short-evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text exited 1: You've hit your session limit · resets 10:40pm (Europe/London)
+!! shadow shorts not updated
+summary: $106,171 (-0.04%) · 0 trade(s) · cash 3% vs 1.5% reserve · entry hit AMS:WKL, TADAWUL:4190 · dip DECK · 1 problem(s)
