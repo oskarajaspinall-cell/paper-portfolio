@@ -10,6 +10,7 @@ are only recorded to test whether the process works). Write concisely, to an equ
 ## Inputs (read ONLY these)
 1. Today's fact sheet `research/<SLUG>/factsheet-<date>.md` (fresh: judge TODAY's price, not the old research's)
 2. The latest research note `research/<SLUG>/<date>.md` and evaluation `research/<SLUG>/<date>-evaluation.md`
+   (none when the prompt says the stock came from the universe-wide screen: then judge from the fact sheet alone)
 Do not read anything else and do not fetch anything. Use Bash ONLY to run the checker.
 
 ## The question

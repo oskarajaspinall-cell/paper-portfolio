@@ -28,7 +28,8 @@ BOOK = ROOT / "portfolio" / "shadow_shorts.csv"
 COLS = ["id", "ticker", "status", "opened", "evaluation", "confidence", "short_conviction", "industry", "currency",
         "entry_close", "sector_etf", "etf_entry", "borrow_fee_pct", "put_underlying", "put_contract", "put_expiry", "put_strike", "contracts", "put_entry_mid",
         "put_bid", "put_ask", "put_iv", "premium_usd", "notional_usd", "last_date", "last_close", "etf_last",
-        "put_last_mid", "sector", "val_target", "alt_exits", "stock_ret_pct", "etf_ret_pct", "stock_vs_etf_pct", "borrow_cost_pct", "short_net_pct", "put_pnl_usd", "closed", "close_reason"]
+        "put_last_mid", "sector", "val_target", "alt_exits", "stock_ret_pct", "etf_ret_pct", "stock_vs_etf_pct", "borrow_cost_pct", "short_net_pct", "put_pnl_usd", "closed", "close_reason",
+        "source"]  # source: reject (our own research turned it down) or universe (the weekly universe pass, 2026-12-07)
 SECTOR_ETF = {"Technology": "XLK", "Financials": "XLF", "Healthcare": "XLV", "Energy": "XLE", "Industrials": "XLI",
               "Consumer Discretionary": "XLY", "Consumer Staples": "XLP", "Utilities": "XLU", "Real Estate": "XLRE",
               "Materials": "XLB", "Basic Materials": "XLB", "Communication Services": "XLC"}
@@ -244,6 +245,7 @@ def new_position(cand: dict, decision: dict, eval_rel: str, close_q: dict, etf_s
     row = {"id": f"{asof}-{cand['ticker']}", "ticker": cand["ticker"], "status": "open", "opened": asof,
            "evaluation": eval_rel, "confidence": cand["confidence"], "short_conviction": decision["conviction"],
            "industry": cand.get("industry", ""), "currency": close_q["currency"], "entry_close": close_q["close"],
+           "source": cand.get("source", "reject"),
            "sector_etf": etf_sym, "etf_entry": etf_close, "notional_usd": round(budget, 2),
            "borrow_fee_pct": cfg["short"]["borrow_fee_hard_pct"] if (cand.get("short_interest") or 0) >= 10
            else cfg["short"]["borrow_fee_pct"]}
@@ -260,10 +262,13 @@ def evaluate(cand: dict, asof: str, log) -> tuple[dict | None, str]:
     slug = Ticker(cand["ticker"]).slug
     subprocess.run([str(ROOT / "bin" / "py"), "scripts/fact_sheet.py", cand["ticker"], "--asof", asof], cwd=ROOT,
                    capture_output=True, timeout=900)
-    ev = ROOT / cand["evaluation"]
     out = f"research/{slug}/{asof}-short-evaluation.md"
-    prompt = (f"Ticker {cand['ticker']}. Date {asof}. Fact sheet: research/{slug}/factsheet-{asof}.md. Latest research: "
-              f"{ev.parent.relative_to(ROOT)}/{ev.name[:10]}.md and {cand['evaluation']}. Write {out}.")
+    if cand.get("evaluation"):
+        ev = ROOT / cand["evaluation"]
+        prior = f"Latest research: {ev.parent.relative_to(ROOT)}/{ev.name[:10]}.md and {cand['evaluation']}."
+    else:
+        prior = "No earlier research: found by the universe-wide short screen; judge from the fact sheet alone."
+    prompt = f"Ticker {cand['ticker']}. Date {asof}. Fact sheet: research/{slug}/factsheet-{asof}.md. {prior} Write {out}."
     from weekly_run import claude_agent
     claude_agent("short-evaluator", prompt, log)
     chk = subprocess.run([str(ROOT / "bin" / "py"), "scripts/check_docs.py", "short", out], cwd=ROOT,
@@ -279,6 +284,10 @@ def run(asof: str, cfg: dict, mkt, agent: bool, log=print) -> dict:
     import short_screen
     from weekly_scan import trigger_hits
     s = cfg["short"]
+    try:
+        short_screen.ensure_universe(asof, cfg, mkt.f, log)
+    except (DataError, OSError) as e:  # never blocks marking the open positions
+        log(f"!! short universe pass failed: {e}")
     cands = short_screen.screen(asof, cfg, mkt)
     short_screen.OUT.mkdir(parents=True, exist_ok=True)
     (short_screen.OUT / f"{asof}.json").write_text(json.dumps({"asof": asof, "candidates": cands}, indent=1))
@@ -321,7 +330,7 @@ def run(asof: str, cfg: dict, mkt, agent: bool, log=print) -> dict:
     from portfolio import totals
     pv = totals(state)["total"]
     for c in [c for c in cands if c["qualifies"]]:
-        if len(open_rows) >= s["max_open"] or c["ticker"] in recent or c["industry"] in {r["industry"] for r in open_rows}:
+        if len(open_rows) >= s["max_open"] or c["ticker"] in recent or (c["industry"] and c["industry"] in {r["industry"] for r in open_rows}):
             continue
         slug = Ticker(c["ticker"]).slug
         done = sorted((ROOT / "research" / slug).glob("*-short-evaluation.md"))
@@ -334,6 +343,13 @@ def run(asof: str, cfg: dict, mkt, agent: bool, log=print) -> dict:
         if not d or d.get("decision") != "SHORT" or int(d.get("conviction") or 0) < s["min_short_conviction"]:
             log(f"{c['ticker']}: no shadow short ({'evaluation failed' if not d else d.get('decision')} {d and d.get('conviction')})")
             continue
+        fs = ROOT / "research" / slug / f"factsheet-{asof}.md"
+        if not c["industry"] and fs.exists():  # a universe name's industry is known only from the fresh fact sheet
+            import short_screen as SC
+            c["industry"] = SC.fact_sheet_signals(fs.read_text()).get("industry", "")
+            if c["industry"] in {r["industry"] for r in open_rows}:
+                log(f"{c['ticker']}: no shadow short (industry {c['industry']} already open)")
+                continue
         q = mkt.quote(c["ticker"], asof)
         from calibration import sector_of
         sector = sector_of(c["ticker"]) or ""
@@ -344,7 +360,6 @@ def run(asof: str, cfg: dict, mkt, agent: bool, log=print) -> dict:
         put = price_put(c["ticker"], hq["close"], asof, closes, cfg, adr=und)
         row = new_position(c, d, path, q, etf, mkt.quote(etf, asof)["close"], put, pv, asof, cfg)
         row["sector"] = sector
-        fs = ROOT / "research" / slug / f"factsheet-{asof}.md"
         vt = valuation_target(fs.read_text(), q["close"]) if fs.exists() else None
         row["val_target"] = json.dumps(vt) if vt else ""
         rows.append(row)

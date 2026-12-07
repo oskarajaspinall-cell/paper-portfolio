@@ -146,3 +146,68 @@ def test_valuation_and_technical_exit_rules(scfg):
     assert alt["value"]["fired"] and alt["value"]["result"] == pytest.approx(-(80 / 98 - 1) * 100, abs=0.01)
     assert alt["rsi30"]["fired"] and alt["stretch25"]["fired"]
     assert "value" not in SS.alt_exits(rows, {d: 50.0 for d in days}, days[60], days[-1], scfg)
+
+
+def test_ratio_signals_match_the_fact_sheet_definition():
+    ratios = {"periods": ["TTM", "FY5", "FY4", "FY3", "FY2", "FY1"],
+              "rows": {"roic": [1.0, 0.9, 0.15, 0.02, -0.07, 0.19],
+                       "evrevenue": [5.0, 8.0, 4.0, 4.0, 5.0, 2.0], "evebit": [7.0, 10.0, 16.0, 80.0, None, 8.0]}}
+    s = SC.ratio_signals(ratios)
+    assert s["ROIC"]["ttm"] == pytest.approx(100.0) and s["ROIC"]["peak_pp"] == pytest.approx(100.0 - 15.0)
+    om = s["Operating margin"]                                   # EV/revenue / EV/EBIT = EBIT margin
+    assert om["ttm"] == pytest.approx(500 / 7) and om["peak_pp"] == pytest.approx(500 / 7 - 25.0)   # median of 80, 25, 5, 25
+    assert SC.ratio_signals({"periods": ["TTM"], "rows": {}})["ROIC"] == {"ttm": None, "peak_pp": None}
+
+
+def test_universe_pass_reads_saved_pages_only_and_keeps_peaks(scfg, tmp_path, monkeypatch):
+    import screen
+    uni = tmp_path / "u.csv"
+    uni.write_text("ticker,name,country,currency,market_cap_usd,indexes,screen,note\n"
+                   "PEAK,,US,USD,9e9,ALLWORLD,yes,\nSTEADY,,US,USD,9e9,ALLWORLD,yes,\nNOPAGE,,US,USD,9e9,ALLWORLD,yes,\n"
+                   "HELD,,US,USD,9e9,ALLWORLD,yes,\nSHA:600000,,CN,CNY,9e9,ALLWORLD,yes,\n")
+    monkeypatch.setattr(SC, "UNIVERSE", uni)
+    monkeypatch.setattr(SC, "adr_map", lambda: {})
+    metrics = {"PEAK": 150.0, "STEADY": 120.0, "HELD": 300.0}
+    monkeypatch.setattr(screen, "stock_metrics", lambda stats, info: dict(stats))
+    import fetch_data
+    monkeypatch.setattr(fetch_data, "page_nodes", lambda html, url: html)
+    monkeypatch.setattr(fetch_data, "parse_info", lambda nodes, url: {})
+    monkeypatch.setattr(fetch_data, "parse_statistics", lambda nodes, url: nodes)
+    roic = {"PEAK": [0.8, 0.8, 0.1, 0.1, 0.1, 0.1], "STEADY": [0.2, 0.2, 0.19, 0.2, 0.21, 0.2]}
+    monkeypatch.setitem(fetch_data.PARSERS, "ratios", lambda nodes, url: {
+        "periods": ["TTM", "a", "b", "c", "d", "e"],
+        "rows": {"roic": nodes, "evrevenue": [2.0] * 6, "evebit": [10.0] * 6}})
+    calls = []
+
+    class F:
+        def html_recent(self, url, age, live=True):
+            calls.append((url, live))
+            t = next(t for t in ("PEAK", "STEADY", "NOPAGE", "HELD", "600000") if f"/{t.lower()}/" in url.lower())
+            if "ratios" in url:
+                return roic[t], "2026-12-05"
+            if t == "NOPAGE":
+                return None, None
+            return {"ch1y": metrics[t], "operatingMargin": 20.0, "averageVolume": 1e7, "sharesout": 1e8, "price": 50.0,
+                    "price_vs_sma200": 30.0, "shortFloat": 2.0, "earnings_date": None}, "2026-12-05"
+    out = SC.universe_pass("2026-12-07", scfg, F(), exclude={"HELD"})
+    assert [c["ticker"] for c in out] == ["PEAK"] and out[0]["sig"]["ROIC"]["peak_pp"] == pytest.approx(70.0)
+    assert all(not live for u, live in calls if "statistics" in u)          # never a live fetch for 8,000 pages
+    assert not any("600000" in u or "/held/" in u.lower() for u, _ in calls)  # restricted market / excluded: skipped
+
+
+def test_universe_candidates_join_the_nightly_screen(scfg, tmp_path, monkeypatch):
+    monkeypatch.setattr(SC, "OUT", tmp_path)
+    sig = {"ROIC": {"ttm": 90.0, "peak_pp": 60.0}, "Operating margin": {"ttm": 50.0, "peak_pp": 40.0},
+           "vs_200d": 30.0, "change_12m": 150.0, "short_interest": 2.0, "next_results": None, "industry": ""}
+    (tmp_path / "universe-2026-12-05.json").write_text(json.dumps({"candidates": [{"ticker": "ZZZZ", "sig": sig}]}))
+    assert SC.latest_universe("2026-12-07")[0] == "2026-12-05" and SC.latest_universe("2026-12-20") == ("", [])
+
+    class M:
+        def history(self, t):
+            return {"rows": [{"date": f"2026-{1 + i // 28:02d}-{1 + i % 28:02d}", "close": 200 - i} for i in range(60)]}
+
+        def quote(self, t, asof):
+            return {"close": 141.0, "date": "2026-12-04", "currency": "USD"}
+    c = next(c for c in SC.screen("2026-12-07", scfg, M()) if c["ticker"] == "ZZZZ")
+    assert c["source"] == "universe" and c["conviction"] == 0 and c["confidence"] == 6 and c["evaluation"] == ""
+    assert "universe 2026-12-05" in SC.render_md("2026-12-07", [c], scfg)

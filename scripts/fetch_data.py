@@ -570,10 +570,11 @@ class Fetcher:
         cached.write_text(text)
         return text
 
-    def html_recent(self, url: str, max_age_days: int) -> tuple[str, str]:
+    def html_recent(self, url: str, max_age_days: int, live: bool = True) -> tuple[str | None, str | None]:
         """(page, date it was saved): the newest cached copy from today back `max_age_days` days, else a live
         fetch. Only for the weekly screen's alternate half (owner 2026-12-07: 8,000 stocks in two sets), whose
-        ranking tolerates a page up to a week or two old; research and pricing always read fresh pages."""
+        ranking tolerates a page up to a week or two old; research and pricing always read fresh pages.
+        live=False: (None, None) instead of a live fetch (the universe short pass reads only what the screen saved)."""
         name = url[len(BASE_URL) + 1:].strip("/").replace("/", "__") + ".html"
         day = dt.date.fromisoformat(self.today)
         for back in range(max_age_days + 1):
@@ -581,7 +582,7 @@ class Fetcher:
             p = self.cache_dir.parent / d / name
             if p.exists():
                 return p.read_text(), d
-        return self.html(url), self.today
+        return (self.html(url), self.today) if live else (None, None)
 
     def section(self, ticker: str, page: str) -> dict:
         url = page_url(ticker, PAGES[page])
