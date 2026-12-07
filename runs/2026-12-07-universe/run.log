@@ -366,3 +366,180 @@ Not checked: the statistics page's `debtEbitda` may be gross debt rather than ne
 [20:54:24] $ bin/py scripts/check_docs.py note research/LON-MONY/2026-12-07.md
 [20:54:25] OK research/LON-MONY/2026-12-07.md type=CORE 1=51 2=108 3=121 4=32 5=43 6=48 total=403
 [20:54:25] $ claude -p Ticker LON:MONY, date 2026-12-07. Research: research/LON-MONY/factsheet-2026-12-07.md, research/LON-MONY/2026-12-07.md. Macro snapshot: reports/macro/2026-12-07.md. Write research/LON-MONY/2026-12-07-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:54:29] == Research batch 04: 6 researched, 0 BUY, 6 AVOID -> reports/research/2026-12-07-batch-04.md; uploaded to GitHub
+[20:54:31] == initiate AMS:LKFT
+[20:54:31] $ bin/py scripts/sec_delta.py AMS:LKFT --asof 2026-12-07
+[20:54:31] SKIP AMS:LKFT: not a US listing (SEC filers only)
+[20:54:31] $ claude -p Ticker AMS:LKFT, note type CORE, date 2026-12-07. Reason for review: screen. Facts: source: global core ranking. --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:54:44] research/LON-MONY/2026-12-07-macro.md
+OK research/LON-MONY/2026-12-07-macro.md macro_weight=context words=39
+[20:54:44] $ bin/py scripts/check_docs.py macro research/LON-MONY/2026-12-07-macro.md
+[20:54:44] OK research/LON-MONY/2026-12-07-macro.md macro_weight=context words=39
+[20:54:44] $ claude -p Evaluate LON:MONY for 2026-12-07: fact sheet research/LON-MONY/factsheet-2026-12-07.md, note research/LON-MONY/2026-12-07.md, state portfolio/state.json, macro overlay research/LON-MONY/2026-12-07-macro.md. Reason for review: screen. Facts: source: global core ranking. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:55:08] == initiate LOPE
+[20:55:08] $ bin/py scripts/sec_delta.py LOPE --asof 2026-12-07
+[20:55:19] OK research/LOPE/sec-delta-2026-12-07.md
+[20:55:19] $ claude -p Ticker LOPE, note type CORE, date 2026-12-07. Reason for review: screen. Facts: source: global core ranking. SEC filing delta: research/LOPE/sec-delta-2026-12-07.md (read it before any web fetch; it does not count toward the fetch cap). --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:55:41] - Note: `research/AMS-LKFT/2026-12-07.md`
+- Fact sheet: `research/AMS-LKFT/factsheet-2026-12-07.md`
+- Check: `OK research/AMS-LKFT/2026-12-07.md type=CORE 1=57 2=107 3=111 4=50 5=50 6=48 total=423`
+- Data conflicts: none.
+- Blocked URLs: none. I made one WebFetch (the stockanalysis.com overview) to identify the company and found no peer list.
+- Peers: the first run failed because `AMS:ARGX` returned a 404, so I reran with `ARGX`, `CPH:GMAB`, `BNTX` and `LEGN`.
+- Missing data: EV/EBITDA, EV/Sales, P/FCF, short interest and fair value are `[data unavailable]`.
+- Headline URLs: I cited headline URLs from nasdaq.com and tipranks.com exactly as the fact sheet lists them. They aren't on the fetch allowlist, and I didn't fetch them.
+[20:55:41] $ bin/py scripts/check_docs.py note research/AMS-LKFT/2026-12-07.md
+[20:55:41] OK research/AMS-LKFT/2026-12-07.md type=CORE 1=57 2=107 3=111 4=50 5=50 6=48 total=423
+[20:55:41] $ claude -p Ticker AMS:LKFT, date 2026-12-07. Research: research/AMS-LKFT/factsheet-2026-12-07.md, research/AMS-LKFT/2026-12-07.md. Macro snapshot: reports/macro/2026-12-07.md. Write research/AMS-LKFT/2026-12-07-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:56:00] research/AMS-LKFT/2026-12-07-macro.md
+OK research/AMS-LKFT/2026-12-07-macro.md macro_weight=context words=134
+[20:56:00] $ bin/py scripts/check_docs.py macro research/AMS-LKFT/2026-12-07-macro.md
+[20:56:00] OK research/AMS-LKFT/2026-12-07-macro.md macro_weight=context words=134
+[20:56:00] $ claude -p Evaluate AMS:LKFT for 2026-12-07: fact sheet research/AMS-LKFT/factsheet-2026-12-07.md, note research/AMS-LKFT/2026-12-07.md, state portfolio/state.json, macro overlay research/AMS-LKFT/2026-12-07-macro.md. Reason for review: screen. Facts: source: global core ranking. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:56:06] research/LON-MONY/2026-12-07-evaluation.md
+OK research/LON-MONY/2026-12-07-evaluation.md Bear case=148 Bull case=135 decision=AVOID scorecard=8->3
+
+The decision is AVOID at conviction 3. The scorecard set the 3, and the checker passed it.
+
+- **Fair value:** the fact sheet has no mechanical fair value because it has no GBP exchange rate. The scenarios and the entry price therefore rest only on the stock's own past multiples (P/E and EV/EBITDA ranges).
+- **Entry price (215 GBX):** this is my estimate of the price at which the scorecard would give a 4, not the usual base fair value × 0.85. The portfolio's daily watch recomputes that level itself.
+[20:56:06] $ bin/py scripts/check_docs.py eval research/LON-MONY/2026-12-07-evaluation.md
+[20:56:06] OK research/LON-MONY/2026-12-07-evaluation.md Bear case=148 Bull case=135 decision=AVOID scorecard=8->3
+[20:56:06] $ bin/py scripts/valuation.py LON:MONY --asof 2026-12-07 --eval research/LON-MONY/2026-12-07-evaluation.md
+[20:56:07] {"out": "research/LON-MONY/2026-12-07-valuation.md", "used": null, "fair_value": {}, "price": 230}
+[20:56:08] == done LON:MONY
+[20:56:25] Note: research/LOPE/2026-12-07.md
+Fact sheet: research/LOPE/factsheet-2026-12-07.md
+check_docs: OK research/LOPE/2026-12-07.md type=CORE 1=72 2=127 3=139 4=63 5=57 6=99 total=557
+
+Data conflicts: none. I made one WebFetch (the 10-Q) and nothing was blocked.
+
+- **Probe unverified:** the fetched 10-Q excerpt did not mention the government probe. The note says so and relies on the TheFly headlines for the CFO leave and reinstatement.
+- **Guidance missing:** the 10-Q excerpt had no 2026 guidance, so the note has none.
+[20:56:25] $ bin/py scripts/check_docs.py note research/LOPE/2026-12-07.md
+[20:56:25] OK research/LOPE/2026-12-07.md type=CORE 1=72 2=127 3=139 4=63 5=57 6=99 total=557
+[20:56:25] $ claude -p Ticker LOPE, date 2026-12-07. Research: research/LOPE/factsheet-2026-12-07.md, research/LOPE/2026-12-07.md. Macro snapshot: reports/macro/2026-12-07.md. Write research/LOPE/2026-12-07-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:56:31] == initiate HKG:3858
+[20:56:31] $ bin/py scripts/sec_delta.py HKG:3858 --asof 2026-12-07
+[20:56:31] SKIP HKG:3858: not a US listing (SEC filers only)
+[20:56:31] $ claude -p Ticker HKG:3858, note type CORE, date 2026-12-07. Reason for review: screen. Facts: source: global core ranking. --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:56:40] research/LOPE/2026-12-07-macro.md
+OK research/LOPE/2026-12-07-macro.md macro_weight=context words=109
+[20:56:40] $ bin/py scripts/check_docs.py macro research/LOPE/2026-12-07-macro.md
+[20:56:40] OK research/LOPE/2026-12-07-macro.md macro_weight=context words=109
+[20:56:40] $ claude -p Evaluate LOPE for 2026-12-07: fact sheet research/LOPE/factsheet-2026-12-07.md, note research/LOPE/2026-12-07.md, state portfolio/state.json, macro overlay research/LOPE/2026-12-07-macro.md. Reason for review: screen. Facts: source: global core ranking. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:57:14] research/AMS-LKFT/2026-12-07-evaluation.md
+OK research/AMS-LKFT/2026-12-07-evaluation.md Bear case=145 Bull case=112 decision=AVOID scorecard=5->3
+
+I didn't read `portfolio/state.json` because it's only needed for a BUY or ADD. Fair value couldn't be computed (the fact sheet shows no method), so the price targets come from the stock's price-to-book range. I left the entry price blank: price isn't the obstacle, because profits come with negative free cash flow and the value depends on trial results.
+[20:57:14] $ bin/py scripts/check_docs.py eval research/AMS-LKFT/2026-12-07-evaluation.md
+[20:57:14] OK research/AMS-LKFT/2026-12-07-evaluation.md Bear case=145 Bull case=112 decision=AVOID scorecard=5->3
+[20:57:14] $ bin/py scripts/valuation.py AMS:LKFT --asof 2026-12-07 --eval research/AMS-LKFT/2026-12-07-evaluation.md
+[20:57:14] {"out": "research/AMS-LKFT/2026-12-07-valuation.md", "used": null, "fair_value": {}, "price": 35.86}
+[20:57:15] == done AMS:LKFT
+[20:57:29] Note: research/HKG-3858/2026-12-07.md
+Fact sheet: research/HKG-3858/factsheet-2026-12-07.md
+check_docs: OK research/HKG-3858/2026-12-07.md type=CORE 1=67 2=113 3=129 4=34 5=42 6=75 total=460
+
+Data conflicts: none.
+- **Peer swaps:** HKG:2099 and HKG:3993 returned 404 on stockanalysis.com, so I dropped them. The peers used are SHE:000657, SHA:600549 and TSX:AII, so the P/E and EV/EBITDA peer medians rest on n=2.
+- **Blocked or empty fetches:** none were blocked. The WebFetch of the H1 2026 filing page (stockanalysis.com/quote/hkg/3858/filings/3588492/) returned only a navigation shell with no results text. As a result, no `[company-reported]` figures are in the note, and the revenue split by country and the cause of the share-price fall are not established.
+[20:57:29] $ bin/py scripts/check_docs.py note research/HKG-3858/2026-12-07.md
+[20:57:30] OK research/HKG-3858/2026-12-07.md type=CORE 1=67 2=113 3=129 4=34 5=42 6=75 total=460
+[20:57:30] $ claude -p Ticker HKG:3858, date 2026-12-07. Research: research/HKG-3858/factsheet-2026-12-07.md, research/HKG-3858/2026-12-07.md. Macro snapshot: reports/macro/2026-12-07.md. Write research/HKG-3858/2026-12-07-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:57:45] == initiate HKG:3866
+[20:57:45] $ bin/py scripts/sec_delta.py HKG:3866 --asof 2026-12-07
+[20:57:45] SKIP HKG:3866: not a US listing (SEC filers only)
+[20:57:45] $ claude -p Ticker HKG:3866, note type CORE, date 2026-12-07. Reason for review: screen. Facts: source: global core ranking. --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:57:53] research/LOPE/2026-12-07-evaluation.md
+OK research/LOPE/2026-12-07-evaluation.md Bear case=137 Bull case=117 decision=BUY scorecard=9->4
+
+- **Decision:** BUY at conviction 4. I first wrote it as AVOID at 3, but the scorecard came out at 9 points, which sets conviction 4. Strong returns, net cash and a price below its 5-year valuation lows outweighed the largest key-risk penalty for the government probe.
+- **Funding:** cash is close to the 1.5% floor, so the buy names JKHY (held at conviction 3) as the stock it replaces. Even after selling JKHY, the money freed is about 5.6% of the portfolio, under the 7% minimum position. The portfolio rules may shrink the buy or put it in the funding queue.
+- **Not checked:** I didn't add a veto for the probe as a yes/no event, because the key-risk field already counts it and I don't know how wide the probe is. This core BUY still needs the independent second evaluation at 4+ before it can go ahead.
+[20:57:53] $ bin/py scripts/check_docs.py eval research/LOPE/2026-12-07-evaluation.md
+[20:57:53] OK research/LOPE/2026-12-07-evaluation.md Bear case=137 Bull case=117 decision=BUY scorecard=9->4
+[20:57:53] $ bin/py scripts/valuation.py LOPE --asof 2026-12-07 --eval research/LOPE/2026-12-07-evaluation.md
+[20:57:53] {"out": "research/LOPE/2026-12-07-valuation.md", "used": ["dcf", "ev_ebitda"], "fair_value": {"bear": 72.74, "base": 162.94, "bull": 181.58}, "price": 112.79}
+[20:57:53] $ claude -p Independent second evaluation of LOPE for 2026-12-07: fact sheet research/LOPE/factsheet-2026-12-07.md, note research/LOPE/2026-12-07.md, state portfolio/state.json, macro overlay research/LOPE/2026-12-07-macro.md. Write it to research/LOPE/2026-12-07-evaluation-2.md (not the usual file). Do not read research/LOPE/2026-12-07-evaluation.md or any other evaluation of this stock dated 2026-12-07. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:58:07] research/HKG-3858/2026-12-07-macro.md
+OK research/HKG-3858/2026-12-07-macro.md macro_weight=context words=56
+[20:58:07] $ bin/py scripts/check_docs.py macro research/HKG-3858/2026-12-07-macro.md
+[20:58:07] OK research/HKG-3858/2026-12-07-macro.md macro_weight=context words=56
+[20:58:07] $ claude -p Evaluate HKG:3858 for 2026-12-07: fact sheet research/HKG-3858/factsheet-2026-12-07.md, note research/HKG-3858/2026-12-07.md, state portfolio/state.json, macro overlay research/HKG-3858/2026-12-07-macro.md. Reason for review: screen. Facts: source: global core ranking. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:58:21] Note: research/HKG-3866/2026-12-07.md
+Fact sheet: research/HKG-3866/factsheet-2026-12-07.md
+check_docs: OK research/HKG-3866/2026-12-07.md type=CORE 1=57 2=107 3=131 4=42 5=46 6=58 total=441
+
+Data conflicts: none. The fact sheet marks the fair value unreliable because methods disagree 7.1x. ROIC, operating margin, net debt/EBITDA, short interest and news are [data unavailable]. I made no WebFetch calls, so none were blocked.
+[20:58:21] $ bin/py scripts/check_docs.py note research/HKG-3866/2026-12-07.md
+[20:58:21] OK research/HKG-3866/2026-12-07.md type=CORE 1=57 2=107 3=131 4=42 5=46 6=58 total=441
+[20:58:21] $ claude -p Ticker HKG:3866, date 2026-12-07. Research: research/HKG-3866/factsheet-2026-12-07.md, research/HKG-3866/2026-12-07.md. Macro snapshot: reports/macro/2026-12-07.md. Write research/HKG-3866/2026-12-07-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:58:46] **Decision: AVOID, conviction 2 (CORE).** HKG:3858 is a single-mine tungsten producer. It is very profitable right now and holds net cash. But it lost money every year from FY2021 to FY2024, so today's returns look like peak commodity earnings rather than a lasting competitive advantage. The scorecard came to 4 points, which maps to conviction 2. The buy bar is 4.
+
+- **Why it falls short:**
+  - The valuation scored 0 points, because no mechanical fair value can be computed from the available data.
+  - It gets no trend-strength points either: the price is 53.8% below its 200-day average.
+  - I rated the moat as none and the key risk as high (peak-cycle tungsten earnings).
+  - Shares outstanding rose 32.23% in a year, which is heavy dilution.
+  - The price fell 42.4% in three months, and none of my inputs explain why.
+- **What's real on the bull side:** cash generation is strong (11.48% FCF yield, 46.3% FCF margin) and the balance sheet is net cash.
+- **Veto:** I added a `binary_event` veto because results are due on 8 December. It didn't change anything, since the conviction was already below 3.
+- **Entry price:** none. Price is not the obstacle, so a lower price would not turn this into a buy.
+- **Triggers:** four business triggers would make me look again: operating margin below 40%, ROIC below 20%, FCF margin below 20%, or net debt/EBITDA above 2.0x.
+
+research/HKG-3858/2026-12-07-evaluation.md
+OK research/HKG-3858/2026-12-07-evaluation.md Bear case=136 Bull case=70 decision=AVOID scorecard=4->2
+
+I did not read `portfolio/state.json` because the rules only require it for a BUY or ADD. Kazakhstan country risk is unconfirmed: the macro overlay could find no official source for it, so it is listed as a secondary risk, not the key one.
+[20:58:46] $ bin/py scripts/check_docs.py eval research/HKG-3858/2026-12-07-evaluation.md
+[20:58:46] OK research/HKG-3858/2026-12-07-evaluation.md Bear case=136 Bull case=70 decision=AVOID scorecard=4->2
+[20:58:46] $ bin/py scripts/valuation.py HKG:3858 --asof 2026-12-07 --eval research/HKG-3858/2026-12-07-evaluation.md
+[20:58:46] {"out": "research/HKG-3858/2026-12-07-valuation.md", "used": null, "fair_value": {}, "price": 31.9}
+[20:58:47] == done HKG:3858
+[20:58:49] research/HKG-3866/2026-12-07-macro.md
+OK research/HKG-3866/2026-12-07-macro.md macro_weight=context words=129
+
+Your usage limit was reached, but the overlay was already finished and passed the check. Nothing is left to do, and no subagents are running.
+
+The overlay rates macro as `context`. Bank of Qingdao is a domestic mainland China lender. The 3.5% CNY country premium is already in the fair value, and the yuan and Hong Kong dollar are steady. The two PBoC fetches I used found no loan prime rate or policy-rate level, and I found no official or company source on a regulatory or tax event. I marked the policy rate and the politics as "unverified" rather than inferring them. I did not use the third fetch.
+[20:58:49] $ bin/py scripts/check_docs.py macro research/HKG-3866/2026-12-07-macro.md
+[20:58:50] OK research/HKG-3866/2026-12-07-macro.md macro_weight=context words=129
+[20:58:50] $ claude -p Evaluate HKG:3866 for 2026-12-07: fact sheet research/HKG-3866/factsheet-2026-12-07.md, note research/HKG-3866/2026-12-07.md, state portfolio/state.json, macro overlay research/HKG-3866/2026-12-07-macro.md. Reason for review: screen. Facts: source: global core ranking. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:58:53] You've hit your session limit · resets 10:40pm (Europe/London)
+[20:58:53] !! FAILED HKG:3866: claude -p Evaluate HKG:3866 for 2026-12-07: fact sheet research/HKG-3866/factsheet-2026-12-07.md, note research/HKG-3866/2026-12-07.md, state portfolio/state.json, macro overlay research/HKG-3866/2026-12-07-macro.md. Reason for review: screen. Facts: source: global core ranking. --agent evaluator --
+[20:58:53] research/LOPE/2026-12-07-evaluation-2.md
+OK research/LOPE/2026-12-07-evaluation-2.md Bear case=141 Bull case=126 decision=AVOID scorecard=8->3
+
+I did not re-run the scorecard after changing `decline_cause` to none, but Python found nothing falling and the check passed at 8 points, conviction 3. I set `entry_price` to null because the obstacle is the unresolved government probe, not the price.
+[20:58:53] $ bin/py scripts/check_docs.py eval research/LOPE/2026-12-07-evaluation-2.md
+[20:58:53] OK research/LOPE/2026-12-07-evaluation-2.md Bear case=141 Bull case=126 decision=AVOID scorecard=8->3
+[20:58:53] == LOPE: second opinion conviction 3 -> AVOID 3
+[20:58:53] $ bin/py scripts/check_docs.py eval research/LOPE/2026-12-07-evaluation.md
+[20:58:54] OK research/LOPE/2026-12-07-evaluation.md Bear case=137 Bull case=117 decision=AVOID scorecard=9->3
+[20:58:55] == done LOPE
+[20:59:40] == initiate PBI
+[20:59:40] $ bin/py scripts/sec_delta.py PBI --asof 2026-12-07
+[20:59:52] OK research/PBI/sec-delta-2026-12-07.md
+[20:59:52] $ claude -p Ticker PBI, note type CORE, date 2026-12-07. Reason for review: screen. Facts: source: global core ranking. SEC filing delta: research/PBI/sec-delta-2026-12-07.md (read it before any web fetch; it does not count toward the fetch cap). --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:59:56] You've hit your session limit · resets 10:40pm (Europe/London)
+[20:59:56] !! FAILED PBI: claude -p Ticker PBI, note type CORE, date 2026-12-07. Reason for review: screen. Facts: source: global core ranking. SEC filing delta: research/PBI/sec-delta-2026-12-07.md (read it before any web fetch; it does not count toward the fetch cap). --agent researcher --permission-mode dontAsk --allowedT
+[21:00:06] == initiate AUPH
+[21:00:06] $ bin/py scripts/sec_delta.py AUPH --asof 2026-12-07
+[21:00:10] == initiate IDX:AADI
+[21:00:10] $ bin/py scripts/sec_delta.py IDX:AADI --asof 2026-12-07
+[21:00:10] SKIP IDX:AADI: not a US listing (SEC filers only)
+[21:00:10] $ claude -p Ticker IDX:AADI, note type CORE, date 2026-12-07. Reason for review: screen. Facts: source: global core ranking. --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[21:00:14] You've hit your session limit · resets 10:40pm (Europe/London)
+[21:00:14] !! FAILED IDX:AADI: claude -p Ticker IDX:AADI, note type CORE, date 2026-12-07. Reason for review: screen. Facts: source: global core ranking. --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),E
+[21:00:17] OK research/AUPH/sec-delta-2026-12-07.md
+[21:00:17] $ claude -p Ticker AUPH, note type CORE, date 2026-12-07. Reason for review: screen. Facts: source: global core ranking. SEC filing delta: research/AUPH/sec-delta-2026-12-07.md (read it before any web fetch; it does not count toward the fetch cap). --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[21:00:21] You've hit your session limit · resets 10:40pm (Europe/London)
+[21:00:21] !! FAILED AUPH: claude -p Ticker AUPH, note type CORE, date 2026-12-07. Reason for review: screen. Facts: source: global core ranking. SEC filing delta: research/AUPH/sec-delta-2026-12-07.md (read it before any web fetch; it does not count toward the fetch cap). --agent researcher --permission-mode dontAsk --allowe
+[21:00:49] == initiate SHA:603444
+[21:00:49] $ bin/py scripts/sec_delta.py SHA:603444 --asof 2026-12-07
+[21:00:50] SKIP SHA:603444: not a US listing (SEC filers only)
+[21:00:50] $ claude -p Ticker SHA:603444, note type CORE, date 2026-12-07. Reason for review: screen. Facts: source: global core ranking. --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[21:00:53] You've hit your session limit · resets 10:40pm (Europe/London)
+[21:00:53] !! FAILED SHA:603444: claude -p Ticker SHA:603444, note type CORE, date 2026-12-07. Reason for review: screen. Facts: source: global core ranking. --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**)
+[21:00:59] == screened out SHA:600908: fair value unreliable (methods disagree 4.4x (base 2.64-11.71)): full research decides; but ROE TTM 9.7% is below the scorecard's quality floor, which blocks conviction 4 whatever the research finds (no AI research)
