@@ -1,0 +1,119 @@
+{
+ "industry": {
+  "industry": "Thermal Coal",
+  "known": true,
+  "best": "NAV / normalized DCF",
+  "second": "EV/EBITDA",
+  "best_models": [
+   "nav",
+   "dcf_norm"
+  ],
+  "second_models": [
+   "ev_ebitda"
+  ],
+  "stockanalysis": "DCF*"
+ },
+ "methods": [
+  {
+   "model": "nav",
+   "label": "NAV",
+   "slot": "best",
+   "status": "unavailable",
+   "why": "[data unavailable \u2014 needs reserve, mine or asset-level values, not on stockanalysis.com]"
+  },
+  {
+   "model": "dcf_norm",
+   "label": "through-cycle DCF",
+   "slot": "best",
+   "status": "ok",
+   "values": {
+    "bear": 10049.71648675754,
+    "base": 31903.70336686908,
+    "bull": 110313.37050274653
+   },
+   "implied_growth": null,
+   "discount_rate": 0.07921906494205623,
+   "cost_of_equity": 0.09079999999999999,
+   "assumptions": {
+    "cash_flow": "FCFF - stock-based pay",
+    "growth": {
+     "bear": -0.0876127052063017,
+     "base": -0.007090159341760421,
+     "bull": 0.061864773045561705
+    },
+    "cash_flow_margin": {
+     "bear": 0.04996928801529835,
+     "base": 0.1419080275625577,
+     "bull": 0.3912322576341265
+    },
+    "cagr_3y": -0.1402254104126034,
+    "cagr_5y": 0.061864773045561705,
+    "terminal_growth": 0.025
+   }
+  },
+  {
+   "model": "ev_ebitda",
+   "label": "EV/EBITDA",
+   "slot": "second",
+   "status": "ok",
+   "values": {
+    "bear": 12017.435148501996,
+    "base": 14043.523326872199,
+    "bull": 16069.611505242401
+   },
+   "assumptions": {
+    "multiple": {
+     "bear": 2.743,
+     "base": 3.3514999999999997,
+     "bull": 3.96
+    },
+    "ttm_ebitda": 1410165000
+   }
+  }
+ ],
+ "price": 9950,
+ "risk_free": 0.0508,
+ "country_risk_premium": 0.0,
+ "reporting_currency": "USD",
+ "terminal_growth": 0.025,
+ "overrides": [],
+ "fair_value": {
+  "bear": 10705.622707339026,
+  "base": 25950.31002020345,
+  "bull": 78898.78417024516
+ },
+ "used": [
+  "dcf_norm",
+  "ev_ebitda"
+ ],
+ "weights": [
+  2,
+  1
+ ],
+ "upside": {
+  "bear": 0.07594198063708801,
+  "base": 1.608071358814417,
+  "bull": 6.929526047260819
+ },
+ "implied_growth": null,
+ "reliability": {
+  "reliable": false,
+  "reasons": [
+   "methods disagree 2.3x (base 14043.52-31903.70)",
+   "base +161% from the price (outside -80% to +100%)"
+  ]
+ },
+ "ticker": "IDX:AADI",
+ "asof": "2026-12-07",
+ "quote_currency": "IDR",
+ "financials_currency": "USD",
+ "fx_fin_to_quote": 18386.2,
+ "price_date": "2026-12-04",
+ "sources": {
+  "income": "https://stockanalysis.com/quote/idx/AADI/financials/income-statement/",
+  "balance": "https://stockanalysis.com/quote/idx/AADI/financials/balance-sheet/",
+  "cashflow": "https://stockanalysis.com/quote/idx/AADI/financials/cash-flow-statement/",
+  "ratios": "https://stockanalysis.com/quote/idx/AADI/financials/ratios/",
+  "statistics": "https://stockanalysis.com/quote/idx/AADI/statistics/"
+ }
+}
