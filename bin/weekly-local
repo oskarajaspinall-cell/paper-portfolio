@@ -69,4 +69,17 @@ else
 fi
 git pull -q --rebase --autostash && git push -q && echo "uploaded to GitHub" || echo "!! upload failed (results are committed locally; next run retries)"
 echo "== end $(date) review_exit=$review"
+
+# 5. Catch-up (owner 2026-12-07): new initiations Saturday skipped (usually the usage limit) are researched now, in
+# Sunday's fresh usage window, by the research loop (pre-screen, portfolio manager for BUYs; orders fill Monday). Names it
+# can't reach either have no decision, so the next screen offers them again.
+if [ $PHASE = trade ] && [ $review = 0 ]; then
+  CU="runs/$ASOF-catchup"
+  if bin/py -c "import json,sys; s=json.load(open('runs/$ASOF/evals-traded.json')).get('skipped',[]); sys.exit(0 if s else 1)" 2>/dev/null; then
+    mkdir -p "$CU"
+    bin/py -c "import json; s=json.load(open('runs/$ASOF/evals-traded.json'))['skipped']; json.dump([x['ticker'] for x in s], open('$CU/loop-queue.json','w'))"
+    echo "== catch-up: $(bin/py -c "import json; print(len(json.load(open('$CU/loop-queue.json'))))") skipped initiation(s) -> bin/research-loop $CU"
+    bin/research-loop "$CU" || echo "!! catch-up research loop not started"
+  fi
+fi
 exit $review

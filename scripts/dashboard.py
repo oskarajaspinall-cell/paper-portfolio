@@ -569,6 +569,7 @@ def build_data(live: bool = True) -> dict:
                           "near_since": r.get("near_since", ""), "evaluation": r.get("evaluation", ""),
                           "blocked": entry_watch.blocked(r, cfg["entry"].get("skip_hit_points_short")),
                           "skipped": r.get("skipped_hit_date", ""),
+                          "support": entry_watch.support_label(r), "support_state": r.get("support_state", ""),
                           "why": entry_watch.why_not_yet(r) if entry_watch.is_near(r, near_pct) else ""}
                          for r in all_watch),  # every name; only the 40 closest carry a live price
                         key=lambda r: -(r["to_entry"] if r["to_entry"] is not None else -999)),
@@ -988,6 +989,7 @@ table('watch',[{h:'Ticker',f:r=>r.ticker},{h:'Conv.',n:1,f:r=>r.conviction??''},
  {h:'Entry price',n:1,f:r=>`${(+r.entry).toFixed(2)} ${r.ccy}`},{h:'To entry (close)',n:1,f:r=>r.to_entry==null?'':pct(r.to_entry,1),c:r=>r.to_entry!=null&&r.to_entry>=0?'up':''},
  {h:'To entry (live)',n:1,f:r=>{const x=lte(r);return x==null?'–':pct(x,1);},c:r=>lte(r)>=0?'up':''},
  {h:'Status',f:r=>r.hit?'HIT '+r.hit+': re-research next run':r.skipped?'hit skipped '+r.skipped:r.blocked?'too far from a 4: a hit is skipped':r.near_since?'close since '+r.near_since:''},
+ {h:'Support',f:r=>r.support||'',c:r=>r.support_state==='broken'?'down':''},
  {h:'Why not a buy yet',w:1,f:r=>r.why||''},{h:'Set by',f:r=>r.source},{h:'Evaluation',f:r=>link(r.evaluation,'read')}],W,'No entry prices yet.',
  {filter:'Filter by ticker or text',chips:[[`Within ${np}% of entry (${W.filter(nearRow).length})`,nearRow],[`All ${W.length}`,null]]});
 $('watchSub').textContent=`${W.length} conviction-3 names, closest first, with the entry price: the highest price at which the scorecard would rate the same evidence a 4 (older research: the analyst's price or 85% of fair value). Names that would not reach a 4 at any price are not listed. Live prices cover the 40 closest. A close at or below the entry price triggers a full re-research, never an automatic buy.`;}

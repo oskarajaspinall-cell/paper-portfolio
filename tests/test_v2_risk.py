@@ -243,17 +243,17 @@ from screen import core_mix
 
 def test_tactical_caps_and_core_weights_in_config(real_cfg):
     assert real_cfg["tactical"]["max_sleeve_pct"] == 40 and real_cfg["tactical"]["max_position_pct"] == 8
-    assert real_cfg["screen"]["core_weights"] == {"quality": 0.40, "valuation": 0.30, "momentum": 0.30}
+    assert real_cfg["screen"]["core_weights"] == {"quality": 0.45, "valuation": 0.45, "momentum": 0.10}  # 2026-12-07
     assert real_cfg["screen"]["momentum"] == ["ch1y", "price_vs_sma200"]
 
 
 def test_core_mix_weights_and_a_missing_momentum_renormalises(real_cfg):
-    assert core_mix(real_cfg, 100, 0, 0) == pytest.approx(40) and core_mix(real_cfg, 0, 100, 0) == pytest.approx(30)
-    assert core_mix(real_cfg, 0, 0, 100) == pytest.approx(30)
-    assert core_mix(real_cfg, 80, 50, None) == pytest.approx((80 * 0.4 + 50 * 0.3) / 0.7)   # momentum drops out
+    assert core_mix(real_cfg, 100, 0, 0) == pytest.approx(45) and core_mix(real_cfg, 0, 100, 0) == pytest.approx(45)
+    assert core_mix(real_cfg, 0, 0, 100) == pytest.approx(10)
+    assert core_mix(real_cfg, 80, 50, None) == pytest.approx((80 * 0.45 + 50 * 0.45) / 0.9)   # momentum drops out
     assert core_mix(real_cfg, None, 50, 50) is None and core_mix(real_cfg, 50, None, 50) is None   # q and v required
-    # a market leader (top momentum, middling value) now outranks a cheap business that is not working
-    assert core_mix(real_cfg, 80, 40, 95) > core_mix(real_cfg, 80, 70, 10)
+    # 2026-12-07: a cheap good business now outranks a market leader priced far above value (reversed from 2026-11-15)
+    assert core_mix(real_cfg, 80, 70, 10) > core_mix(real_cfg, 80, 40, 95)
 
 
 def test_cluster_cap_sizes_a_tactical_buy_down_too(cfg):

@@ -202,6 +202,7 @@ def test_decision_log_old_horizon_is_unavailable_not_guessed(cfg):
 # ------------------------------------------------------------------ weekly run: failure applies nothing
 @pytest.fixture
 def fake_repo(tmp_path, monkeypatch):
+    monkeypatch.setattr(wr, "pick_gate", lambda *a: None)  # 2026-12-07 pre-screen of weekly picks: no network in tests
     port = tmp_path / "portfolio"
     port.mkdir()
     (port / "state.json").write_text(json.dumps({"holdings": {}, "cash_usd": 100000.0}))
@@ -856,3 +857,16 @@ def test_check_macro_home_market_country_risk(real_cfg, tmp_path):
     (tmp_path / "factsheet-2026-11-28.md").write_text("Sector: X · Price ccy: HKD · Financials ccy: CNY · Market cap")
     (tmp_path / "factsheet-2026-12-05.md").write_text("Price ccy: USD")
     assert home_currency(tmp_path / "2026-11-28-macro.md") == "CNY"   # the fact sheet of that date, not a later one
+
+
+def test_weekly_pick_gate_skips_only_what_prescreen_skips(cfg, monkeypatch):
+    import prescreen
+    monkeypatch.setattr(prescreen, "record", lambda row: None)
+    verdicts = {"CHEAP": {"verdict": "PASS", "reason": "ok"}, "DEAR": {"verdict": "SKIP", "reason": "cannot reach 4"}}
+    monkeypatch.setattr(prescreen, "check", lambda t, *a: verdicts[t] if t in verdicts else 1 / 0)
+    cfg["screen"]["prescreen_weekly_picks"] = True
+    assert wr.pick_gate("CHEAP", "2026-12-12", cfg) is None
+    assert wr.pick_gate("DEAR", "2026-12-12", cfg) == "cannot reach 4"
+    assert wr.pick_gate("BROKEN", "2026-12-12", cfg) is None          # a gate error researches, never blocks
+    cfg["screen"]["prescreen_weekly_picks"] = False
+    assert wr.pick_gate("DEAR", "2026-12-12", cfg) is None

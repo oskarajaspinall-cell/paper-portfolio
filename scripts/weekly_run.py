@@ -299,6 +299,26 @@ def run_funding_queue(asof: str, dry_run: bool, agent, log, rundir: Path) -> Non
              "--save", str(rundir / "submit-swap.json")] + dry, log)
 
 
+_PRESCREEN_LOCK = threading.Lock()
+
+
+def pick_gate(ticker: str, asof: str, cfg: dict) -> str | None:
+    """The free pre-screen (scripts/prescreen.py) for a weekly screen pick (owner 2026-12-07, with 40 research slots
+    a week: spend AI research only on names that can still reach conviction 4). Returns the skip reason, or None to
+    research. Entry-price / dip hits and holdings are never gated. The gate can only skip work, never block the week."""
+    if not cfg["screen"].get("prescreen_weekly_picks"):
+        return None
+    try:
+        import prescreen
+        from fetch_data import Fetcher
+        row = prescreen.check(ticker, asof, Fetcher(), cfg)
+        with _PRESCREEN_LOCK:
+            prescreen.record(row)
+    except Exception:  # noqa: BLE001
+        return None
+    return row["reason"] if row["verdict"] == "SKIP" else None
+
+
 def screen_picks(asof: str, max_age_days: int = 7) -> list[dict]:
     d = ROOT / "reports" / "screen"
     files = sorted(p for p in d.glob("20??-??-??.json")
@@ -413,8 +433,16 @@ def run(asof: str, dry_run: bool, max_new: int | None, agent=claude_agent, local
             picks = hits + [p for p in picks if p["ticker"] not in {h["ticker"] for h in hits}]
             manifest["skipped"] = []
 
+            manifest["screened_out"] = []
+
             def initiate(p):
                 """A failed NEW initiation skips that stock only (owner rule); it never cancels the week."""
+                if not p.get("entry_hit") and p["type"] == "CORE":
+                    why = pick_gate(p["ticker"], asof, cfg)
+                    if why:
+                        log(f"== screened out {p['ticker']}: {why} (no AI research)")
+                        manifest["screened_out"].append({"ticker": p["ticker"], "reason": why})
+                        return None
                 try:
                     step(f"initiate {p['ticker']}")
                     return research_and_evaluate(p["ticker"], p["type"], asof,
@@ -434,7 +462,8 @@ def run(asof: str, dry_run: bool, max_new: int | None, agent=claude_agent, local
                         evals.append(("new", ev))
             if phase == "research":  # stop before any trade; `--phase trade` picks it up in a fresh usage window
                 (rundir / "evals.json").write_text(json.dumps({"evals": [[k, str(e.relative_to(ROOT))] for k, e in evals],
-                                                               "steps": manifest["steps"], "skipped": manifest["skipped"]}, indent=1))
+                                                               "steps": manifest["steps"], "skipped": manifest["skipped"],
+                                                               "screened_out": manifest["screened_out"]}, indent=1))
                 log(f"== research phase done ({len(evals)} evaluations); trades: weekly_run.py --phase trade --asof {asof}")
                 print(f"OK research phase runs/{asof}/evals.json")
                 return 0

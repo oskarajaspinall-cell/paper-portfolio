@@ -4,7 +4,7 @@ Paper Portfolio is a hands-off, simulated stock portfolio that runs itself every
 
 **Mandate.** Beat the S&P 500 over rolling 12-month periods with a concentrated portfolio of 8–15 high-quality
 businesses that are working (a fair price or a healthy uptrend) and held for their fundamentals. Every week the ~3,800 largest listed
-companies worldwide are ranked on quality (40%), value (30%) and momentum with the trend (30%) (cyclicals on peak profits marked down); an AI analyst
+companies worldwide are ranked on quality (45%), value (45%) and momentum with the trend (10%) (cyclicals on peak profits marked down); an AI analyst
 researches the best from stockanalysis.com figures and primary sources; the bear case is argued before the bull case
 and only conviction 4–5 out of 5 is bought, sized 7–10% by conviction and volatility, with caps of 35% per sector, 40% for
 groups of stocks that move together, and 25% in China/Hong Kong. Holdings are re-priced daily, tested against their thesis triggers, re-researched in full about
@@ -26,9 +26,9 @@ This repository ships **paused** (there is a `PAUSED` file), so nothing runs unt
 
 | Step | What it does | Uses AI? |
 |---|---|---|
-| **Weekly screen** | Rebuilds the stock list (default: S&P 500 + FTSE 100 + the ~3,800 largest stocks worldwide) drops stocks too thin to trade (under $10M a day traded, or under 20% free float), scores the rest on quality, valuation and momentum, with a 5-year history check on the top 500. Picks 10 core + 10 tactical ideas. Tactical ideas are one of two setups: **post-earnings drift** (a stock that just beat and jumped on heavy volume) or **pullback in an uptrend** (a strong stock that has dipped back to its 50-day average), each with a volatility-based stop, a target at least 2× the risk, and a size that limits a stop-out to ~1% of the portfolio. ~4 hours with the default list. | No |
-| **Weekly review** | Fills last week's orders; checks every holding; sells tactical positions that hit their stop, target or time limit; reviews holdings that moved >8% or reported results (using recent headlines); fully re-researches any core holding whose thesis broke, plus the 3 holdings with the oldest research (so every holding gets a fresh look about every 4 weeks); researches the screen's 20 picks (3 at a time; a failed one is skipped and listed); places orders for the next open; updates the decision log, report and dashboard. | Only for flagged holdings and new research |
-| **Daily update** (weekdays) | Fills pending orders at their opening price, credits dividends and applies splits, re-prices every holding at its latest close, checks entry prices, re-checks the dip release of the cash reserve, runs the dip radar, places any queued buys that now fit (funding queue), and refreshes the dashboard. | No |
+| **Weekly screen** | Rebuilds the stock list (default: S&P 500 + FTSE 100 + the ~8,000 largest stocks worldwide, down to ~$1.4bn; half re-read each week, the other half from last week's saved pages) drops stocks too thin to trade (under $2M a day traded, or under 20% free float), scores the rest on quality, valuation and momentum, with a 5-year history check on the top 500. Picks 40 core ideas (tactical picks paused). Tactical ideas are one of two setups: **post-earnings drift** (a stock that just beat and jumped on heavy volume) or **pullback in an uptrend** (a strong stock that has dipped back to its 50-day average), each with a volatility-based stop, a target at least 2× the risk, and a size that limits a stop-out to ~1% of the portfolio. ~4 hours with the default list. | No |
+| **Weekly review** | Fills last week's orders; checks every holding; sells tactical positions that hit their stop, target or time limit; reviews holdings that moved >8% or reported results (using recent headlines); fully re-researches any core holding whose thesis broke, plus the 3 holdings with the oldest research (so every holding gets a fresh look about every 4 weeks); researches the screen's 40 picks (3 at a time; a failed one is skipped and listed); places orders for the next open; updates the decision log, report and dashboard. | Only for flagged holdings and new research |
+| **Daily update** (weekdays) | Fills pending orders at their opening price, credits dividends and applies splits, re-prices every holding at its latest close, checks entry prices (with each close-to-entry stock's support level: holding or broken), re-checks the dip release of the cash reserve, runs the dip radar, places any queued buys that now fit (funding queue), and refreshes the dashboard. | No |
 | **Intraday check** (weekdays, ~10:30 New York) | Live prices vs entry prices for US watch stocks; hits, and last night's dip-radar signals, are re-researched at once. | Only for hits |
 | **Research loop** (when you start it) | Works through the whole ranked universe, 3 stocks at a time, best first, until it's done or the usage limit stops it (`bin/research-loop`, see below). | Yes |
 
@@ -228,7 +228,7 @@ stockanalysis.com pages used by some parser tests are not included in this repos
 skipped; everything else runs.
 
 ### The research loop
-To research the whole universe rather than the weekly 20 picks, build a ranked queue from a day's page cache and
+To research the whole universe rather than the weekly 40 picks, build a ranked queue from a day's page cache and
 start the loop. It runs in the background (3 stocks at a time), commits a batch report every 6 stocks, sends any
 BUY to the portfolio, and stops when it's done or the Claude usage limit stops it; run the same command again to
 continue where it stopped.

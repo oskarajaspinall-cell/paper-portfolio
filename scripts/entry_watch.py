@@ -41,7 +41,10 @@ from common import ROOT, DataError, Ticker, load_config  # noqa: E402
 WATCH = ROOT / "portfolio" / "entry_watch.csv"
 COLS = ["ticker", "entry_price", "currency", "set_date", "expires", "conviction", "decision", "source", "basis",
         "evaluation", "last_close", "last_close_date", "pct_to_entry", "hit_date", "near_since", "split_checked",
-        "points_short", "skipped_hit_date"]  # owner 2026-11-17: see [entry].skip_hit_points_short
+        "points_short", "skipped_hit_date",  # owner 2026-11-17: see [entry].skip_hit_points_short
+        "support", "atr_above_support", "support_state"]  # owner 2026-12-07: see support_states()
+TOUCHES = ROOT / "portfolio" / "support_touches.csv"
+TOUCH_COLS = ["date", "ticker", "state", "close", "currency", "support", "atr_above_support", "entry_price", "pct_to_entry"]
 
 
 def researched_since(hit: dict) -> bool:
@@ -253,6 +256,58 @@ def check(rows: list[dict], quote, asof: str, near_pct: float = 10,
     return live, hits, entered
 
 
+def support_states(rows: list[dict], history, timing_cfg: dict, near_pct: float) -> list[dict]:
+    """Support level for close-to-entry stocks (owner request 2026-12-07). INFORMATION ONLY until the January review:
+    nothing is researched, notified or bought because of it. State, from entry_timing.assess on the daily history:
+    `broken` = breaking down (below the 50-day and the last swing low on heavier down-day volume: a falling knife;
+    assess() then reports the next level down as support, so this state must win), `holding` = within 1 ATR above
+    support, else `above`. Rows outside the band are cleared. Returns the holding/broken rows to log."""
+    import entry_timing
+    touches = []
+    for r in rows:
+        r.update(support="", atr_above_support="", support_state="")
+        if not is_near(r, near_pct):
+            continue
+        try:
+            t = entry_timing.assess(history(r["ticker"])["rows"], timing_cfg)
+        except Exception:  # noqa: BLE001 - no history: leave blank, never block the daily check
+            continue
+        a = t.get("atr_above_support")
+        state = ("broken" if t["verdict"] == "breaking_down" else "holding" if a is not None and a <= 1 else "above")
+        r.update(support="" if t.get("support") is None else round(t["support"], 4),
+                 atr_above_support="" if a is None else round(a, 2), support_state=state)
+        if state != "above":
+            touches.append({"date": t.get("date") or r.get("last_close_date", ""), "ticker": r["ticker"], "state": state,
+                            **{k: r.get(k, "") for k in ("currency", "support", "atr_above_support", "entry_price", "pct_to_entry")},
+                            "close": r.get("last_close", "")})
+    return touches
+
+
+def log_touches(touches: list[dict], path: Path = TOUCHES) -> None:
+    """Append to portfolio/support_touches.csv, one row per stock per day (a re-run the same day adds nothing)."""
+    seen = {(r["date"], r["ticker"]) for r in read(path)}
+    new = [t for t in touches if (t["date"], t["ticker"]) not in seen]
+    if not new:
+        return
+    head = not path.exists()
+    with path.open("a", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=TOUCH_COLS)
+        if head:
+            w.writeheader()
+        w.writerows({k: t.get(k, "") for k in TOUCH_COLS} for t in new)
+
+
+def support_label(r: dict) -> str:
+    """'84.10 holding (0.6 ATR)', 'broken: still falling', '120.00 (2.3 ATR above)' or ''."""
+    st_ = r.get("support_state")
+    if st_ == "broken":
+        return "broken: still falling"
+    if not st_ or r.get("support") in (None, ""):
+        return ""
+    lvl, a = f"{float(r['support']):,.2f}", r.get("atr_above_support")
+    return f"{lvl} holding ({float(a):.1f} ATR)" if st_ == "holding" else f"{lvl} ({float(a):.1f} ATR above)" if a not in (None, "") else lvl
+
+
 def in_check_window(now_ny: dt.datetime, cfg: dict) -> bool:
     """Weekday, within [entry].intraday_window_et of New York time (launchd fires at two UK times a day so one
     lands ~10:30 ET across the weeks when UK and US clocks change on different dates)."""
@@ -414,6 +469,7 @@ def main(argv=None) -> int:
         mkt = Market(Fetcher(cfg, refresh=True), a.asof, cfg, price_provider(cfg))
         split_notes = adjust_splits(rows, mkt.history, a.asof)
         rows, hits, entered = check(rows, mkt.quote, a.asof, near_pct, cfg["entry"].get("skip_hit_points_short"))
+        log_touches(support_states(rows, mkt.history, cfg["entry_timing"], near_pct))
         write(rows)
         stp = ROOT / "portfolio" / "state.json"
         state = json.loads(stp.read_text())
@@ -435,10 +491,10 @@ def main(argv=None) -> int:
              + f"; {len(close)} within {near_pct:g}% of it.", "",
              f"## Close to entry (within {near_pct:g}%)", "",
              "Information only: a stock is re-researched when it closes at or below its entry price, never bought on price.",
-             "", "| Stock | Last close | Entry price | To entry | In range since | Why not a buy yet |", "|---|---|---|---|---|---|"]
+             "", "| Stock | Last close | Entry price | To entry | In range since | Support | Why not a buy yet |", "|---|---|---|---|---|---|---|"]
         L += [f"| {r['ticker']}{' **HIT**' if r.get('hit_date') else ' (hit skipped: too far from 4)' if r.get('skipped_hit_date') else ''} | {fmt(r.get('last_close'))} {r.get('currency', '')} | "
-              f"{fmt(r['entry_price'])} | {float(r['pct_to_entry']):+.1f}% | {r.get('near_since', '')} | "
-              f"{why_not_yet(r).replace('|', '/')} |" for r in close] or ["| none | | | | | |"]
+              f"{fmt(r['entry_price'])} | {float(r['pct_to_entry']):+.1f}% | {r.get('near_since', '')} | {support_label(r)} | "
+              f"{why_not_yet(r).replace('|', '/')} |" for r in close] or ["| none | | | | | | |"]
         L += ["", "## Next closest", "", "| Stock | Last close | Entry price | To entry | Source | Set |", "|---|---|---|---|---|---|"]
         L += [f"| {r['ticker']} | {fmt(r.get('last_close'))} {r.get('currency', '')} | {fmt(r['entry_price'])} | "
               f"{r.get('pct_to_entry', '')}% | {r['source']} | {r['set_date']} |" for r in rest]

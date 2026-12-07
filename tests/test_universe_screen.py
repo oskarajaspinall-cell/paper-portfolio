@@ -251,8 +251,9 @@ def test_pick_ten_and_ten_within_cap_alternating_setups(cfg):
            [{"ticker": f"D{i}", "core": None, "tactical": 20 - i / 10, "setup": "drift", "setup_detail": ""} for i in range(30)] + \
            [{"ticker": f"P{i}", "core": None, "tactical": 100 - i, "setup": "pullback", "setup_detail": ""} for i in range(2)]
     cfg["screen"].update(core_picks=10, tactical_picks=10)  # the live setting may pause tactical picks (2026-11-17)
+    cfg["agents"]["max_new_initiations_per_week"] = 20     # live value 40 since 2026-12-07; this test is about the 10/10 mix
     picks = pick(rows, cfg)
-    assert len(picks) == cfg["agents"]["max_new_initiations_per_week"] == 20
+    assert len(picks) == 20
     assert [p["ticker"] for p in picks if p["type"] == "CORE"] == [f"C{i}" for i in range(10)]
     # alternate drift / pullback; when pullbacks run out, drift fills the rest
     assert [p["ticker"] for p in picks if p["type"] == "TACTICAL"] == ["D0", "P0", "D1", "P1"] + [f"D{i}" for i in range(2, 8)]
@@ -457,7 +458,8 @@ def test_liquidity_from_real_page():
 @pytest.mark.parametrize("liq,fails", [
     ({"addv_usd": 50e6, "float_pct": 80}, None),
     ({"addv_usd": 50e6, "float_pct": None}, None),           # missing float figure: not held against the stock
-    ({"addv_usd": 9e6, "float_pct": 80}, "ADDV"),
+    ({"addv_usd": 1.5e6, "float_pct": 80}, "ADDV"),         # under the $2M gate (2026-12-07; was $10M)
+    ({"addv_usd": 3e6, "float_pct": 80}, None),
     ({"addv_usd": None, "float_pct": 80}, "ADDV unavailable"),
     ({"addv_usd": 50e6, "float_pct": 15}, "free float"),
     ({"addv_usd": 500e6, "float_pct": 2}, None),            # closely held but heavily traded (Saudi Aramco)
@@ -516,3 +518,26 @@ def test_peak_profit_ratio_from_roic_history():
     zigzag = {"periods": per, "rows": {"roic": [0.39, 0.29, 0.03, 0.01, 0.06, 0.11]}}
     assert history_metrics(zigzag)["peak_ratio"] == 6.5
     assert history_metrics(bank)["peak_basis"] == "roe"
+
+
+def test_two_sets_alternate_and_cover_everyone():
+    from screen import fresh_this_week
+    ts = [f"T{i}" for i in range(400)]
+    wk1 = {t for t in ts if fresh_this_week(t, "2026-12-12", 2)}
+    wk2 = {t for t in ts if fresh_this_week(t, "2026-12-19", 2)}
+    assert not wk1 & wk2 and wk1 | wk2 == set(ts)          # each stock fresh every other week
+    assert 150 < len(wk1) < 250                              # roughly half
+    assert all(fresh_this_week(t, "2026-12-12", 1) for t in ts)
+
+
+def test_html_recent_reuses_newest_saved_copy_within_age(tmp_path, monkeypatch):
+    from fetch_data import BASE_URL, Fetcher
+    f = Fetcher(today="2026-12-12", cache_dir=tmp_path)
+    url = BASE_URL + "/stocks/abc/statistics/"
+    for d, body in (("2026-12-05", "week-old"), ("2026-11-20", "too-old")):
+        (tmp_path / d).mkdir()
+        (tmp_path / d / "stocks__abc__statistics.html").write_text(body)
+    assert f.html_recent(url, 15) == ("week-old", "2026-12-05")
+    (tmp_path / "2026-12-05" / "stocks__abc__statistics.html").unlink()
+    monkeypatch.setattr(f, "html", lambda u: "live")
+    assert f.html_recent(url, 15) == ("live", "2026-12-12")  # 22 days old: fetched live instead

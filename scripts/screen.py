@@ -4,8 +4,8 @@ For every screenable stock in universe/universe.csv (minus holdings and names re
 last `exclude_researched_days`), read its stockanalysis.com statistics page and score three pillars
 by percentile rank within the screened set (config [screen]):
     quality, valuation, momentum (12-month change and price vs the 200-day average, from the page itself)
-Core score = [screen].core_weights (quality 40% / value 30% / momentum-trend 30%; owner request 2026-11-15, the
-mandate is "good businesses that are working"). Stage 2: the top `deep_dive_top` core candidates also get
+Core score = [screen].core_weights (quality 45% / value 45% / momentum-trend 10% since 2026-12-07;
+40/30/30 from 2026-11-15 filled the picks with names priced far above fair value). Stage 2: the top `deep_dive_top` core candidates also get
 their ratios page (5-year history) read, adding a history pillar (valuation vs own 5y range,
 ROIC/ROCE trend, worst-year ROIC); value becomes mean(valuation, history) in the same weights, scaled down by
 peak_profit_x / ratio when today's ROIC (ROE) is more than [screen].peak_profit_x times its 5-year median.
@@ -117,7 +117,7 @@ def pillar_scores(metrics: dict[str, dict], spec: list[str], min_metrics: int) -
 
 def core_mix(cfg: dict, quality, valuation, momentum) -> float | None:
     """Core composite (owner request 2026-11-15, "good businesses that are working"): [screen].core_weights
-    (40% quality / 30% value / 30% momentum-trend) over percentile ranks. Quality and value are required, as
+    (45% quality / 45% value / 10% momentum-trend) over percentile ranks. Quality and value are required, as
     before; a missing momentum figure drops out and the other weights renormalise."""
     if quality is None or valuation is None:
         return None
@@ -306,6 +306,13 @@ def pick(rows: list[dict], cfg: dict) -> list[dict]:
     return picks
 
 
+def fresh_this_week(ticker: str, asof: str, split: int) -> bool:
+    """Two sets (owner 2026-12-07, [screen].split_weeks): a stable hash puts each stock in one of `split` sets and
+    the ISO week picks which set is re-fetched; the rest reuse their newest saved page. split 1 = all fresh."""
+    import zlib
+    return split <= 1 or zlib.crc32(ticker.encode()) % split == dt.date.fromisoformat(asof).isocalendar()[1] % split
+
+
 def run(fetcher, cfg: dict, asof: str, limit: int | None = None, state: dict | None = None,
         index: str | None = None) -> dict:
     held = set((state or {}).get("holdings", {}))
@@ -322,10 +329,18 @@ def run(fetcher, cfg: dict, asof: str, limit: int | None = None, state: dict | N
     if limit:
         uni = uni[:limit]
     metrics, failed, names, illiquid = {}, [], {}, []
+    sc = cfg["screen"]
+    split, max_age = int(sc.get("split_weeks", 1)), int(sc.get("reuse_max_age_days", 0))
+    reused = 0
     for r in uni:
         url = page_url(r["ticker"], "statistics/")
         try:
-            nodes = page_nodes(fetcher.html(url), url)
+            if fresh_this_week(r["ticker"], asof, split):
+                html = fetcher.html(url)
+            else:  # the other set: last week's saved page (a live fetch when there is none recent enough)
+                html, saved = fetcher.html_recent(url, max_age)
+                reused += saved != fetcher.today
+            nodes = page_nodes(html, url)
             m = stock_metrics(parse_statistics(nodes, url), parse_info(nodes, url))
         except DataError as e:
             failed.append({"ticker": r["ticker"], "url": e.url, "field": e.field})
@@ -349,7 +364,7 @@ def run(fetcher, cfg: dict, asof: str, limit: int | None = None, state: dict | N
     tac_failed = tactical_check(rows, fetcher, cfg, asof)
     return {"asof": asof, "screened": len(metrics), "failed": failed + deep_failed + tac_failed, "excluded_held": sorted(held),
             "excluded_recent": sorted(recent_core | recent_tac), "illiquid": illiquid, "rows": rows, "names": names, "picks": pick(rows, cfg),
-            "deep_dived": sum(1 for r in rows if r.get("history") is not None)}
+            "deep_dived": sum(1 for r in rows if r.get("history") is not None), "reused": reused}
 
 
 def report_md(res: dict, top: int = 25) -> str:
@@ -361,8 +376,10 @@ def report_md(res: dict, top: int = 25) -> str:
              "Scores are percentiles (0-100) within the screened set; inputs from each stock's "
              "stockanalysis.com statistics page. The top core candidates "
              f"({res.get('deep_dived', 0)} stocks) also had their ratios page read: History = valuation vs its own "
-             "5-year range plus return-on-capital trend and consistency; their core score = Quality 40% + "
-             "Value (Valuation and History) 30% + Momentum 30%.",
+             "5-year range plus return-on-capital trend and consistency; their core score = Quality 45% + "
+             "Value (Valuation and History) 45% + Momentum 10%.",
+             (f"Two sets: {res['reused']} statistics pages reused from the last two weeks (the other set this week); "
+              "the rest fetched today. " if res.get("reused") else "") +
              f"Liquidity gate: {len(res.get('illiquid', []))} stocks excluded before ranking (ADDV below the minimum "
              "or free float too low; listed below).", "",
              "## This week's picks for initiation"]

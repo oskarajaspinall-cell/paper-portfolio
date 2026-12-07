@@ -170,3 +170,37 @@ def test_scorecard_sets_the_entry_price(cfg, monkeypatch):
     assert EW.scorecard_entry(dec(position_type="CORE"), None, cfg) == 80.0      # highest price that scores a 4
     monkeypatch.setattr(S, "score", lambda d, t, v, c, o: {"conviction": 3})
     assert EW.scorecard_entry(dec(position_type="CORE"), None, cfg) is None
+
+
+def _hist(closes, vol=1000, down_vol=None):
+    rows = []
+    for i, c in enumerate(closes):
+        v = down_vol if down_vol and i and c < closes[i - 1] else vol
+        rows.append({"date": f"2026-{1 + i // 28:02d}-{1 + i % 28:02d}", "close": c, "high": c * 1.01, "low": c * 0.99, "volume": v})
+    return {"rows": rows}
+
+
+def test_support_states_holding_broken_and_cleared(cfg, tmp_path):
+    flat = [100 + (i % 10) * 0.3 for i in range(220)]                       # resting just above its averages
+    fall = [100 + (i % 10) * 0.5 for i in range(200)] + [97 - i for i in range(20)]  # through its lows on heavy selling
+    hist = {"HOLD": _hist(flat), "KNIFE": _hist(fall, down_vol=3000)}
+    rows = [{"ticker": "HOLD", "entry_price": "98", "pct_to_entry": "-2", "last_close": "100", "currency": "USD", "last_close_date": "d"},
+            {"ticker": "KNIFE", "entry_price": "76", "pct_to_entry": "-1", "last_close": "78", "currency": "USD", "last_close_date": "d"},
+            {"ticker": "FAR", "entry_price": "50", "pct_to_entry": "-50", "support": "1", "support_state": "holding"}]
+    touches = EW.support_states(rows, lambda t: hist[t], cfg["entry_timing"], 10)
+    by = {r["ticker"]: r for r in rows}
+    assert by["HOLD"]["support_state"] == "holding" and by["HOLD"]["support"] != ""
+    assert by["KNIFE"]["support_state"] == "broken" and EW.support_label(by["KNIFE"]) == "broken: still falling"
+    assert by["FAR"]["support_state"] == "" and by["FAR"]["support"] == ""       # left the band: cleared
+    assert sorted(t["state"] for t in touches) == ["broken", "holding"]
+    log = tmp_path / "t.csv"
+    EW.log_touches(touches, log)
+    EW.log_touches(touches, log)                                                # same day twice: logged once
+    assert len(EW.read(log)) == 2
+
+
+def test_support_states_no_history_never_blocks(cfg):
+    rows = [{"ticker": "X", "entry_price": "98", "pct_to_entry": "-2"}]
+    def boom(t):
+        raise EW.DataError("u", "f", "no data")
+    assert EW.support_states(rows, boom, cfg["entry_timing"], 10) == [] and rows[0]["support_state"] == ""
