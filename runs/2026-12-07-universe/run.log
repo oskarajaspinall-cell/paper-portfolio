@@ -180,3 +180,189 @@ Decision: **AVOID** at conviction 3. I set the entry price at 55.40 SEK, the swi
 [20:48:37] $ bin/py scripts/valuation.py STO:HACK --asof 2026-12-07 --eval research/STO-HACK/2026-12-07-evaluation.md
 [20:48:37] {"out": "research/STO-HACK/2026-12-07-valuation.md", "used": ["dcf"], "fair_value": {"bear": 152.38, "base": 188.6, "bull": 226.52}, "price": 61.7}
 [20:48:38] == done STO:HACK
+[20:48:44] == Research batch 03: 6 researched, 0 BUY, 6 AVOID -> reports/research/2026-12-07-batch-03.md; uploaded to GitHub
+[20:48:47] == initiate JSE:AVI
+[20:48:47] $ bin/py scripts/sec_delta.py JSE:AVI --asof 2026-12-07
+[20:48:47] SKIP JSE:AVI: not a US listing (SEC filers only)
+[20:48:47] $ claude -p Ticker JSE:AVI, note type CORE, date 2026-12-07. Reason for review: screen. Facts: source: global core ranking. --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:49:15] I wrote the note and it passes `check_docs.py`.
+
+- Note: `research/EGX-ETEL/2026-12-07.md`
+- Fact sheet: `research/EGX-ETEL/factsheet-2026-12-07.md`
+- Check: `OK research/EGX-ETEL/2026-12-07.md type=CORE 1=54 2=145 3=136 4=31 5=51 6=65 total=482`
+- Data conflicts: none.
+- Blocked URLs: none.
+- Gaps: the fact sheet's fair value is flagged unreliable (methods disagree 13.6x). Short interest and share-count change are [data unavailable]. I did not read the company's own filings, so the Q3 results claim rests on a headline only and is tagged [Likely].
+- Fetches: one WebFetch, to the stockanalysis.com company page.
+[20:49:15] $ bin/py scripts/check_docs.py note research/EGX-ETEL/2026-12-07.md
+[20:49:15] OK research/EGX-ETEL/2026-12-07.md type=CORE 1=54 2=145 3=136 4=31 5=51 6=65 total=482
+[20:49:15] $ claude -p Ticker EGX:ETEL, date 2026-12-07. Research: research/EGX-ETEL/factsheet-2026-12-07.md, research/EGX-ETEL/2026-12-07.md. Macro snapshot: reports/macro/2026-12-07.md. Write research/EGX-ETEL/2026-12-07-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:49:23] == initiate WSE:XTB
+[20:49:23] $ bin/py scripts/sec_delta.py WSE:XTB --asof 2026-12-07
+[20:49:23] SKIP WSE:XTB: not a US listing (SEC filers only)
+[20:49:23] $ claude -p Ticker WSE:XTB, note type CORE, date 2026-12-07. Reason for review: screen. Facts: source: global core ranking. --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:49:41] research/EGX-ETEL/2026-12-07-macro.md
+OK research/EGX-ETEL/2026-12-07-macro.md macro_weight=context words=87
+[20:49:41] $ bin/py scripts/check_docs.py macro research/EGX-ETEL/2026-12-07-macro.md
+[20:49:41] OK research/EGX-ETEL/2026-12-07-macro.md macro_weight=context words=87
+[20:49:41] $ claude -p Evaluate EGX:ETEL for 2026-12-07: fact sheet research/EGX-ETEL/factsheet-2026-12-07.md, note research/EGX-ETEL/2026-12-07.md, state portfolio/state.json, macro overlay research/EGX-ETEL/2026-12-07-macro.md. Reason for review: screen. Facts: source: global core ranking. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:49:50] Note: research/JSE-AVI/2026-12-07.md
+Fact sheet: research/JSE-AVI/factsheet-2026-12-07.md
+Check: OK research/JSE-AVI/2026-12-07.md type=CORE 1=54 2=130 3=118 4=31 5=39 6=45 total=417
+
+Data conflicts: none.
+Blocked URLs: https://www.avi.co.za, not on the allowlist. It was my only WebFetch. As a result, the note has no segment or geography revenue split. The fair value is also [data unavailable] because the fact sheet has no ZAR FX rate.
+[20:49:50] $ bin/py scripts/check_docs.py note research/JSE-AVI/2026-12-07.md
+[20:49:50] OK research/JSE-AVI/2026-12-07.md type=CORE 1=54 2=130 3=118 4=31 5=39 6=45 total=417
+[20:49:50] $ claude -p Ticker JSE:AVI, date 2026-12-07. Research: research/JSE-AVI/factsheet-2026-12-07.md, research/JSE-AVI/2026-12-07.md. Macro snapshot: reports/macro/2026-12-07.md. Write research/JSE-AVI/2026-12-07-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:50:17] Note: research/WSE-XTB/2026-12-07.md
+Fact sheet: research/WSE-XTB/factsheet-2026-12-07.md
+Check: OK research/WSE-XTB/2026-12-07.md type=CORE 1=69 2=145 3=147 4=39 5=35 6=73 total=508
+
+- **Blocked URL:** https://www.xtb.com/en/investor-relations is not on the allowlist, so the hook blocked it. I did not retry. `universe/ir_domains.txt` and `watchlist.txt` have no XTB domain.
+- **Data gap:** Revenue by country is marked [data unavailable] in section 1, because no primary source could be read.
+- **Fact-sheet gaps:** Net debt/EBITDA, EV/EBITDA, short interest and share-count change are [data unavailable].
+- **Fair value:** The fact sheet flags it as unreliable, and the note says to weigh it lightly.
+[20:50:17] $ bin/py scripts/check_docs.py note research/WSE-XTB/2026-12-07.md
+[20:50:17] OK research/WSE-XTB/2026-12-07.md type=CORE 1=69 2=145 3=147 4=39 5=35 6=73 total=508
+[20:50:17] $ claude -p Ticker WSE:XTB, date 2026-12-07. Research: research/WSE-XTB/factsheet-2026-12-07.md, research/WSE-XTB/2026-12-07.md. Macro snapshot: reports/macro/2026-12-07.md. Write research/WSE-XTB/2026-12-07-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:50:17] research/JSE-AVI/2026-12-07-macro.md
+OK research/JSE-AVI/2026-12-07-macro.md macro_weight=context words=103
+
+Skipped: South Africa's policy rate and politics are marked unverified. FRED's SARB series ends in 2023, and sarb.co.za isn't in `official_sources`. I used two of the three fetches, both on FRED.
+[20:50:17] $ bin/py scripts/check_docs.py macro research/JSE-AVI/2026-12-07-macro.md
+[20:50:17] OK research/JSE-AVI/2026-12-07-macro.md macro_weight=context words=103
+[20:50:17] $ claude -p Evaluate JSE:AVI for 2026-12-07: fact sheet research/JSE-AVI/factsheet-2026-12-07.md, note research/JSE-AVI/2026-12-07.md, state portfolio/state.json, macro overlay research/JSE-AVI/2026-12-07-macro.md. Reason for review: screen. Facts: source: global core ranking. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:50:21] research/EGX-ETEL/2026-12-07-evaluation.md
+OK research/EGX-ETEL/2026-12-07-evaluation.md Bear case=146 Bull case=138 decision=AVOID scorecard=5->3
+[20:50:21] $ bin/py scripts/check_docs.py eval research/EGX-ETEL/2026-12-07-evaluation.md
+[20:50:21] OK research/EGX-ETEL/2026-12-07-evaluation.md Bear case=146 Bull case=138 decision=AVOID scorecard=5->3
+[20:50:21] $ bin/py scripts/valuation.py EGX:ETEL --asof 2026-12-07 --eval research/EGX-ETEL/2026-12-07-evaluation.md
+[20:50:22] {"out": "research/EGX-ETEL/2026-12-07-valuation.md", "used": ["dcf", "ev_ebitda"], "fair_value": {"bear": -79.21, "base": 286.4, "bull": 410.33}, "price": 129.5}
+[20:50:23] == done EGX:ETEL
+[20:50:45] research/WSE-XTB/2026-12-07-macro.md
+OK research/WSE-XTB/2026-12-07-macro.md macro_weight=context words=72
+
+Skipped: I could not check Poland's policy rate, the PLN move or KNF regulation. The one fetch (nbp.pl) was blocked because it isn't on the allowlist, and the snapshot has no PLN series, so all three are marked unverified. Consider adding nbp.pl and knf.gov.pl to `[macro].official_sources`.
+[20:50:45] $ bin/py scripts/check_docs.py macro research/WSE-XTB/2026-12-07-macro.md
+[20:50:45] OK research/WSE-XTB/2026-12-07-macro.md macro_weight=context words=72
+[20:50:45] $ claude -p Evaluate WSE:XTB for 2026-12-07: fact sheet research/WSE-XTB/factsheet-2026-12-07.md, note research/WSE-XTB/2026-12-07.md, state portfolio/state.json, macro overlay research/WSE-XTB/2026-12-07-macro.md. Reason for review: screen. Facts: source: global core ranking. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:50:48] == initiate LON:IHP
+[20:50:48] $ bin/py scripts/sec_delta.py LON:IHP --asof 2026-12-07
+[20:50:48] SKIP LON:IHP: not a US listing (SEC filers only)
+[20:50:48] $ claude -p Ticker LON:IHP, note type CORE, date 2026-12-07. Reason for review: screen. Facts: source: global core ranking. --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:51:14] research/JSE-AVI/2026-12-07-evaluation.md
+OK research/JSE-AVI/2026-12-07-evaluation.md Bear case=141 Bull case=120 decision=AVOID scorecard=8->3
+
+The decision is AVOID at conviction 3. There's no fair value for this stock (the data has no ZAR exchange rate), so I set the entry price at the 52-week low of 7,831 ZAc instead. Results come out on Dec 14 and should be checked when they land. I didn't read `portfolio/state.json` because this isn't a buy.
+[20:51:14] $ bin/py scripts/check_docs.py eval research/JSE-AVI/2026-12-07-evaluation.md
+[20:51:14] OK research/JSE-AVI/2026-12-07-evaluation.md Bear case=141 Bull case=120 decision=AVOID scorecard=8->3
+[20:51:14] $ bin/py scripts/valuation.py JSE:AVI --asof 2026-12-07 --eval research/JSE-AVI/2026-12-07-evaluation.md
+[20:51:15] {"out": "research/JSE-AVI/2026-12-07-valuation.md", "used": null, "fair_value": {}, "price": 8516}
+[20:51:16] == done JSE:AVI
+[20:51:25] Note: research/LON-IHP/2026-12-07.md
+Fact sheet: research/LON-IHP/factsheet-2026-12-07.md
+check_docs: OK research/LON-IHP/2026-12-07.md type=CORE 1=66 2=110 3=98 4=39 5=42 6=30 total=385
+
+- **Blocked URL:** https://www.integrafin.co.uk/investors/ is not on the allowlist, so I fetched no company filings. The note relies on stockanalysis.com, including its listed transcript headlines.
+- **Peer swap:** LON:SJP returned a 404 on stockanalysis.com, so I replaced it. The peers are LON:AJB, LON:QLT, LON:RAT and LON:ABDN.
+- **Data gaps:**
+  - Fair value is [data unavailable] because no GBP FX rate was available to the models.
+  - Short interest and share-count change are [data unavailable].
+- **Data conflicts:** None. The note flags the FCF margin (308.1%) and gross margin (above 100%) as likely distortions rather than using them as evidence.
+[20:51:25] $ bin/py scripts/check_docs.py note research/LON-IHP/2026-12-07.md
+[20:51:25] OK research/LON-IHP/2026-12-07.md type=CORE 1=66 2=110 3=98 4=39 5=42 6=30 total=385
+[20:51:25] $ claude -p Ticker LON:IHP, date 2026-12-07. Research: research/LON-IHP/factsheet-2026-12-07.md, research/LON-IHP/2026-12-07.md. Macro snapshot: reports/macro/2026-12-07.md. Write research/LON-IHP/2026-12-07-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:51:40] == initiate STNG
+[20:51:40] $ bin/py scripts/sec_delta.py STNG --asof 2026-12-07
+[20:51:44] SKIP STNG: no 10-K/10-Q with a comparable earlier filing
+[20:51:44] $ claude -p Ticker STNG, note type CORE, date 2026-12-07. Reason for review: screen. Facts: source: global core ranking. --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:51:44] research/WSE-XTB/2026-12-07-evaluation.md
+OK research/WSE-XTB/2026-12-07-evaluation.md Bear case=135 Bull case=91 decision=AVOID scorecard=5->3
+
+The decision is AVOID at conviction 3. Profits look like the top of a strong trading cycle, I scored the key risk high, and the share price is below its 200-day average. The entry price is null because even full valuation points would leave the scorecard at 8, short of the 9 needed for a 4. The Polish country-risk checks (currency, interest rate, regulator) are still unverified because the macro overlay couldn't reach those sources. I didn't read state.json, since that's only needed for a BUY.
+[20:51:44] $ bin/py scripts/check_docs.py eval research/WSE-XTB/2026-12-07-evaluation.md
+[20:51:44] OK research/WSE-XTB/2026-12-07-evaluation.md Bear case=135 Bull case=91 decision=AVOID scorecard=5->3
+[20:51:44] $ bin/py scripts/valuation.py WSE:XTB --asof 2026-12-07 --eval research/WSE-XTB/2026-12-07-evaluation.md
+[20:51:44] {"out": "research/WSE-XTB/2026-12-07-valuation.md", "used": ["fcfe", "dcf"], "fair_value": {"bear": 119.66, "base": 238.06, "bull": 451.36}, "price": 113.5}
+[20:51:45] == done WSE:XTB
+[20:51:46] research/LON-IHP/2026-12-07-macro.md
+OK research/LON-IHP/2026-12-07-macro.md macro_weight=context words=68
+[20:51:46] $ bin/py scripts/check_docs.py macro research/LON-IHP/2026-12-07-macro.md
+[20:51:46] OK research/LON-IHP/2026-12-07-macro.md macro_weight=context words=68
+[20:51:46] $ claude -p Evaluate LON:IHP for 2026-12-07: fact sheet research/LON-IHP/factsheet-2026-12-07.md, note research/LON-IHP/2026-12-07.md, state portfolio/state.json, macro overlay research/LON-IHP/2026-12-07-macro.md. Reason for review: screen. Facts: source: global core ranking. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:52:16] == initiate CPH:TRMD.A
+[20:52:16] $ bin/py scripts/sec_delta.py CPH:TRMD.A --asof 2026-12-07
+[20:52:16] SKIP CPH:TRMD.A: not a US listing (SEC filers only)
+[20:52:16] $ claude -p Ticker CPH:TRMD.A, note type CORE, date 2026-12-07. Reason for review: screen. Facts: source: global core ranking. --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:52:46] Note: research/CPH-TRMD.A/2026-12-07.md
+Fact sheet: research/CPH-TRMD.A/factsheet-2026-12-07.md
+check_docs: OK research/CPH-TRMD.A/2026-12-07.md type=CORE 1=50 2=102 3=134 4=30 5=45 6=50 total=411
+Data conflicts: none. Blocked URLs: none. I made no WebFetch calls, so the country revenue mix is marked [data unavailable].
+[20:52:46] $ bin/py scripts/check_docs.py note research/CPH-TRMD.A/2026-12-07.md
+[20:52:46] OK research/CPH-TRMD.A/2026-12-07.md type=CORE 1=50 2=102 3=134 4=30 5=45 6=50 total=411
+[20:52:46] $ claude -p Ticker CPH:TRMD.A, date 2026-12-07. Research: research/CPH-TRMD.A/factsheet-2026-12-07.md, research/CPH-TRMD.A/2026-12-07.md. Macro snapshot: reports/macro/2026-12-07.md. Write research/CPH-TRMD.A/2026-12-07-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:53:01] research/LON-IHP/2026-12-07-evaluation.md
+OK research/LON-IHP/2026-12-07-evaluation.md Bear case=142 Bull case=123 decision=AVOID scorecard=7->3
+
+Decision: AVOID at conviction 3. Entry price is 299 GBX, which is what the price would be if the P/E fell to its 5-year low of 15.7x. There is no fair value to anchor it to, because the fact sheet had no GBP exchange rate for the models. The checker rejected my net-cash trigger: the statistics page shows net debt/EBITDA at 0.1, not the -2.13x in the fact sheet, so it was already true. I made that trigger text-only, pointing at the ratios page.
+[20:53:01] $ bin/py scripts/check_docs.py eval research/LON-IHP/2026-12-07-evaluation.md
+[20:53:01] OK research/LON-IHP/2026-12-07-evaluation.md Bear case=142 Bull case=123 decision=AVOID scorecard=7->3
+[20:53:01] $ bin/py scripts/valuation.py LON:IHP --asof 2026-12-07 --eval research/LON-IHP/2026-12-07-evaluation.md
+[20:53:01] Note: research/STNG/2026-12-07.md
+Fact sheet: research/STNG/factsheet-2026-12-07.md
+check_docs: OK research/STNG/2026-12-07.md type=CORE 1=44 2=141 3=114 4=52 5=48 6=55 total=454
+
+Data conflicts: none.
+
+Blocked or dropped URLs:
+- https://www.scorpiotankers.com/investor-relations/press-releases returned 404.
+- The fleet counts, TCE rates and balance-sheet figures I fetched from the stockanalysis.com press-release copies could not be tagged `[company-reported]`, because that domain is not a primary source. I removed those figures from the note, so it uses only fact-sheet numbers.
+[20:53:01] $ bin/py scripts/check_docs.py note research/STNG/2026-12-07.md
+[20:53:01] OK research/STNG/2026-12-07.md type=CORE 1=44 2=141 3=114 4=52 5=48 6=55 total=454
+[20:53:01] $ claude -p Ticker STNG, date 2026-12-07. Research: research/STNG/factsheet-2026-12-07.md, research/STNG/2026-12-07.md. Macro snapshot: reports/macro/2026-12-07.md. Write research/STNG/2026-12-07-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:53:02] {"out": "research/LON-IHP/2026-12-07-valuation.md", "used": null, "fair_value": {}, "price": 365.5}
+[20:53:03] == done LON:IHP
+[20:53:07] research/CPH-TRMD.A/2026-12-07-macro.md
+OK research/CPH-TRMD.A/2026-12-07-macro.md macro_weight=context words=74
+[20:53:07] $ bin/py scripts/check_docs.py macro research/CPH-TRMD.A/2026-12-07-macro.md
+[20:53:07] OK research/CPH-TRMD.A/2026-12-07-macro.md macro_weight=context words=74
+[20:53:07] $ claude -p Evaluate CPH:TRMD.A for 2026-12-07: fact sheet research/CPH-TRMD.A/factsheet-2026-12-07.md, note research/CPH-TRMD.A/2026-12-07.md, state portfolio/state.json, macro overlay research/CPH-TRMD.A/2026-12-07-macro.md. Reason for review: screen. Facts: source: global core ranking. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:53:19] research/STNG/2026-12-07-macro.md
+OK research/STNG/2026-12-07-macro.md macro_weight=context words=43
+[20:53:19] $ bin/py scripts/check_docs.py macro research/STNG/2026-12-07-macro.md
+[20:53:19] OK research/STNG/2026-12-07-macro.md macro_weight=context words=43
+[20:53:19] $ claude -p Evaluate STNG for 2026-12-07: fact sheet research/STNG/factsheet-2026-12-07.md, note research/STNG/2026-12-07.md, state portfolio/state.json, macro overlay research/STNG/2026-12-07-macro.md. Reason for review: screen. Facts: source: global core ranking. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:53:28] == initiate LON:MONY
+[20:53:28] $ bin/py scripts/sec_delta.py LON:MONY --asof 2026-12-07
+[20:53:28] SKIP LON:MONY: not a US listing (SEC filers only)
+[20:53:28] $ claude -p Ticker LON:MONY, note type CORE, date 2026-12-07. Reason for review: screen. Facts: source: global core ranking. --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:54:06] research/CPH-TRMD.A/2026-12-07-evaluation.md
+OK research/CPH-TRMD.A/2026-12-07-evaluation.md Bear case=144 Bull case=103 decision=AVOID scorecard=6->3
+[20:54:06] $ bin/py scripts/check_docs.py eval research/CPH-TRMD.A/2026-12-07-evaluation.md
+[20:54:06] OK research/CPH-TRMD.A/2026-12-07-evaluation.md Bear case=144 Bull case=103 decision=AVOID scorecard=6->3
+[20:54:06] $ bin/py scripts/valuation.py CPH:TRMD.A --asof 2026-12-07 --eval research/CPH-TRMD.A/2026-12-07-evaluation.md
+[20:54:06] {"out": "research/CPH-TRMD.A/2026-12-07-valuation.md", "used": ["dcf", "ev_ebitda"], "fair_value": {"bear": -424.62, "base": 375.79, "bull": 1029.64}, "price": 245.6}
+[20:54:07] == done CPH:TRMD.A
+[20:54:23] research/STNG/2026-12-07-evaluation.md
+OK research/STNG/2026-12-07-evaluation.md Bear case=148 Bull case=114 decision=AVOID scorecard=5->3
+
+The decision is **AVOID at conviction 3**. The stock is cheap and the company holds net cash, but it has no moat: earnings follow tanker day rates, and the scorecard gives it 5 points, below the buy line. I set the entry price at 66.0 using the P/E 5-year low rather than the default (base fair value × 0.85), because the base fair value is flagged unreliable and sits well above today's price.
+
+Not checked: the statistics page's `debtEbitda` may be gross debt rather than net, so I left the net-debt trigger as text only.
+[20:54:23] $ bin/py scripts/check_docs.py eval research/STNG/2026-12-07-evaluation.md
+[20:54:23] OK research/STNG/2026-12-07-evaluation.md Bear case=148 Bull case=114 decision=AVOID scorecard=5->3
+[20:54:23] $ bin/py scripts/valuation.py STNG --asof 2026-12-07 --eval research/STNG/2026-12-07-evaluation.md
+[20:54:23] {"out": "research/STNG/2026-12-07-valuation.md", "used": ["dcf", "ev_ebitda"], "fair_value": {"bear": 89.83, "base": 162.96, "bull": 339.79}, "price": 78.02}
+[20:54:24] == done STNG
+[20:54:24] Note is written and passed the check. This is the final reply.
+
+- Note: `research/LON-MONY/2026-12-07.md`
+- Fact sheet: `research/LON-MONY/factsheet-2026-12-07.md`
+- Check: `OK research/LON-MONY/2026-12-07.md type=CORE 1=51 2=108 3=121 4=32 5=43 6=48 total=403`
+- Data gaps: the fact sheet has no fair value for MONY. It says "no FX rate for GBP", so the valuation section relies on multiples only. Short interest is also [data unavailable].
+- Fetches: the Dec 3 trading update page on stockanalysis.com had no content, only the title. I used the H1 2026 call transcript page for qualitative claims and took no figures from it. I made 2 WebFetch calls and none were blocked.
+- Unquantified UK revenue share: no primary-source UK or foreign revenue share was found. The note says the business is UK-focused and discloses no material foreign country.
+[20:54:24] $ bin/py scripts/check_docs.py note research/LON-MONY/2026-12-07.md
+[20:54:25] OK research/LON-MONY/2026-12-07.md type=CORE 1=51 2=108 3=121 4=32 5=43 6=48 total=403
+[20:54:25] $ claude -p Ticker LON:MONY, date 2026-12-07. Research: research/LON-MONY/factsheet-2026-12-07.md, research/LON-MONY/2026-12-07.md. Macro snapshot: reports/macro/2026-12-07.md. Write research/LON-MONY/2026-12-07-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
