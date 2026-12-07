@@ -339,7 +339,11 @@ def run(asof: str, cfg: dict, mkt, agent: bool, log=print) -> dict:
         if not agent:
             log(f"would evaluate {c['ticker']} (confidence {c['confidence']})")
             continue
-        d, path = evaluate(c, asof, log)
+        try:
+            d, path = evaluate(c, asof, log)
+        except Exception as e:  # noqa: BLE001  2026-12-07: a usage-limit failure crashed the run before marking/writing
+            log(f"!! short evaluation for {c['ticker']} failed (retried next night): {str(e)[-200:]}")
+            continue
         if not d or d.get("decision") != "SHORT" or int(d.get("conviction") or 0) < s["min_short_conviction"]:
             log(f"{c['ticker']}: no shadow short ({'evaluation failed' if not d else d.get('decision')} {d and d.get('conviction')})")
             continue
