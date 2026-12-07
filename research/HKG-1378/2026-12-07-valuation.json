@@ -1,0 +1,120 @@
+{
+ "industry": {
+  "industry": "Aluminum",
+  "known": true,
+  "best": "NAV / normalized DCF",
+  "second": "EV/EBITDA",
+  "best_models": [
+   "nav",
+   "dcf_norm"
+  ],
+  "second_models": [
+   "ev_ebitda"
+  ],
+  "stockanalysis": "DCF*"
+ },
+ "methods": [
+  {
+   "model": "nav",
+   "label": "NAV",
+   "slot": "best",
+   "status": "unavailable",
+   "why": "[data unavailable \u2014 needs reserve, mine or asset-level values, not on stockanalysis.com]"
+  },
+  {
+   "model": "dcf_norm",
+   "label": "through-cycle DCF",
+   "slot": "best",
+   "status": "ok",
+   "values": {
+    "bear": -0.5536557591040765,
+    "base": 47.757791719577135,
+    "bull": 73.55011423114432
+   },
+   "implied_growth": -0.18790316167628585,
+   "discount_rate": 0.10198960050741576,
+   "cost_of_equity": 0.132919,
+   "assumptions": {
+    "cash_flow": "FCFF - stock-based pay",
+    "growth": {
+     "bear": 0.018620970384343585,
+     "base": 0.05337205953375461,
+     "bull": 0.09124629736633127
+    },
+    "cash_flow_margin": {
+     "bear": 0.0036117420996827874,
+     "base": 0.16529549488154216,
+     "bull": 0.21641577390738714
+    },
+    "cagr_3y": 0.07224194076868717,
+    "cagr_5y": 0.09124629736633127,
+    "terminal_growth": 0.025
+   }
+  },
+  {
+   "model": "ev_ebitda",
+   "label": "EV/EBITDA",
+   "slot": "second",
+   "status": "ok",
+   "values": {
+    "bear": 8.773110810638801,
+    "base": 15.381539637394381,
+    "bull": 25.079862397463717
+   },
+   "assumptions": {
+    "multiple": {
+     "bear": 2.781,
+     "base": 4.572,
+     "bull": 4.658
+    },
+    "ttm_ebitda": 48271868000,
+    "peak_earnings": "TTM EBITDA is 1.6x its 5y median: bear/base use the 5y average (3.123e+10), bull the TTM figure"
+   }
+  }
+ ],
+ "price": 16.42,
+ "risk_free": 0.0508,
+ "country_risk_premium": 0.035,
+ "reporting_currency": "CNY",
+ "terminal_growth": 0.025,
+ "overrides": [],
+ "fair_value": {
+  "bear": 2.555266430810216,
+  "base": 36.96570769218288,
+  "bull": 57.39336361991746
+ },
+ "used": [
+  "dcf_norm",
+  "ev_ebitda"
+ ],
+ "weights": [
+  2,
+  1
+ ],
+ "upside": {
+  "bear": -0.8443808507423742,
+  "base": 1.2512611261987137,
+  "bull": 2.495332741773292
+ },
+ "implied_growth": -0.18790316167628585,
+ "reliability": {
+  "reliable": false,
+  "reasons": [
+   "methods disagree 3.1x (base 15.38-47.76)",
+   "base +125% from the price (outside -80% to +100%)"
+  ]
+ },
+ "ticker": "HKG:1378",
+ "asof": "2026-12-07",
+ "quote_currency": "HKD",
+ "financials_currency": "CNY",
+ "fx_fin_to_quote": 1.175424713031735,
+ "price_date": "2026-12-04",
+ "sources": {
+  "income": "https://stockanalysis.com/quote/hkg/1378/financials/income-statement/",
+  "balance": "https://stockanalysis.com/quote/hkg/1378/financials/balance-sheet/",
+  "cashflow": "https://stockanalysis.com/quote/hkg/1378/financials/cash-flow-statement/",
+  "ratios": "https://stockanalysis.com/quote/hkg/1378/financials/ratios/",
+  "statistics": "https://stockanalysis.com/quote/hkg/1378/statistics/"
+ }
+}
