@@ -100,6 +100,20 @@ def test_history_and_completed_closes():
     assert all(r["date"] < "2026-10-06" for r in done)
 
 
+def test_history_columnar_format():
+    """2026-12-08: the site sends {"cols": [...], "v": [[column], ...]} instead of a list of row objects."""
+    url = "https://stockanalysis.com/fixture/aapl_history"
+    nodes = page_nodes((FIX / "aapl_history.html").read_text(), url)
+    old = parse_history(nodes, url)["rows"]
+    raw = nodes[-1]["data"]["data"]
+    cols = ["t", "o", "h", "l", "c", "a", "v"]
+    nodes[-1]["data"] = {"cols": cols, "v": [[r.get(k) for r in raw[::-1]] for k in cols]}  # newest first, as live
+    assert parse_history(nodes, url)["rows"] == old
+    nodes[-1]["data"]["v"][0].pop()
+    with pytest.raises(DataError):
+        parse_history(nodes, url)
+
+
 def test_history_matches_rendered_table():
     """The embedded data and the server-rendered HTML table agree (data is in static HTML)."""
     html = (FIX / "aapl_history.html").read_text()

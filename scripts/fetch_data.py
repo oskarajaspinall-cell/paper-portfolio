@@ -416,10 +416,18 @@ def parse_statistics(nodes, url) -> dict:
 
 def parse_history(nodes, url) -> dict:
     page = nodes[-1]
-    try:
-        raw = page["data"]["data"]
-    except (KeyError, TypeError) as e:
-        raise DataError(url, "data.data", "price history array missing") from e
+    d = page.get("data") if isinstance(page, dict) else None
+    if isinstance(d, dict) and "cols" in d and "v" in d:
+        # columnar format since 2026-12-08: {"cols": ["t","o",...], "v": [[dates], [opens], ...]}
+        cols, vals = d["cols"], d["v"]
+        if len(cols) != len(vals) or len({len(v) for v in vals}) != 1:
+            raise DataError(url, "data.v", "price history columns have different lengths")
+        raw = [dict(zip(cols, r)) for r in zip(*vals)]
+    else:
+        try:
+            raw = page["data"]["data"]
+        except (KeyError, TypeError) as e:
+            raise DataError(url, "data.data", "price history array missing") from e
     rows = []
     for r in raw:
         if r.get("t") is None or r.get("c") is None:

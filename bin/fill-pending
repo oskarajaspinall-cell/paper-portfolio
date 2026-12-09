@@ -9,13 +9,15 @@ set -u
 cd "$(dirname "$0")/.." || exit 1
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 mkdir -p logs
-LOG="logs/fills-$(date +%F).log"
+# PP_ASOF=YYYY-MM-DD re-runs a missed night (owner 2026-12-09): ASOF = the day after the session it covers
+DAY=$(date +%F); [ -n "${PP_ASOF:-}" ] && DAY=$(date -j -v-1d -f %F "$PP_ASOF" +%F)
+LOG="logs/fills-$DAY.log"
 exec >>"$LOG" 2>&1
 echo "== start $(date)"
 LOCK=/tmp/paper-portfolio-review.lock      # same lock as the weekly review: never runs alongside it
 if ! mkdir "$LOCK" 2>/dev/null; then echo "weekly review running; skipping"; exit 0; fi
 trap 'rmdir "$LOCK"' EXIT
-ASOF=$(date -v+1d +%F)                     # include today's session (every market has closed by 21:30 UK, the US at 21:00 or earlier)
+ASOF=${PP_ASOF:-$(date -v+1d +%F)}                    # include today's session (every market has closed by 21:30 UK, the US at 21:00 or earlier)
 python_out=$(bin/with-timeout 900 bin/py scripts/portfolio.py fill-pending --asof "$ASOF") || { echo "!! fill-pending failed"; echo "$python_out"; exit 1; }
 echo "$python_out"
 # Dividends and splits (no AI, owner request 2026-10-16) BEFORE re-pricing: a split not applied would re-price
@@ -53,7 +55,7 @@ bin/with-timeout 1800 bin/py scripts/shadow_shorts.py run --asof "$ASOF" || echo
 # The run's plain-English summary (owner request 2026-10-21): reports/daily/<date>.md + a Mac notification
 HEAD_LINE=$(bin/with-timeout 120 bin/py scripts/daily_summary.py --asof "$ASOF" --log "$LOG") || HEAD_LINE="summary not written"
 echo "summary: $HEAD_LINE"
-osascript -e "display notification \"${HEAD_LINE//\"/}\" with title \"Paper portfolio: 21:30 run\" subtitle \"reports/daily/$(date +%F).md\"" 2>/dev/null || true
+osascript -e "display notification \"${HEAD_LINE//\"/}\" with title \"Paper portfolio: 21:30 run\" subtitle \"reports/daily/$DAY.md\"" 2>/dev/null || true
 # Owner-queued research (2026-11-17): runs/queued-research holds one line, "runs/<name> [loop flags]". Once this update is
 # done the research loop starts on it, detached (a BUY goes to the portfolio manager for the next open). The file is
 # removed only when the loop started, so a failed start is tried again tomorrow.
@@ -65,6 +67,6 @@ start_queued() {
 if git diff --quiet -- portfolio; then echo "nothing changed"; start_queued; exit 0; fi
 bin/with-timeout 600 bin/py scripts/dashboard.py >/dev/null || echo "!! dashboard not updated"
 git add -A -- portfolio docs reports/entry-watch reports/regime reports/dip-radar reports/attribution reports/risk reports/daily reports/short-screen 'research/*/*short-evaluation.md' 'research/*/factsheet-*' "$LOG"
-git commit -q -m "Daily update $(date +%F)" && git pull -q --rebase --autostash && git push -q && echo "uploaded to GitHub" || echo "!! upload failed (committed locally)"
+git commit -q -m "Daily update $DAY" && git pull -q --rebase --autostash && git push -q && echo "uploaded to GitHub" || echo "!! upload failed (committed locally)"
 start_queued
 echo "== end $(date)"
