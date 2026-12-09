@@ -1,0 +1,138 @@
+{
+ "industry": {
+  "industry": "Banks - Regional",
+  "known": true,
+  "best": "P/B + sustainable ROE",
+  "second": "FCFE / DDM",
+  "best_models": [
+   "pb_roe"
+  ],
+  "second_models": [
+   "fcfe",
+   "ddm"
+  ],
+  "stockanalysis": "Neither"
+ },
+ "methods": [
+  {
+   "model": "pb_roe",
+   "label": "P/B + ROE",
+   "slot": "best",
+   "status": "ok",
+   "values": {
+    "bear": 104.19305702798152,
+    "base": 112.18371677261612,
+    "bull": 118.68774214615593
+   },
+   "cost_of_equity": 0.0930985,
+   "assumptions": {
+    "roe": {
+     "bear": 0.09789,
+     "base": 0.10348,
+     "bull": 0.10803
+    },
+    "justified_pb": {
+     "bear": 1.0703613148600923,
+     "base": 1.152448291812595,
+     "bull": 1.219263273053004
+    },
+    "bvps": 97.343818
+   }
+  },
+  {
+   "model": "fcfe",
+   "label": "FCFE DCF",
+   "slot": "second",
+   "status": "ok",
+   "values": {
+    "bear": 130.12978861047023,
+    "base": 173.28056331742272,
+    "bull": 207.509112764434
+   },
+   "implied_growth": -0.06386582186598738,
+   "discount_rate": 0.0930985,
+   "cost_of_equity": 0.0930985,
+   "assumptions": {
+    "cash_flow": "net income (cash flow distorted by float / balance-sheet flows)",
+    "growth": {
+     "bear": -0.00525215982090314,
+     "base": 0.03367505003310854,
+     "bull": 0.06020451977424046
+    },
+    "cash_flow_margin": {
+     "bear": 0.2576113253352319,
+     "base": 0.2916792473299584,
+     "bull": 0.31316166516702737
+    },
+    "cagr_3y": 0.06020451977424046,
+    "cagr_5y": 0.024495680358193717,
+    "terminal_growth": 0.025
+   }
+  },
+  {
+   "model": "ddm",
+   "label": "dividend discount",
+   "slot": "second",
+   "status": "ok",
+   "quote_ccy": true,
+   "values": {
+    "bear": 34.70041037920062,
+    "base": 40.18810987026145,
+    "bull": 47.564911314405705
+   },
+   "cost_of_equity": 0.0930985,
+   "assumptions": {
+    "dividend_growth": {
+     "bear": 0.015000000000000001,
+     "base": 0.025,
+     "bull": 0.035
+    },
+    "dps": 2.67
+   }
+  }
+ ],
+ "price": 114.92,
+ "risk_free": 0.0501,
+ "country_risk_premium": 0.0,
+ "reporting_currency": "USD",
+ "terminal_growth": 0.025,
+ "overrides": [],
+ "fair_value": {
+  "bear": 112.83863422214442,
+  "base": 132.54933228755166,
+  "bull": 148.29486568558195
+ },
+ "used": [
+  "pb_roe",
+  "fcfe"
+ ],
+ "weights": [
+  2,
+  1
+ ],
+ "upside": {
+  "bear": -0.018111432108036674,
+  "base": 0.15340525833233265,
+  "bull": 0.2904182534422377
+ },
+ "implied_growth": -0.06386582186598738,
+ "reliability": {
+  "reliable": false,
+  "reasons": [
+   "methods disagree 4.3x (base 40.19-173.28)"
+  ]
+ },
+ "ticker": "BOKF",
+ "asof": "2026-12-09",
+ "quote_currency": "USD",
+ "financials_currency": "USD",
+ "fx_fin_to_quote": 1.0,
+ "price_date": "2026-12-08",
+ "sources": {
+  "income": "https://stockanalysis.com/stocks/bokf/financials/income-statement/",
+  "balance": "https://stockanalysis.com/stocks/bokf/financials/balance-sheet/",
+  "cashflow": "https://stockanalysis.com/stocks/bokf/financials/cash-flow-statement/",
+  "ratios": "https://stockanalysis.com/stocks/bokf/financials/ratios/",
+  "statistics": "https://stockanalysis.com/stocks/bokf/statistics/"
+ }
+}

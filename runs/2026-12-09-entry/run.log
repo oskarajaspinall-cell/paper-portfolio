@@ -1,0 +1,30 @@
+[16:39:02] == re-research BOKF (dip radar)
+[16:39:02] $ bin/py scripts/sec_delta.py BOKF --asof 2026-12-09
+[16:39:18] OK research/BOKF/sec-delta-2026-12-09.md
+[16:39:18] $ claude -p Ticker BOKF, note type CORE, date 2026-12-09. Reason for review: dip. Facts: detail: Dip radar: the close 114.92 (2026-12-08) is -12.6% over the 20 sessions since our last research (2026-11-08) vs the S&P 500 -3.8% (beta 0.31); the stock-specific part is -11.4% (-2.13 standard deviations); -11.2% since o. SEC filing delta: research/BOKF/sec-delta-2026-12-09.md (read it before any web fetch; it does not count toward the fetch cap). --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:40:54] Note: research/BOKF/2026-12-09.md
+Fact sheet: research/BOKF/factsheet-2026-12-09.md
+Check: OK research/BOKF/2026-12-09.md type=CORE 1=49 2=122 3=133 4=50 5=52 6=38 total=444
+
+Data conflicts: none. Blocked URLs: none. I made no web fetches.
+
+Open point: no listed headline explains the fall, so the note marks the cause [Guessing].
+[16:40:54] $ bin/py scripts/check_docs.py note research/BOKF/2026-12-09.md
+[16:40:55] OK research/BOKF/2026-12-09.md type=CORE 1=49 2=122 3=133 4=50 5=52 6=38 total=444
+[16:40:55] $ bin/py scripts/macro_data.py --asof 2026-12-09
+[16:42:03] {"out": "reports/macro/2026-12-09.md", "series": 24, "unavailable": []}
+[16:42:03] $ claude -p Ticker BOKF, date 2026-12-09. Research: research/BOKF/factsheet-2026-12-09.md, research/BOKF/2026-12-09.md. Macro snapshot: reports/macro/2026-12-09.md. Write research/BOKF/2026-12-09-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:42:25] research/BOKF/2026-12-09-macro.md
+OK research/BOKF/2026-12-09-macro.md macro_weight=secondary words=205
+[16:42:25] $ bin/py scripts/check_docs.py macro research/BOKF/2026-12-09-macro.md
+[16:42:25] OK research/BOKF/2026-12-09-macro.md macro_weight=secondary words=205
+[16:42:25] $ claude -p Evaluate BOKF for 2026-12-09: fact sheet research/BOKF/factsheet-2026-12-09.md, note research/BOKF/2026-12-09.md, state portfolio/state.json, macro overlay research/BOKF/2026-12-09-macro.md. Reason for review: dip. Facts: detail: Dip radar: the close 114.92 (2026-12-08) is -12.6% over the 20 sessions since our last research (2026-11-08) vs the S&P 500 -3.8% (beta 0.31); the stock-specific part is -11.4% (-2.13 standard deviations); -11.2% since o. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:43:27] research/BOKF/2026-12-09-evaluation.md
+OK research/BOKF/2026-12-09-evaluation.md Bear case=149 Bull case=123 decision=AVOID scorecard=5->3
+
+Decision: AVOID at conviction 3, the same as the AVOID 3 on 2026-11-08, so it needs no new-evidence entry. Entry price is set at 112.67 (base fair value 132.55 × 0.85). The scorecard tool may reset that number itself.
+[16:43:27] $ bin/py scripts/check_docs.py eval research/BOKF/2026-12-09-evaluation.md
+[16:43:28] OK research/BOKF/2026-12-09-evaluation.md Bear case=149 Bull case=123 decision=AVOID scorecard=5->3
+[16:43:28] $ bin/py scripts/valuation.py BOKF --asof 2026-12-09 --eval research/BOKF/2026-12-09-evaluation.md
+[16:43:28] {"out": "research/BOKF/2026-12-09-valuation.md", "used": ["pb_roe", "fcfe"], "fair_value": {"bear": 112.84, "base": 132.55, "bull": 148.29}, "price": 114.92}
+[16:43:29] == BOKF: AVOID 3
