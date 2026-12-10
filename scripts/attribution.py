@@ -56,12 +56,12 @@ def _eff(r: dict) -> str:
 
 def benchmark_weights(fetcher, universe: list[dict]) -> tuple[dict[str, float], list[str]]:
     """S&P 500 sector weights from the members' market caps on stockanalysis.com's sector list pages."""
-    from fetch_data import page_nodes
+    from fetch_data import page_nodes, table_rows
     members = {r["ticker"].upper() for r in universe if "SP500" in (r.get("indexes") or "").split(";")}
     caps, urls = {}, []
     for sector in SECTOR_ETF:
         url = f"https://stockanalysis.com/stocks/sector/{sector.lower().replace(' ', '-')}/"
-        rows = page_nodes(fetcher.html(url), url)[-1].get("data")
+        rows = table_rows(page_nodes(fetcher.html(url), url)[-1].get("data"))
         if not isinstance(rows, list):
             raise DataError(url, "data", "sector list missing")
         caps[sector] = sum(float(r.get("marketCap") or 0) for r in rows if str(r.get("s", "")).upper() in members)

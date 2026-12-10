@@ -261,3 +261,13 @@ def test_fetcher_refresh_refetches_pages_cached_earlier(tmp_path, monkeypatch, c
     fresh = Fetcher(cfg, cache_dir=tmp_path, today="2026-10-08", refresh=True)
     assert fresh.html(url) == "page 2" and fresh.html(url) == "page 2"                 # re-fetched once
     assert len(calls) == 2
+
+
+def test_table_rows_columnar_and_legacy():
+    from fetch_data import table_rows
+    new = {"columns": ["s", "marketCap"], "rows": [["AAPL", 5e12], ["MSFT", 3e12]]}  # format since 2026-12-09
+    assert table_rows(new) == [{"s": "AAPL", "marketCap": 5e12}, {"s": "MSFT", "marketCap": 3e12}]
+    assert table_rows([{"s": "AAPL"}]) == [{"s": "AAPL"}]
+    assert table_rows({"columns": ["s", "n"], "rows": [["AAPL"]]}) == [{"s": "AAPL"}]  # trailing column omitted
+    assert table_rows({"columns": ["s"], "rows": [["AAPL", 1]]}) is None  # more values than columns: refuse
+    assert table_rows(None) is None

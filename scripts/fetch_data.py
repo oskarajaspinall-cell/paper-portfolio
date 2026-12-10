@@ -414,6 +414,19 @@ def parse_statistics(nodes, url) -> dict:
     return out
 
 
+def table_rows(v):
+    """A list-page table as row dicts. Since 2026-12-09 stockanalysis.com sends {"columns": [...], "rows": [[...]]}
+    (was a list of row dicts); anything else -> None."""
+    if isinstance(v, list):
+        return v
+    if isinstance(v, dict) and isinstance(v.get("columns"), list) and isinstance(v.get("rows"), list):
+        n = len(v["columns"])
+        if any(not isinstance(r, list) or len(r) > n for r in v["rows"]):  # short rows omit trailing columns (logoDark)
+            return None
+        return [dict(zip(v["columns"], r)) for r in v["rows"]]
+    return None
+
+
 def parse_history(nodes, url) -> dict:
     page = nodes[-1]
     d = page.get("data") if isinstance(page, dict) else None

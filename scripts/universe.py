@@ -25,7 +25,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import BASE_URL, ROOT, DataError, load_config  # noqa: E402
-from fetch_data import Fetcher, page_nodes  # noqa: E402
+from fetch_data import Fetcher, page_nodes, table_rows  # noqa: E402
 
 UNIVERSE = ROOT / "universe" / "universe.csv"
 COLS = ["ticker", "name", "country", "currency", "market_cap_usd", "indexes", "screen", "note"]
@@ -44,7 +44,7 @@ def to_ticker(s: str) -> str:
 
 def list_rows(html: str, url: str) -> list[dict]:
     page = page_nodes(html, url)[-1]
-    rows = page.get("stockData")
+    rows = table_rows(page.get("stockData"))
     if not isinstance(rows, list) or not rows:
         raise DataError(url, "stockData", "list table missing")
     for r in rows:
