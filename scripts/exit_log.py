@@ -6,6 +6,9 @@ Every TRIM/SELL in portfolio/ledger.csv is one row in portfolio/exits.csv, measu
 - since_*: the sold stock's USD return and SPY's from the fill to the latest close (refreshed every run);
   kept_usd = what the sold shares gained (+) or lost (-) since, i.e. what selling cost (+) or saved (-).
 - vs_replacement_since: for a swap, the bought stock's return minus the sold one's over the same days.
+- funded / funded_since / vs_funded_since (owner 2026-12-09): for trims and research sales, the buys its cash paid for
+  within ~10 sessions (first in, first out), their value-weighted return since, and that minus the sold stock's return
+  from the same buy dates: the January "trim vs sell conviction 3s" test reads vs_funded_since (+ = selling paid).
 - 1/3/6/12-month ret/spy/excess/hit as in decisions.csv (decision_log.update); a HIT = the sold stock lagged SPY.
 kind: swap (sold to fund another buy), sizing (cut to the conviction-3 size), research (the research said so).
 shortcut: fills are at the open but SPY is taken at that day's close; use SPY's open if the history ever carries it.
@@ -28,7 +31,7 @@ LEDGER = ROOT / "portfolio" / "ledger.csv"
 LOG = ROOT / "portfolio" / "exits.csv"
 COLS = (["date", "ticker", "type", "decision", "shares", "kind", "replaced_by", "currency", "fill_price", "price_date",
          "price_usd", "spy_close", "usd", "since_date", "since_ret", "since_spy", "since_excess", "kept_usd",
-         "vs_replacement_since"]
+         "vs_replacement_since", "funded", "funded_since", "vs_funded_since"]
         + [f"{k}_{h}m" for h in DL.HORIZONS for k in ("ret", "spy", "excess", "hit")])
 
 
@@ -69,6 +72,7 @@ def since(rows: list[dict], ledger: list[dict], mkt, asof: str) -> list[str]:
     """Refresh the since-exit figures to the latest close on/before `asof`."""
     notes = []
     buys = {(t["date"], t["ticker"]): t for t in ledger if t["side"] in ("BUY", "ADD")}
+    fund = funding(ledger)
 
     def ret(ticker, price_usd, start):
         q = mkt.quote(ticker, asof)
@@ -88,7 +92,56 @@ def since(rows: list[dict], ledger: list[dict], mkt, asof: str) -> list[str]:
                 r["vs_replacement_since"] = round((ret(b["ticker"], usd_price(b), b["date"])[0] - sr) * 100, 2)
             except DataError as e:
                 notes.append(f"{b['ticker']} {b['date']}: [data unavailable] ({e.field})")
+        pieces = fund.get((r["date"], r["ticker"], r["decision"])) if r.get("kind") != "swap" else None
+        if pieces:
+            try:
+                funded_since(r, pieces, mkt, asof, ret)
+            except DataError as e:
+                notes.append(f"{r['ticker']} {r['date']} funded: [data unavailable] ({e.field})")
     return notes
+
+
+FUND_DAYS = 14  # shortcut: ~10 trading sessions as calendar days; use an exchange calendar if it ever matters
+
+
+def funding(ledger: list[dict]) -> dict:
+    """Owner 2026-12-09: what the cash a trim/sale freed actually bought. Buys (BUY/ADD) consume freed cash first in,
+    first out from the TRIM/SELLs of the previous FUND_DAYS; a swap's own replacement takes that swap's cash first.
+    Cash held before is ignored. -> {(date, ticker, side): [(buy row, usd taken)]}"""
+    pools = []  # [key, date, usd left, replaced_by]
+    out: dict = {}
+    for t in sorted(ledger, key=lambda r: r["date"]):  # stable: same-day sales come before same-day buys below
+        if t["side"] in ("TRIM", "SELL"):
+            pools.append([(t["date"], t["ticker"], t["side"]), t["date"], float(t["gross_usd"]),
+                          kind_of(t.get("reason", ""))[1]])
+    for b in sorted((t for t in ledger if t["side"] in ("BUY", "ADD")), key=lambda r: r["date"]):
+        need = float(b["gross_usd"])
+        start = (dt.date.fromisoformat(b["date"]) - dt.timedelta(days=FUND_DAYS)).isoformat()
+        live = [p for p in pools if start <= p[1] <= b["date"] and p[2] > 0.005]
+        live.sort(key=lambda p: (p[3] != b["ticker"] or p[1] != b["date"], p[1]))  # its own swap first, then oldest
+        for p in live:
+            if need <= 0.005:
+                break
+            take = min(need, p[2])
+            p[2] -= take
+            need -= take
+            out.setdefault(p[0], []).append((b, take))
+    return out
+
+
+def funded_since(r: dict, pieces: list, mkt, asof: str, ret) -> None:
+    """Fill funded / funded_since / vs_funded_since on a non-swap exit row: the value-weighted return of what its cash
+    bought, and that minus the sold stock's own return over the same days (from each buy's fill)."""
+    w = sum(u for _, u in pieces)
+    got = kept = 0.0
+    for b, u in pieces:
+        got += u * ret(b["ticker"], usd_price(b), b["date"])[0]
+        q0 = mkt.quote(r["ticker"], b["date"])  # the sold stock from the day of that buy
+        kept += u * (mkt.quote(r["ticker"], asof)["price_usd"] * DL.split_factor(mkt, r["ticker"], q0["date"], asof)
+                     / q0["price_usd"] - 1)
+    r["funded"] = "; ".join(f"{b['ticker']} {b['date']} ${u:,.0f}" for b, u in pieces)
+    r["funded_since"] = round(got / w * 100, 2)
+    r["vs_funded_since"] = round((got - kept) / w * 100, 2)
 
 
 def write(rows: list[dict], path: Path = LOG):

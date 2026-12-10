@@ -105,3 +105,14 @@ def test_stock_vs_index_replays_the_same_dollars():
     b = rows["B"]
     # ours: -50; index: 5 units, 3.75 sold at 120 -> 1.25 x 110 = 137.5, cash -50 -> 87.5
     assert (b["held"], b["gain"], b["vs_spy"]) == (False, -50, -137.5)
+
+
+def test_live_snapshot_falls_back_for_unmapped_exchange(monkeypatch):
+    import dashboard as D
+    def yahoo(t):
+        if t == "BUD:RICHTER":
+            raise RuntimeError("no Yahoo bars")
+        return {"price": 10.0, "date": "2026-12-10", "time": "2026-12-10T17:00:00+00:00"}
+    monkeypatch.setattr(D, "sa_quotes", lambda ts: {t: {"price": 14740.0, "date": "2026-12-10", "uk": "x"} for t in ts})
+    snap = D.live_snapshot(["ACGL", "BUD:RICHTER"], fetch=yahoo, fallback=["BUD:RICHTER", "ACGL"])
+    assert snap["ACGL"]["price"] == 10.0 and snap["BUD:RICHTER"]["price"] == 14740.0  # ACGL not re-fetched

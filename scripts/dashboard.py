@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import ROOT, Ticker, load_config  # noqa: E402
 import entry_watch  # noqa: E402
 import portfolio  # noqa: E402
+from prices import yahoo_symbol  # noqa: E402
 
 OUT = ROOT / "docs" / "index.html"
 
@@ -89,7 +90,7 @@ def week_change(ser: list[dict]) -> dict | None:
             "spy": (last["spy"] / prev["spy"] - 1) if last["spy"] and prev["spy"] else None}
 
 
-def live_snapshot(tickers: list[str], fetch=None) -> dict:
+def live_snapshot(tickers: list[str], fetch=None, fallback=()) -> dict:
     """Live prices at build time (owner request 2026-10-09: show how current every price is). Yahoo 1-minute
     bars via prices.live_price; a stock with no price is left out. Display only: the portfolio's official
     value stays on closing prices."""
@@ -106,7 +107,33 @@ def live_snapshot(tickers: list[str], fetch=None) -> dict:
         uk = dt.datetime.fromisoformat(q["time"]).astimezone(ZoneInfo("Europe/London"))
         return t, {"price": round(q["price"], 4), "date": q["date"], "uk": uk.strftime("%a %H:%M") + " UK"}
     with ThreadPoolExecutor(8) as pool:
-        return {t: q for t, q in pool.map(one, dict.fromkeys(tickers)) if q}
+        out = {t: q for t, q in pool.map(one, dict.fromkeys(tickers)) if q}
+    out.update(sa_quotes([t for t in fallback if t not in out]))
+    return out
+
+
+def sa_quotes(tickers: list[str]) -> dict:
+    """Owner 2026-12-10: holdings on exchanges Yahoo has no live bars for (BUD:RICHTER) get stockanalysis.com's
+    current quote, fetched fresh (its last price while open, else that day's close)."""
+    if not tickers:
+        return {}
+    import time
+    from common import page_url
+    from fetch_data import Fetcher, parse_info, page_nodes
+    f = Fetcher(load_config())
+    f.refresh_before = time.time()  # bypass today's page cache
+    out = {}
+    for t in tickers:
+        url = page_url(t, "")
+        try:
+            q = parse_info(page_nodes(f.html(url), url), url)["quote"]
+        except Exception:  # noqa: BLE001
+            continue
+        if q.get("last") and q.get("date"):
+            state = "close" if q.get("market_state") == "closed" else "live"
+            out[t] = {"price": round(float(q["last"]), 4), "date": q["date"],
+                      "uk": f"{q['date'][5:]} {state} (stockanalysis.com)"}
+    return out
 
 
 def expected_fill(order: dict, cfg: dict) -> str:
@@ -399,7 +426,8 @@ def build_data(live: bool = True) -> dict:
                      "prev_close": _f(h.get("prev_close")), "prev_date": h.get("prev_close_date", "")})
     all_watch = _csv(port / "entry_watch.csv")
     watch_rows = sorted(all_watch, key=lambda r: -(_f(r.get("pct_to_entry")) or -999))[:40]
-    snap = live_snapshot([h["ticker"] for h in hold] + [r["ticker"] for r in watch_rows] + ["SPY"]) if live else {}
+    snap = live_snapshot([h["ticker"] for h in hold] + [r["ticker"] for r in watch_rows] + ["SPY"],
+                         fallback=[h["ticker"] for h in hold if not yahoo_symbol(h["ticker"])]) if live else {}
     if live:  # holdings re-priced before prev_close was recorded (2026-10-20): read it from the daily history once
         from fetch_data import Fetcher
         mkt = portfolio.Market(Fetcher(cfg), dt.date.today().isoformat(), cfg, portfolio.price_provider(cfg))
@@ -560,7 +588,7 @@ def build_data(live: bool = True) -> dict:
         "hits": hits, "n_decisions": len(decisions),
         "shorts": shadow_shorts_data(),
         "exits": [{k: e.get(k, "") for k in ("date", "ticker", "decision", "shares", "kind", "replaced_by", "usd", "since_date",
-                                             "since_ret", "since_excess", "kept_usd", "vs_replacement_since",
+                                             "since_ret", "since_excess", "kept_usd", "vs_replacement_since", "funded", "vs_funded_since",
                                              "excess_1m", "hit_1m", "excess_3m")} for e in exits],
         "watch": sorted(({"ticker": r["ticker"], "close": r.get("last_close"), "entry": r["entry_price"],
                           "close_date": r.get("last_close_date", ""), "live": snap.get(r["ticker"]),
@@ -1032,7 +1060,7 @@ table('decisions',[{h:'Date',f:r=>r.date},{h:'Ticker',f:r=>r.ticker},{h:'Type',f
  table('exits',[{h:'Date',f:r=>r.date},{h:'Ticker',f:r=>r.ticker},{h:'Exit',f:r=>r.decision.toLowerCase()},{h:'Why',f:why},{h:'Sold',n:1,f:r=>usd(+r.usd,0)},
   {h:'Since, vs S&P',n:1,f:r=>r.since_excess===''?'–':pct(+r.since_excess,1),c:r=>r.since_excess===''?'':cls(-r.since_excess)},
   {h:'Selling saved',n:1,f:r=>sv(-r.kept_usd),c:r=>r.kept_usd===''?'':cls(-r.kept_usd)},
-  {h:'Bought vs sold',n:1,f:r=>r.vs_replacement_since===''?'–':pct(+r.vs_replacement_since,1),c:r=>r.vs_replacement_since===''?'':cls(+r.vs_replacement_since)},
+  {h:'Bought vs sold',n:1,f:r=>{const v=r.vs_replacement_since!==''?r.vs_replacement_since:r.vs_funded_since;return v===''?'–':pct(+v,1)},c:r=>{const v=r.vs_replacement_since!==''?r.vs_replacement_since:r.vs_funded_since;return v===''?'':cls(+v)}},  // trims: what the freed cash bought (2026-12-09)
   {h:'1m vs SPY',n:1,f:r=>r.excess_1m===''?'–':pct(+r.excess_1m,1),c:r=>r.excess_1m===''?'':cls(-r.excess_1m)},
   {h:'3m vs SPY',n:1,f:r=>r.excess_3m===''?'–':pct(+r.excess_3m,1),c:r=>r.excess_3m===''?'':cls(-r.excess_3m)}],E,'No trims or sales yet.');}
 {const F=D.funnel||{};['7','30'].forEach(d=>{const x=F[d];if(!x)return;$('funnel').append(tile(`Last ${d} days: researched`,String(x.researched),'stocks given a verdict'),

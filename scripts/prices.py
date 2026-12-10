@@ -6,6 +6,7 @@ empty answer or currency mismatch raises DataError so the caller falls back; not
 """
 from __future__ import annotations
 
+import datetime as dt
 import sys
 from pathlib import Path
 
@@ -93,6 +94,28 @@ class YahooPrices:
             raise DataError(url, "yfinance", f"latest daily bar {df.index[-1].date()} is incomplete (no close)")
         self._cache[ticker] = {"url": url, "rows": rows, "currency": CCY.get(ccy, ccy), "symbol": sym}
         return self._cache[ticker]
+
+
+    def fx(self, ccy: str, asof: str) -> dict:
+        """USD per quoted unit from Yahoo's daily FX close (owner 2026-12-09: stockanalysis.com's implied rates
+        sat unchanged for days, e.g. HUF 17-20 Nov while the forint fell 2.6%). The last bar dated before
+        `asof`, i.e. the run day's rate at run time. Minor units are per penny/cent, as the site quotes them."""
+        major, div = MINOR.get(ccy, (ccy, 1))
+        sym = f"{major}USD=X"
+        url = f"https://finance.yahoo.com/quote/{sym}"
+        try:
+            df, _ = self._load(sym, "1mo")
+        except Exception as e:  # noqa: BLE001
+            raise DataError(url, "yfinance", f"{type(e).__name__}: {str(e)[:120]}") from e
+        rows = [r for r in (rows_from_frame(df) if df is not None else []) if r["date"] < asof and r["close"] > 0]
+        if not rows:
+            raise DataError(url, "fx", f"no {sym} close before {asof}")
+        if (dt.date.fromisoformat(asof) - dt.date.fromisoformat(rows[-1]["date"])).days > 7:
+            raise DataError(url, "fx", f"latest {sym} close {rows[-1]['date']} is over a week old")
+        return {"rate": rows[-1]["close"] / div, "date": rows[-1]["date"], "url": url, "source": "yfinance"}
+
+
+MINOR = {"GBX": ("GBP", 100), "ZAc": ("ZAR", 100), "ILA": ("ILS", 100)}  # quote units -> (Yahoo currency, units per major)
 
 
 def live_price(ticker: str, loader=None) -> dict:

@@ -47,3 +47,20 @@ def test_since_one_on_a_decision_row():
     m = Mkt({"OLD": {"2026-11-10": 100, "2026-11-17": 90}, "SPY": {"2026-11-10": 700, "2026-11-17": 707}})
     DL.since_one(r, m, "2026-11-18")
     assert (r["since_date"], r["since_ret"], r["since_spy"], r["since_excess"]) == ("2026-11-17", -10.0, 1.0, -11.0)
+
+
+def test_funded_trim_first_in_first_out():
+    ledger = [led("2026-11-09", "C3", "TRIM", 100, "conviction 3 sizing: below the buy bar (4)", shares=10),  # $1,000 freed
+              led("2026-11-12", "B4", "BUY", 50, shares=30),          # $1,500: $1,000 from the trim, rest from cash
+              led("2026-12-01", "LATE", "BUY", 10, shares=10),        # more than 14 days later: not funded by it
+              led("2026-12-02", "X", "TRIM", 20, "conviction 3 sizing: below the buy bar (4)", shares=5)]  # nothing after
+    assert [(b["ticker"], u) for b, u in X.funding(ledger)[("2026-11-09", "C3", "TRIM")]] == [("B4", 1000.0)]
+    m = Mkt({"C3": {"2026-11-09": 100, "2026-11-12": 100, "2026-12-05": 90}, "B4": {"2026-11-12": 50, "2026-12-05": 60},
+             "LATE": {"2026-12-01": 10, "2026-12-05": 10}, "X": {"2026-12-02": 20, "2026-12-05": 20},
+             "SPY": {"2026-11-09": 700, "2026-12-02": 700, "2026-12-05": 700}})
+    rows = X.rebuild(ledger, [], m)
+    X.since(rows, ledger, m, "2026-12-06")
+    r = next(x for x in rows if x["ticker"] == "C3")
+    assert r["funded"] == "B4 2026-11-12 $1,000" and r["funded_since"] == 20.0
+    assert r["vs_funded_since"] == 30.0  # B4 +20% while C3 fell 10% from the same day: selling more would have paid
+    assert not next(x for x in rows if x["ticker"] == "X").get("funded")

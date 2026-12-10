@@ -72,7 +72,8 @@ def price_provider(cfg: dict):
 
 class Market:
     """Daily prices, sectors and USD rates. Prices come from the optional `prices` provider (Yahoo via
-    yfinance, owner-approved) with stockanalysis.com as the fallback; sectors and FX are stockanalysis.com.
+    yfinance, owner-approved) with stockanalysis.com as the fallback; FX from Yahoo too when that provider is
+    set (owner 2026-12-09), else stockanalysis.com; sectors are stockanalysis.com.
     Fills use the most recent COMPLETED daily close (date < asof), or a next-open order's opening price."""
 
     def __init__(self, fetcher, asof: str, cfg: dict, prices=None):
@@ -134,13 +135,34 @@ class Market:
         return {"HKG": "HKD", "SHA": "CNY", "SHE": "CNY"}.get(Ticker(ticker).exchange or "")
 
     def fx(self, ccy: str) -> dict:
-        """USD per quoted unit (e.g. per penny for GBX), implied by stockanalysis.com's own USD prices."""
+        """USD per quoted unit (e.g. per penny for GBX). With the Yahoo price source (owner 2026-12-09): Yahoo's
+        FX close, checked against stockanalysis.com's implied rate, which is used instead when Yahoo has none or
+        the two differ by more than [prices].fx_cross_check_pct ('!! FX CHECK'). Without it (research, fair
+        value): stockanalysis.com's own USD prices only."""
         if ccy not in self._fx:
+            y = None
+            if self.price_source is not None and hasattr(self.price_source, "fx"):
+                try:
+                    y = self.price_source.fx(ccy, self.asof)
+                except DataError as e:
+                    self.fallbacks.append(f"FX {ccy}: {e}")
             from universe import implied_fx
-            self._fx.update(implied_fx(self.f, {ccy}, asof=self.asof))
-            if ccy not in self._fx:
+            try:
+                sa = implied_fx(self.f, {ccy}, asof=self.asof).get(ccy)
+            except DataError:
+                sa = None
+            if y and sa:
+                lim = float((self.cfg.get("prices") or {}).get("fx_cross_check_pct", 3.0))
+                gap = abs(y["rate"] / sa["rate"] - 1) * 100
+                if gap > lim:
+                    print(f"!! FX CHECK {ccy}: Yahoo {y['rate']:.6g} vs stockanalysis.com {sa['rate']:.6g} "
+                          f"({gap:.1f}% apart): stockanalysis.com used", file=sys.stderr)
+                    y = None
+            if y or sa:
+                self._fx[ccy] = y or sa
+            else:
                 raise DataError("https://stockanalysis.com/list/biggest-companies/", "fx",
-                                f"[data unavailable] no USD rate for {ccy} on stockanalysis.com")
+                                f"[data unavailable] no USD rate for {ccy} on Yahoo or stockanalysis.com")
         return self._fx[ccy]
 
     def open_quote(self, ticker: str, on_or_after: str) -> dict | None:

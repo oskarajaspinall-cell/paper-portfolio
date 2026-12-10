@@ -391,6 +391,41 @@ def test_fx_and_fill_from_real_pages(cfg):
     shel = mkt.quote("LON:SHEL")
     assert shel["price_usd"] == pytest.approx(3631.5 * gbx["rate"]) and shel["fx"]["rate"] == gbx["rate"]
 
+def _fx_frame(closes):
+    import pandas as pd
+    return pd.DataFrame({"Close": [c for _, c in closes]}, index=pd.to_datetime([d for d, _ in closes]))
+
+
+def test_yahoo_fx_rate_per_minor_unit_and_before_asof():
+    from prices import YahooPrices
+    seen = []
+    yp = YahooPrices(loader=lambda sym, period: (seen.append(sym) or _fx_frame(
+        [("2026-10-02", 1.31), ("2026-10-05", 1.33), ("2026-10-06", 1.50)]), "USD"))
+    r = yp.fx("GBX", TODAY)  # the 6 Oct bar is not before asof
+    assert seen == ["GBPUSD=X"] and r["rate"] == pytest.approx(0.0133) and r["date"] == "2026-10-05"
+    with pytest.raises(DataError):  # nothing within a week
+        yp.fx("GBX", "2026-11-01")
+
+
+class _FxProvider:
+    def __init__(self, rate=None):
+        self.rate = rate
+
+    def fx(self, ccy, asof):
+        if self.rate is None:
+            raise DataError("https://finance.yahoo.com/quote/GBPUSD=X", "fx", "down")
+        return {"rate": self.rate, "date": asof, "url": "https://finance.yahoo.com/quote/GBPUSD=X", "source": "yfinance"}
+
+
+def test_market_fx_prefers_yahoo_and_falls_back(cfg, capsys):
+    sa = Market(FixtureFetcher(), TODAY, cfg).fx("GBX")["rate"]  # stockanalysis.com: ~0.013278 per penny
+    assert Market(FixtureFetcher(), TODAY, cfg, _FxProvider(0.0133)).fx("GBX")["source"] == "yfinance"
+    off = Market(FixtureFetcher(), TODAY, cfg, _FxProvider(0.0150))  # 13% apart: Yahoo is not trusted
+    assert off.fx("GBX")["rate"] == sa and "FX CHECK GBX" in capsys.readouterr().err
+    down = Market(FixtureFetcher(), TODAY, cfg, _FxProvider(None))
+    assert down.fx("GBX")["rate"] == sa and down.fallbacks
+
+
 def test_core_fundamental_triggers_accepted(cfg):
     e = engine(cfg)
     e.process([core_buy("AAPL", triggers=[
