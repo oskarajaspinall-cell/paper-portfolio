@@ -1,0 +1,36 @@
+[21:46:47] == decision log: recorded the missing research/BVMF-CURY3/2026-12-07-evaluation.md
+[21:46:49] == decision log: recorded the missing research/SHA-603444/2026-12-07-evaluation.md
+[21:46:49] == research loop: 1 names queued, best first: ['BVMF:CURY3']
+[21:46:49] == initiate BVMF:CURY3
+[21:46:49] $ bin/py scripts/sec_delta.py BVMF:CURY3 --asof 2026-12-10
+[21:46:49] SKIP BVMF:CURY3: not a US listing (SEC filers only)
+[21:46:49] $ claude -p Ticker BVMF:CURY3, note type CORE, date 2026-12-10. Reason for review: owner_request. Facts: source: global core ranking. --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[21:48:08] Note: research/BVMF-CURY3/2026-12-10.md
+Fact sheet: research/BVMF-CURY3/factsheet-2026-12-10.md
+Check: OK research/BVMF-CURY3/2026-12-10.md type=CORE 1=42 2=118 3=120 4=37 5=43 6=66 total=426
+Data gaps:
+- Fair value and the USD price are [data unavailable] because there is no BRL FX rate.
+- Short interest and the 12-month SPY comparison are also [data unavailable].
+- I made no WebFetch calls. The only sources cited are the stockanalysis.com pages, including the Q2 and Q3 2026 earnings call transcripts.
+- The cause of the sell-off isn't established from any allowlisted source.
+- No data conflicts and no blocked URLs.
+[21:48:08] $ bin/py scripts/check_docs.py note research/BVMF-CURY3/2026-12-10.md
+[21:48:08] OK research/BVMF-CURY3/2026-12-10.md type=CORE 1=42 2=118 3=120 4=37 5=43 6=66 total=426
+[21:48:08] $ bin/py scripts/macro_data.py --asof 2026-12-10
+[21:49:17] {"out": "reports/macro/2026-12-10.md", "series": 24, "unavailable": []}
+[21:49:17] $ claude -p Ticker BVMF:CURY3, date 2026-12-10. Research: research/BVMF-CURY3/factsheet-2026-12-10.md, research/BVMF-CURY3/2026-12-10.md. Macro snapshot: reports/macro/2026-12-10.md. Write research/BVMF-CURY3/2026-12-10-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[21:50:32] research/BVMF-CURY3/2026-12-10-macro.md
+OK research/BVMF-CURY3/2026-12-10-macro.md macro_weight=secondary words=184
+[21:50:32] $ bin/py scripts/check_docs.py macro research/BVMF-CURY3/2026-12-10-macro.md
+[21:50:32] OK research/BVMF-CURY3/2026-12-10-macro.md macro_weight=secondary words=184
+[21:50:32] $ claude -p Evaluate BVMF:CURY3 for 2026-12-10: fact sheet research/BVMF-CURY3/factsheet-2026-12-10.md, note research/BVMF-CURY3/2026-12-10.md, state portfolio/state.json, macro overlay research/BVMF-CURY3/2026-12-10-macro.md. Reason for review: owner_request. Facts: source: global core ranking. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[21:51:30] research/BVMF-CURY3/2026-12-10-evaluation.md
+OK research/BVMF-CURY3/2026-12-10-evaluation.md Bear case=146 Bull case=108 decision=AVOID scorecard=7->3
+
+I didn't read the 2026-12-07 evaluation. The checker didn't flag a verdict change, so it found no conflict with it. I picked the 20.0 BRL entry price myself because there is no fair value to anchor it.
+[21:51:30] $ bin/py scripts/check_docs.py eval research/BVMF-CURY3/2026-12-10-evaluation.md
+[21:51:30] OK research/BVMF-CURY3/2026-12-10-evaluation.md Bear case=146 Bull case=108 decision=AVOID scorecard=7->3
+[21:51:30] $ bin/py scripts/valuation.py BVMF:CURY3 --asof 2026-12-10 --eval research/BVMF-CURY3/2026-12-10-evaluation.md
+[21:51:31] 
+[21:51:31] !! FAIR VALUE NOT UPDATED for BVMF:CURY3: /Users/oskaraspinall/paper-portfolio/bin/py scripts/valuation.py BVMF:CURY3 --asof 2026-12-10 --eval /Users/oskaraspinall/paper-portfolio/research/BVMF-CURY3/2026-12-10-evaluation.md exited 2: VALUATION FAILED — nothing written: https://stockanalysis.com/list/biggest-companies/ :: field 'fx' :: [data unavailable] no USD rate for BRL on Yahoo or stockanalysis.com
+[21:51:32] == done BVMF:CURY3
