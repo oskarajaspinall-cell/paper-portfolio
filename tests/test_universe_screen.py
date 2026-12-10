@@ -37,7 +37,7 @@ class ListFetcher:
 def test_build_universe(cfg, tmp_path):
     ftse = tmp_path / "ftse.txt"
     ftse.write_text("# c\nLON:HSBA # HSBC\nLON:SHEL # Shell\nLON:SMT screen=no # Scottish Mortgage\n")
-    rows = {r["ticker"]: r for r in build(ListFetcher(), cfg, 150, ftse)}
+    rows = {r["ticker"]: r for r in build(ListFetcher(), cfg, 150, ftse, fx_ok=lambda c: c in {"GBX", "TWD", "JPY", "EUR", "HKD", "CNY", "KRW", "CHF", "INR", "SAR", "CAD", "AUD"})}
     assert rows["NVDA"]["indexes"] == "ALLWORLD;SP500" and rows["NVDA"]["screen"] == "yes"
     assert rows["LON:HSBA"]["indexes"] == "ALLWORLD;FTSE100" and rows["LON:HSBA"]["currency"] == "GBX"
     assert rows["TPE:2330"]["screen"] == "yes" and rows["TPE:2330"]["currency"] == "TWD"  # site gives a USD rate
@@ -158,9 +158,11 @@ def test_custom_non_usd_name_gets_fx_from_site(cfg, tmp_path):
     custom = tmp_path / "custom.txt"
     custom.write_text("LON:SHEL\n")
     f = CustomFetcher()
-    rows = {r["ticker"]: r for r in build(f, custom_cfg(cfg), custom_path=custom)}
+    rows = {r["ticker"]: r for r in build(f, custom_cfg(cfg), custom_path=custom, fx_ok=lambda c: c == "GBX")}
     assert rows["LON:SHEL"]["currency"] == "GBX" and rows["LON:SHEL"]["screen"] == "yes"
-    assert f.read == [BIGGEST_URL]  # read just far enough to find a GBX rate
+    assert f.read == []  # 2026-12-10: the rate comes from Yahoo, no list page needed
+    rows = {r["ticker"]: r for r in build(CustomFetcher(), custom_cfg(cfg), custom_path=custom, fx_ok=lambda c: False)}
+    assert rows["LON:SHEL"]["screen"] == "no" and "no FX rate for GBX" in rows["LON:SHEL"]["note"]
 
 
 def test_history_metrics_from_real_ratios_page():
@@ -541,3 +543,10 @@ def test_html_recent_reuses_newest_saved_copy_within_age(tmp_path, monkeypatch):
     (tmp_path / "2026-12-05" / "stocks__abc__statistics.html").unlink()
     monkeypatch.setattr(f, "html", lambda u: "live")
     assert f.html_recent(url, 15) == ("live", "2026-12-12")  # 22 days old: fetched live instead
+
+
+def test_list_currency_new_layout():
+    from universe import list_currency
+    assert list_currency({"s": "tyo/6857", "priceCurrency": "JPY"}) == "JPY"  # old layout still read
+    assert list_currency({"s": "bvmf/CURY3"}) == "BRL" and list_currency({"s": "NVDA"}) == "USD"  # 2026-12-10 layout
+    assert list_currency({"s": "xyz/ABC"}) is None  # unknown exchange: the build reads the stock's overview

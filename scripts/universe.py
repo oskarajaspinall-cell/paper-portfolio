@@ -10,7 +10,7 @@ Sources (switch each on/off in CLAUDE.md [universe]; all stockanalysis.com excep
 - Custom: your own tickers in universe/custom.txt (stockanalysis.com format, e.g. AAPL, LON:SHEL, TYO:7203).
 
 A stock is screenable only if it is a primary-listed common stock, its quote currency has a USD rate
-on stockanalysis.com (see implied_fx), and it is not tagged `screen=no`.
+(Yahoo's daily FX close since 2026-12-10, see fx_rate_ok), and it is not tagged `screen=no`.
 
 Usage:
     python scripts/universe.py build [--allworld-size 8000]
@@ -64,6 +64,41 @@ def read_ftse100(path: Path) -> dict[str, dict]:
     return out
 
 
+# 2026-12-10: the global list stopped showing each stock's quote currency. A listed stock's currency defaults to its
+# exchange's (from the 2026-12-10 universe; a handful of USD-quoted lines on LON/SGX/TSX/BVL get the local one, which
+# only affects the screen's FX check: prices always come from the stock's own page).
+EXCHANGE_CCY = {
+    "ADX": "AED", "AIM": "GBX", "AMS": "EUR", "ASE": "JOD", "ASX": "AUD", "ATH": "EUR", "BAX": "BHD", "BCBA": "ARS",
+    "BDB": "USD", "BIT": "EUR", "BKK": "THB", "BME": "EUR", "BMV": "MXN", "BOM": "INR", "BRVM": "XOF", "BSSE": "EUR",
+    "BUD": "HUF", "BUL": "EUR", "BVB": "RON", "BVC": "COP", "BVL": "PEN", "BVMF": "BRL", "BVMT": "TND", "CBSE": "MAD",
+    "CCSE": "VES", "CPH": "DKK", "CYS": "EUR", "DAR": "TZS", "DFM": "AED", "DSE": "BDT", "DUSE": "EUR", "EBR": "EUR",
+    "EGX": "EGP", "ELI": "EUR", "EPA": "EUR", "ETR": "EUR", "FRA": "EUR", "GHSE": "GHS", "HAM": "EUR", "HEL": "EUR",
+    "HKG": "HKD", "HNX": "VND", "HOSE": "VND", "ICE": "ISK", "IDX": "IDR", "ISE": "EUR", "IST": "TRY", "JSE": "ZAc",
+    "KASE": "KZT", "KLSE": "MYR", "KOSDAQ": "KRW", "KRX": "KRW", "KWSE": "KWD", "LJSE": "EUR", "LON": "GBX",
+    "LUX": "EUR", "MAL": "MWK", "MSE": "EUR", "MSM": "OMR", "NASE": "KES", "NGX": "NGN", "NSE": "INR", "NZE": "NZD",
+    "OSL": "NOK", "OTC": "USD", "PRA": "CZK", "PSE": "PHP", "PSX": "PKR", "QSE": "QAR", "SGX": "SGD", "SHA": "CNY",
+    "SHE": "CNY", "SNSE": "CLP", "STO": "SEK", "SWX": "CHF", "TADAWUL": "SAR", "TAL": "EUR", "TLV": "ILA", "TPE": "TWD",
+    "TPEX": "TWD", "TSX": "CAD", "TSXV": "CAD", "TTSE": "TTD", "TYO": "JPY", "UGSE": "UGX", "VIE": "EUR", "VSE": "EUR",
+    "WSE": "PLN", "ZMSE": "ZWG", "ZSE": "EUR"}
+
+
+def list_currency(r: dict) -> str | None:
+    if r.get("priceCurrency"):
+        return r["priceCurrency"]
+    t = to_ticker(r["s"])
+    return EXCHANGE_CCY.get(t.split(":")[0]) if ":" in t else "USD"
+
+
+def fx_rate_ok(ccy: str, asof: str) -> bool:
+    """Is there a usable USD rate for `ccy`? Yahoo's daily FX close (prices.YahooPrices.fx)."""
+    from prices import YahooPrices
+    try:
+        YahooPrices().fx(ccy, asof)
+        return True
+    except DataError:
+        return False
+
+
 def implied_fx(fetcher, needed: set[str] | None = None, max_pages: int = 60, asof: str | None = None) -> dict:
     """USD per quoted unit for each currency, implied by stockanalysis.com's own conversion on the
     global list page (each row shows `price` in its quote currency and `priceUSD`). Quote units are kept
@@ -74,7 +109,10 @@ def implied_fx(fetcher, needed: set[str] | None = None, max_pages: int = 60, aso
     urls: dict[str, str] = {}
     for page in range(1, max_pages + 1):
         url = BIGGEST_URL + (f"?page={page}" if page > 1 else "")
-        for r in list_rows(fetcher.html(url), url):
+        rows = list_rows(fetcher.html(url), url)
+        if not any("priceCurrency" in r for r in rows):
+            break  # 2026-12-10: the list no longer shows local prices; nothing to imply a rate from
+        for r in rows:
             if r.get("price") and r.get("priceUSD") and r.get("priceCurrency"):
                 found.setdefault(r["priceCurrency"], []).append(r["priceUSD"] / r["price"])
                 urls.setdefault(r["priceCurrency"], url)
@@ -89,8 +127,11 @@ def fx_available(ccy: str, seen: set[str]) -> bool:
 
 
 def build(fetcher, cfg: dict, allworld_size: int | None = None, ftse_path: Path | None = None,
-          custom_path: Path | None = None) -> list[dict]:
-    """Sources are switched on/off in CLAUDE.md [universe]; allworld_size overrides the config."""
+          custom_path: Path | None = None, fx_ok=None) -> list[dict]:
+    """Sources are switched on/off in CLAUDE.md [universe]; allworld_size overrides the config.
+    fx_ok(ccy) -> bool: is there a USD rate (default: Yahoo's FX close, fx_rate_ok)."""
+    today = dt.date.today().isoformat()
+    fx_ok = fx_ok or (lambda c: fx_rate_ok(c, today))
     ucfg = cfg.get("universe", {})
     size = ucfg.get("allworld_size", 8000) if allworld_size is None else allworld_size
     ftse_path = ftse_path or ROOT / "universe" / "ftse100.txt"
@@ -110,19 +151,20 @@ def build(fetcher, cfg: dict, allworld_size: int | None = None, ftse_path: Path 
             add(to_ticker(r["s"]), "SP500", name=r.get("n"), country="United States", currency="USD",
                 market_cap_usd=r.get("marketCap"))
 
-    page, kept, seen = 1, 0, set()
+    page, kept = 1, 0
     while kept < size:
         url = BIGGEST_URL + (f"?page={page}" if page > 1 else "")
-        rows = list_rows(fetcher.html(url), url)
-        seen |= {r["priceCurrency"] for r in rows if r.get("price") and r.get("priceUSD") and r.get("priceCurrency")}
+        html = fetcher.html(url)
+        flt = (page_nodes(html, url)[-1].get("stockQuery") or {}).get("filters") or []
+        if not {"isPrimaryListing-is-true", "subtype-is-stock"} <= set(flt):  # rows no longer say so themselves
+            raise DataError(url, "stockQuery.filters", f"list not limited to primary-listed stocks: {flt}")
+        rows = list_rows(html, url)
         for r in rows:
             if kept >= size:
                 break
-            if not r.get("isPrimaryListing") or r.get("subtype") != "stock":
-                continue
             kept += 1
             add(to_ticker(r["s"]), "ALLWORLD", name=r.get("n"), country=r.get("country"),
-                currency=r.get("priceCurrency"), market_cap_usd=r.get("marketCapUSD"))
+                currency=list_currency(r), market_cap_usd=r.get("marketCapUSD"))
         page += 1
 
     if ucfg.get("ftse100", True) and ftse_path.exists():
@@ -139,6 +181,7 @@ def build(fetcher, cfg: dict, allworld_size: int | None = None, ftse_path: Path 
                 row["screen"] = False
                 row["note"].append("excluded from screen (screen=no)")
 
+    seen: set[str] = set()
     for row in uni.values():
         if not row.get("currency"):  # names outside the global top list: confirm on the site
             try:
@@ -150,11 +193,9 @@ def build(fetcher, cfg: dict, allworld_size: int | None = None, ftse_path: Path 
                 row["note"].append(f"no stock overview on stockanalysis.com ({e.field})")
                 continue
         ccy = row.get("currency")
-        if ccy != "USD" and ccy not in seen:  # not met on the pages read so far: look further
-            try:
-                seen |= set(implied_fx(fetcher, {ccy}))
-            except DataError:
-                pass
+        if ccy != "USD" and ccy not in seen:
+            if fx_ok(ccy):
+                seen.add(ccy)
         if not fx_available(ccy, seen):
             row["screen"] = False
             row["note"].append(f"no FX rate for {ccy}")

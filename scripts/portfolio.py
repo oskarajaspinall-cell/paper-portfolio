@@ -137,15 +137,19 @@ class Market:
     def fx(self, ccy: str) -> dict:
         """USD per quoted unit (e.g. per penny for GBX). With the Yahoo price source (owner 2026-12-09): Yahoo's
         FX close, checked against stockanalysis.com's implied rate, which is used instead when Yahoo has none or
-        the two differ by more than [prices].fx_cross_check_pct ('!! FX CHECK'). Without it (research, fair
-        value): stockanalysis.com's own USD prices only."""
+        the two differ by more than [prices].fx_cross_check_pct ('!! FX CHECK'). Owner 2026-12-10: research and fair
+        value use Yahoo's rate too (stockanalysis.com's list stopped showing local prices, so its implied rate is
+        mostly unavailable; when it reappears it is still the cross-check)."""
         if ccy not in self._fx:
             y = None
-            if self.price_source is not None and hasattr(self.price_source, "fx"):
-                try:
-                    y = self.price_source.fx(ccy, self.asof)
-                except DataError as e:
-                    self.fallbacks.append(f"FX {ccy}: {e}")
+            src = self.price_source if hasattr(self.price_source, "fx") else None
+            if src is None:
+                from prices import YahooPrices
+                src = YahooPrices()
+            try:
+                y = src.fx(ccy, self.asof)
+            except DataError as e:
+                self.fallbacks.append(f"FX {ccy}: {e}")
             from universe import implied_fx
             try:
                 sa = implied_fx(self.f, {ccy}, asof=self.asof).get(ccy)
