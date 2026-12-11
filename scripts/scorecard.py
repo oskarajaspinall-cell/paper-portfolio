@@ -37,7 +37,8 @@ from common import ROOT, load_config  # noqa: E402
 CAUSES = ("structural", "temporary", "none")
 MOATS = {"none": 0, "narrow": 1, "wide": 2}
 RISKS = {"low": 0, "medium": -1, "high": -2}
-VETO_CODES = ("fraud_flag", "binary_event", "governance", "data_conflict")
+VETO_CODES = ("fraud_flag", "binary_event", "governance", "data_conflict", "no_new_evidence")  # 2026-12-11: keeps a
+# below-bar verdict from the last 30 days when nothing changed (check_docs verifies one exists), instead of re-tuning judgements
 FINANCIAL_SECTORS = ("Financials",)
 DIRECTION_METRICS = ("ROIC", "Operating margin", "FCF margin")
 

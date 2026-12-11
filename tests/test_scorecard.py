@@ -186,3 +186,17 @@ def test_buy_then_hold_on_a_new_holding_is_not_a_flip(tmp_path):
     assert check_docs.consistency_problems(tmp_path / "2026-11-23-evaluation.md", {"decision": "HOLD", "conviction": 4}) == []
     assert check_docs.consistency_problems(tmp_path / "2026-11-23-evaluation.md", {"decision": "HOLD", "conviction": 3})  # crosses the line
     assert check_docs.consistency_problems(tmp_path / "2026-11-23-evaluation.md", {"decision": "TRIM", "conviction": 4})
+
+
+def test_no_new_evidence_veto_needs_a_recent_below_bar_verdict(tmp_path):
+    import json
+    from check_docs import consistency_problems, no_new_evidence_veto_problems
+    old = {"decision": "AVOID", "conviction": 3, "price_at_decision": 0.2}
+    (tmp_path / "2026-12-07-evaluation.md").write_text("x\n```json\n" + json.dumps(old) + "\n```\n")
+    veto = {"veto": {"code": "no_new_evidence", "reason": "same price and facts as the 7 Dec AVOID"}}
+    p = tmp_path / "2026-12-11-evaluation.md"
+    assert no_new_evidence_veto_problems(p, dict(old, scorecard=veto)) == []
+    assert "no_new_evidence" in consistency_problems(p, {"decision": "BUY", "conviction": 4})[0]  # the message points to it
+    late = tmp_path / "2027-01-20-evaluation.md"  # the 7 Dec verdict is over 30 days old by then
+    assert no_new_evidence_veto_problems(late, dict(old, scorecard=veto))
+    assert S.score(decision(veto=veto["veto"]), trends(), VAL, CFG)["conviction"] <= 3

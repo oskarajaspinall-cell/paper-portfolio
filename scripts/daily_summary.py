@@ -108,7 +108,8 @@ def build(asof: str, log_text: str = "") -> tuple[str, str]:
                                                  for e in fq) or "empty") + "."]
     L += [f"- {r['event'].replace('_', ' ').lower()}: {r['ticker']} — {r['detail'][:140]}" for r in ev]
     # entry prices and dips
-    hits = state.get("entry_hits") or []
+    from entry_watch import researched_since  # 2026-12-11: old hits already re-researched were listed for weeks
+    hits = [h for h in state.get("entry_hits") or [] if not researched_since(h)]
     dips = _json(ROOT / "reports" / "dip-radar" / f"{asof}.json") or {}
     L += ["", "**Watchlist**: "
           + (f"entry price reached: {', '.join(h['ticker'] for h in hits)} (re-researched next)" if hits

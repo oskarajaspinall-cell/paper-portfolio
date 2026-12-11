@@ -309,6 +309,23 @@ def rescored_across_buy_line(prev: Path, recorded: int) -> bool:
     return res is not None and (res["conviction"] >= 4) != (recorded >= 4)
 
 
+def no_new_evidence_veto_problems(path: Path, d: dict) -> list[str]:
+    """A `no_new_evidence` veto (2026-12-11) is valid only when this stock had a below-bar verdict (conviction < 4)
+    in the last CONSISTENCY_DAYS days."""
+    import datetime as _dt
+    v = (d.get("scorecard") or {}).get("veto")
+    if not (isinstance(v, dict) and v.get("code") == "no_new_evidence"):
+        return []
+    date = path.name[:10]
+    lo = (_dt.date.fromisoformat(date) - _dt.timedelta(days=CONSISTENCY_DAYS)).isoformat()
+    for p in sorted(path.parent.glob("20??-??-??-evaluation.md"), reverse=True):
+        if lo <= p.name[:10] < date:
+            pd_, _ = decision_block(p.read_text())
+            if pd_ and int(pd_.get("conviction") or 0) < 4:
+                return []
+    return [f"veto no_new_evidence: no verdict below conviction 4 on this stock in the {CONSISTENCY_DAYS} days before {date}"]
+
+
 def consistency_problems(path: Path, d: dict) -> list[str]:
     """A verdict that differs from one on this stock in the last 30 days must name new evidence (2026-11-09: OKE
     went AVOID 3 -> BUY 4 on the same fact sheet). Python verifies a price move (>10%) or a newer reporting period
@@ -335,7 +352,9 @@ def consistency_problems(path: Path, d: dict) -> list[str]:
     ne = d.get("new_evidence")
     if not isinstance(ne, dict) or ne.get("type") not in EVIDENCE_TYPES or not str(ne.get("text", "")).strip():
         return [f"verdict differs from {was}: add \"new_evidence\": {{\"type\": one of {EVIDENCE_TYPES}, \"text\": ...}} "
-                "naming what changed since then, or keep the earlier verdict (same evidence, same decision)"
+                "naming what changed since then; if nothing changed, keep your judgement fields as they are and set "
+                "scorecard.veto = {\"code\": \"no_new_evidence\", \"reason\": ...} (never change moat, key risk or "
+                "scenarios to reach a verdict)"
                 + ("; a scorecard rule changed since then (that evaluation scores on the other side of the buy line "
                    "today), so \"method_change\" is accepted" if rescored_across_buy_line(prev[-1], c0) else "")]
     t = ne["type"]
@@ -670,6 +689,7 @@ def main(argv=None) -> int:
         dblk, _ = decision_block(md)
         if dblk and Path(a.path).name[:10] >= SCORECARD_FROM:
             errs += consistency_problems(Path(a.path), dblk)
+            errs += no_new_evidence_veto_problems(Path(a.path), dblk)
         if dblk and dblk.get("position_type") == "CORE" and Path(a.path).name[:10] >= TRIGGERS_NOT_YET_TRUE_FROM:
             from fetch_data import DataError, Fetcher
             try:  # the fact sheet already read this page today, so it comes from the cache
