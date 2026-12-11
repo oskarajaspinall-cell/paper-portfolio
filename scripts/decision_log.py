@@ -232,6 +232,15 @@ def hit_table(rows: list[dict]) -> str:
 
 
 def main(argv=None) -> int:
+    """One command at a time: each reads the whole CSV and writes it back, so two at once lose a row (HOMB, recorded
+    alongside SSB by the 3-way research loop on 2026-12-11). The lock makes the second wait."""
+    import fcntl
+    with open(LOG.parent / ".decisions.lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        return _main(argv)
+
+
+def _main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cmd", choices=["record", "update", "table", "reprice"])
     ap.add_argument("evaluations", nargs="*")
