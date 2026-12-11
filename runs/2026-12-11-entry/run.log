@@ -1,0 +1,12 @@
+[18:21:48] == re-research HAL (entry price hit)
+[18:21:48] $ bin/py scripts/sec_delta.py HAL --asof 2026-12-11
+[18:35:41] OK research/HAL/sec-delta-2026-12-11.md
+[18:35:41] $ claude -p Ticker HAL, note type CORE, date 2026-12-11. Reason for review: entry_hit. Facts: entry price: 29.9306; price: traded at 28.64 at 11:56 ET. SEC filing delta: research/HAL/sec-delta-2026-12-11.md (read it before any web fetch; it does not count toward the fetch cap). --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[19:24:11] The fact sheet did not finish, so I have no numbers to write the note from. I did not write a note or run `check_docs.py`.
+
+- **Fact sheet:** `bin/py scripts/fact_sheet.py HAL --peers SLB BKR NOV WFRD --asof 2026-12-11` produced no output. The first run was stopped after 120s. The second ran for the full 600s and was moved to the background (ID `bb7eygqgm`). Its output file is still empty, and `research/HAL/factsheet-2026-12-11.md` does not exist. I did not restart it, because the task rules say a run that has used the maximum timeout should not be restarted. It may still be running.
+- **Estimating:** I did not estimate or take any figure from another source.
+- **SEC delta:** I read `research/HAL/sec-delta-2026-12-11.md`. The Q3 10-Q has no substantive Risk Factors changes. The MD&A changes are a chemical-business sale completed in Q2 2026, a new behind-the-meter power goal, and capex wording changed from about 6% of revenue to about $1.1 billion. I made no web fetches.
+
+Next step: check why the stockanalysis.com fetch is stalling (rate limit, cache or network). Then rerun the same command.
+[19:24:11] !! FAILED HAL: researcher wrote no note at /Users/oskaraspinall/paper-portfolio/research/HAL/2026-12-11.md
