@@ -1,0 +1,22 @@
+== start Sat Dec 12 15:14:03 GMT 2026 (test=0, screen 2026-12-12, review asof 2026-12-12)
+HTTP Error 404: {"quoteSummary":{"result":null,"error":{"code":"Not Found","description":"Quote not found for symbol: ZWGUSD=X"}}}
+$ZWGUSD=X: No data found, symbol may be delisted
+universe/universe.csv: 7969 stocks (SP500 500, FTSE100 100, ALLWORLD 7961, CUSTOM 0); screenable 7963 [built 2026-12-12]
+{"screened": 6769, "failed": 5, "illiquid": 1157, "picks": [{"ticker": "FHI", "type": "CORE", "score": 75.2}, {"ticker": "HKG:0388", "type": "CORE", "score": 75.0}, {"ticker": "SHA:600908", "type": "CORE", "score": 75.0}, {"ticker": "BMV:R.A", "type": "CORE", "score": 74.8}, {"ticker": "NZE:SPK", "type": "CORE", "score": 74.6}, {"ticker": "SHA:688192", "type": "CORE", "score": 74.2}, {"ticker": "KOSDAQ:263750", "type": "CORE", "score": 74.0}, {"ticker": "BVMF:MULT3", "type": "CORE", "score": 73.8}, {"ticker": "SHE:002807", "type": "CORE", "score": 73.7}, {"ticker": "LRN", "type": "CORE", "score": 73.6}, {"ticker": "HG", "type": "CORE", "score": 73.6}, {"ticker": "SFBS", "type": "CORE", "score": 73.4}, {"ticker": "KOSDAQ:145020", "type": "CORE", "score": 73.4}, {"ticker": "OSL:HAFNI", "type": "CORE", "score": 73.0}, {"ticker": "TYO:6417", "type": "CORE", "score": 73.0}, {"ticker": "TSXV:ARTG", "type": "CORE", "score": 73.0}, {"ticker": "SHA:601528", "type": "CORE", "score": 72.8}, {"ticker": "SHA:600211", "type": "CORE", "score": 72.8}, {"ticker": "SHE:002839", "type": "CORE", "score": 72.8}, {"ticker": "BME:HBX", "type": "CORE", "score": 72.7}, {"ticker": "GSL", "type": "CORE", "score": 72.6}, {"ticker": "SHA:600928", "type": "CORE", "score": 72.5}, {"ticker": "HRMY", "type": "CORE", "score": 72.5}, {"ticker": "TPE:1476", "type": "CORE", "score": 72.5}, {"ticker": "HOSE:VNM", "type": "CORE", "score": 72.5}, {"ticker": "HKG:1579", "type": "CORE", "score": 72.1}, {"ticker": "GNTX", "type": "CORE", "score": 72.1}, {"ticker": "MCRI", "type": "CORE", "score": 72.0}, {"ticker": "BME:CIE", "type": "CORE", "score": 72.0}, {"ticker": "HKG:2367", "type": "CORE", "score": 71.9}, {"ticker": "ATH:BELA", "type": "CORE", "score": 71.8}, {"ticker": "SHE:001227", "type": "CORE", "score": 71.7}, {"ticker": "KRX:383220", "type": "CORE", "score": 71.6}, {"ticker": "SHE:002170", "type": "CORE", "score": 71.4}, {"ticker": "HKG:2788", "type": "CORE", "score": 71.3}, {"ticker": "LON:AJB", "type": "CORE", "score": 71.2}, {"ticker": "SYBT", "type": "CORE", "score": 71.2}, {"ticker": "TBBK", "type": "CORE", "score": 71.1}, {"ticker": "LON:DNLM", "type": "CORE", "score": 71.1}, {"ticker": "STNE", "type": "CORE", "score": 71.0}], "report": "reports/screen/2026-12-12.md"}
+FAILED: /Users/oskaraspinall/paper-portfolio/bin/py scripts/weekly_scan.py --asof 2026-12-12 --out /Users/oskaraspinall/paper-portfolio/runs/2026-12-12 exited 1: Traceback (most recent call last):
+  File "/Users/oskaraspinall/paper-portfolio/scripts/weekly_scan.py", line 404, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/Users/oskaraspinall/paper-portfolio/scripts/weekly_scan.py", line 389, in main
+    res = scan(load_state(ROOT / "portfolio" / "state.json", cfg), Market(f, a.asof, cfg, price_provider(cfg)), f, cfg, a.asof)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/oskaraspinall/paper-portfolio/scripts/weekly_scan.py", line 281, in scan
+    fil = fetcher.section(t, "filings")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/oskaraspinall/paper-portfolio/scripts/fetch_data.py", line 610, in section
+    data = PARSERS[page](page_nodes(self.html(url), url), url)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/oskaraspinall/paper-portfolio/scripts/fetch_data.py", line 464, in parse_filings
+    if not e.get("eventDate"):
+           ^^^^^
+AttributeError: 'list' object has no attribute 'get' (see runs/2026-12-12/error.log)

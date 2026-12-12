@@ -1,0 +1,43 @@
+Weekly run 2026-12-12 FAILED at step: scan
+/Users/oskaraspinall/paper-portfolio/bin/py scripts/weekly_scan.py --asof 2026-12-12 --out /Users/oskaraspinall/paper-portfolio/runs/2026-12-12 exited 1: Traceback (most recent call last):
+  File "/Users/oskaraspinall/paper-portfolio/scripts/weekly_scan.py", line 404, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/Users/oskaraspinall/paper-portfolio/scripts/weekly_scan.py", line 389, in main
+    res = scan(load_state(ROOT / "portfolio" / "state.json", cfg), Market(f, a.asof, cfg, price_provider(cfg)), f, cfg, a.asof)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/oskaraspinall/paper-portfolio/scripts/weekly_scan.py", line 281, in scan
+    fil = fetcher.section(t, "filings")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/oskaraspinall/paper-portfolio/scripts/fetch_data.py", line 610, in section
+    data = PARSERS[page](page_nodes(self.html(url), url), url)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/oskaraspinall/paper-portfolio/scripts/fetch_data.py", line 464, in parse_filings
+    if not e.get("eventDate"):
+           ^^^^^
+AttributeError: 'list' object has no attribute 'get'
+
+Traceback (most recent call last):
+  File "/Users/oskaraspinall/paper-portfolio/scripts/weekly_run.py", line 371, in run
+    sh(PY + ["scripts/weekly_scan.py", "--asof", asof, "--out", str(rundir)], log)
+  File "/Users/oskaraspinall/paper-portfolio/scripts/weekly_run.py", line 77, in sh
+    raise StepFailed(f"{' '.join(args)} exited {p.returncode}: {detail}")
+StepFailed: /Users/oskaraspinall/paper-portfolio/bin/py scripts/weekly_scan.py --asof 2026-12-12 --out /Users/oskaraspinall/paper-portfolio/runs/2026-12-12 exited 1: Traceback (most recent call last):
+  File "/Users/oskaraspinall/paper-portfolio/scripts/weekly_scan.py", line 404, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/Users/oskaraspinall/paper-portfolio/scripts/weekly_scan.py", line 389, in main
+    res = scan(load_state(ROOT / "portfolio" / "state.json", cfg), Market(f, a.asof, cfg, price_provider(cfg)), f, cfg, a.asof)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/oskaraspinall/paper-portfolio/scripts/weekly_scan.py", line 281, in scan
+    fil = fetcher.section(t, "filings")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/oskaraspinall/paper-portfolio/scripts/fetch_data.py", line 610, in section
+    data = PARSERS[page](page_nodes(self.html(url), url), url)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/oskaraspinall/paper-portfolio/scripts/fetch_data.py", line 464, in parse_filings
+    if not e.get("eventDate"):
+           ^^^^^
+AttributeError: 'list' object has no attribute 'get'
+
+No trades from this run were applied; portfolio/ restored.

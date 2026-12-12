@@ -1,0 +1,98 @@
+$ bin/py scripts/portfolio.py fill-pending --asof 2026-12-12 --save runs/2026-12-12/fills.json
+{
+ "applied": [],
+ "rejected": [],
+ "still_pending": [],
+ "expired": []
+}
+$ bin/py scripts/corporate_actions.py check --asof 2026-12-12
+{
+ "dry_run": false,
+ "applied": [],
+ "receivables": [
+  {
+   "ticker": "HKG:9999",
+   "ex_date": "2026-12-02",
+   "pay_date": "2026-12-14",
+   "net_usd": 40.37
+  },
+  {
+   "ticker": "CI",
+   "ex_date": "2026-12-03",
+   "pay_date": "2026-12-17",
+   "net_usd": 23.87
+  },
+  {
+   "ticker": "JKHY",
+   "ex_date": "2026-12-09",
+   "pay_date": "2026-12-30",
+   "net_usd": 13.48
+  }
+ ],
+ "upcoming": [
+  {
+   "ticker": "HKG:3998",
+   "ex_date": "2026-12-17",
+   "pay_date": "2027-01-12",
+   "amount": 0.066,
+   "currency": "HKD"
+  },
+  {
+   "ticker": "INTU",
+   "ex_date": "2027-01-08",
+   "pay_date": "2027-01-15",
+   "amount": 1.38,
+   "currency": "USD"
+  },
+  {
+   "ticker": "LDOS",
+   "ex_date": "2026-12-15",
+   "pay_date": "2026-12-31",
+   "amount": 0.45,
+   "currency": "USD"
+  },
+  {
+   "ticker": "TYO:2875",
+   "ex_date": "2027-03-30",
+   "pay_date": "2027-06-28",
+   "amount": 140.0,
+   "currency": "JPY"
+  },
+  {
+   "ticker": "ZTS",
+   "ex_date": "2027-01-20",
+   "pay_date": "2027-03-02",
+   "amount": 0.55,
+   "currency": "USD"
+  }
+ ],
+ "notes": [
+  "RELY: dividend page not read, retried next run (https://stockanalysis.com/stocks/rely/dividend/ :: field 'http' :: status 404)"
+ ]
+}
+$ bin/py scripts/portfolio.py mark --asof 2026-12-12
+{"total": 106888.77, "cash": 2251.64, "core": 104559.41, "tactical": 0, "receivable": 77.72, "sectors": {"Financials": 9716.49, "Healthcare": 27539.19, "Consumer Discretionary": 16259.45, "Technology": 34555.61, "Communication Services": 7447.91, "Consumer Staples": 9040.76}, "n": 14}
+$ bin/py scripts/macro_data.py --asof 2026-12-12
+{"out": "reports/macro/2026-12-12.md", "series": 24, "unavailable": []}
+$ bin/py scripts/regime.py --asof 2026-12-12
+{"asof": "2026-12-12", "stress": 44.5, "score_regime": "neutral", "score_reserve_pct": 18.5, "final_regime": "neutral", "reserve_pct": 18.5, "drawdown_pct": 9.41}
+regime scored as read-only telemetry (residual cash mode): no macro-strategist view
+$ bin/py scripts/weekly_scan.py --asof 2026-12-12 --out runs/2026-12-12
+
+FAILED: /Users/oskaraspinall/paper-portfolio/bin/py scripts/weekly_scan.py --asof 2026-12-12 --out /Users/oskaraspinall/paper-portfolio/runs/2026-12-12 exited 1: Traceback (most recent call last):
+  File "/Users/oskaraspinall/paper-portfolio/scripts/weekly_scan.py", line 404, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/Users/oskaraspinall/paper-portfolio/scripts/weekly_scan.py", line 389, in main
+    res = scan(load_state(ROOT / "portfolio" / "state.json", cfg), Market(f, a.asof, cfg, price_provider(cfg)), f, cfg, a.asof)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/oskaraspinall/paper-portfolio/scripts/weekly_scan.py", line 281, in scan
+    fil = fetcher.section(t, "filings")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/oskaraspinall/paper-portfolio/scripts/fetch_data.py", line 610, in section
+    data = PARSERS[page](page_nodes(self.html(url), url), url)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/oskaraspinall/paper-portfolio/scripts/fetch_data.py", line 464, in parse_filings
+    if not e.get("eventDate"):
+           ^^^^^
+AttributeError: 'list' object has no attribute 'get'
