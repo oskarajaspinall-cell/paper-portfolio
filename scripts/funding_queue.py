@@ -15,6 +15,7 @@ Events are logged in portfolio/funding_queue.csv.
 
     python scripts/funding_queue.py list
     python scripts/funding_queue.py review [--asof YYYY-MM-DD] [--dry-run]
+    python scripts/funding_queue.py sweep [--asof YYYY-MM-DD] [--dry-run]   (cash above the floor into underweight holdings)
     python scripts/funding_queue.py add <requests.json> [--asof YYYY-MM-DD]   (backfill a rejected BUY)
     python scripts/funding_queue.py brief --out runs/<date>/funding-queue.md [--asof YYYY-MM-DD]
 """
@@ -44,7 +45,8 @@ def settings(cfg: dict) -> dict:
             "auto_swap_min_gap_pp": float(fq.get("auto_swap_min_gap_pp", 15)),
             "fair_value_weight": float(fq.get("fair_value_weight", 0.5)),
             "min_hold_days": int(fq.get("min_hold_days", 30)),
-            "min_trade_cap_pct": float(fq.get("min_trade_cap_pct", 2.5))}
+            "min_trade_cap_pct": float(fq.get("min_trade_cap_pct", 2.5)),
+            "sweep_min_pct": float(fq.get("sweep_min_pct", 0.3))}
 
 
 def queueable(rej: dict, req: dict | None, cfg: dict) -> bool:
@@ -211,7 +213,8 @@ def _rank(q: list[dict]) -> list[dict]:
 
 
 def room(state_path: Path, mkt, cfg: dict, watch: dict, today: str) -> dict:
-    """Cash above the reserve once the pending orders fill, as % of the portfolio (0.5% margin for costs)."""
+    """Cash above the reserve once the pending orders fill, as % of the portfolio (0.1% margin: the Engine keeps its
+    own 0.5% cost margin and re-checks the floor at the fill, 2026-12-12)."""
     from portfolio import Engine, load_state, mark, totals
     state = load_state(state_path, cfg)
     mark(state, mkt)
@@ -219,7 +222,7 @@ def room(state_path: Path, mkt, cfg: dict, watch: dict, today: str) -> dict:
     eng = Engine(work, mkt, cfg, watch, today)
     eng.process([copy.deepcopy(o["request"]) for o in state.get("pending", [])])
     tt = totals(work)
-    return {"pct": tt["cash"] / tt["total"] * 100 - eng.reserve["pct"] - 0.5, "engine": eng, "state": work}
+    return {"pct": tt["cash"] / tt["total"] * 100 - eng.reserve["pct"] - 0.1, "engine": eng, "state": work}
 
 
 TELEMETRY_COLS = ["date", "cash_pct", "available_cash_pct", "open_core_topup_reserve_pct", "available_tactical_cap_pct",
@@ -284,7 +287,7 @@ def _latest_eval_date(ticker: str, today: str) -> str | None:
     return evs[-1] if evs else None
 
 
-def underweight_topups(state: dict, mkt, cfg: dict, today: str) -> list[dict]:
+def underweight_topups(state: dict, mkt, cfg: dict, today: str, band: float | None = None) -> list[dict]:
     """Owner request 2026-11-08: a CORE holding still at conviction 4+ that drifted more than `topup_band_pp` below
     its size (target_pct, else the plain conviction size it was bought at) is brought back to it as a
     funding-queue top-up -- only while its latest evaluation is under `topup_max_eval_days` old and the price is
@@ -304,7 +307,7 @@ def underweight_topups(state: dict, mkt, cfg: dict, today: str) -> list[dict]:
         w = h["market_value_usd"] / tt["total"] * 100
         # the size it was bought at: target_pct (vol-scaled entries since 2026-10-16), else the plain conviction size
         size = float(h.get("target_pct") or cfg["core"]["conviction_size_pct"][str(conv)])
-        if size - w <= ts["band"]:
+        if size - w <= (ts["band"] if band is None else band):
             continue
         ev = _latest_eval_date(t, today) or h.get("entry_date")
         if not ev or (dt.date.fromisoformat(today) - dt.date.fromisoformat(ev)).days > ts["max_eval_days"]:
@@ -327,6 +330,43 @@ def underweight_topups(state: dict, mkt, cfg: dict, today: str) -> list[dict]:
                     "request": {"ticker": t, "action": "ADD", "position_type": "CORE", "conviction": int(conv),
                                 "reason": f"top-up to size: {w:.1f}% vs its {size:.1f}% size, conviction {conv} "
                                           f"(evaluation {ev})"}})
+    return out
+
+
+def sweep(state_path: Path, mkt, cfg: dict, watch: dict, today: str, now: dt.datetime | None = None,
+          port_dir: Path = PORT) -> dict:
+    """Owner request 2026-12-12 (use all the cash): cash above the floor goes, as next-open ADDs, into conviction-4+
+    CORE holdings below their size, largest gap first, never past the size, every rule re-checked by place_orders.
+    Waits while orders are pending or a new idea is queued (that cash is the idea's). Steps of at least
+    sweep_min_pct; no minimum-trade rule beyond that (costs are proportional, no fixed commission)."""
+    from portfolio import load_state, place_orders, totals
+    st, state = settings(cfg), load_state(state_path, cfg)
+    out = {"swept": [], "skipped": None}
+    if state.get("pending"):
+        out["skipped"] = "orders pending"
+        return out
+    if any(e.get("stage") != "topup" for e in state.get("funding_queue") or []):
+        out["skipped"] = "a new idea is waiting in the funding queue"
+        return out
+    r = room(state_path, mkt, cfg, watch, today)
+    # queued top-ups count too: the sweep is what fills them between weekly runs
+    cands = underweight_topups({**r["state"], "funding_queue": []}, mkt, cfg, today, band=0)
+    pv = totals(r["state"])["total"]
+    gap = {e["ticker"]: e["target_pct"] - r["state"]["holdings"][e["ticker"]]["market_value_usd"] / pv * 100 for e in cands}
+    for e in sorted(cands, key=lambda e: -gap[e["ticker"]]):
+        r = room(state_path, mkt, cfg, watch, today)
+        step = min(gap[e["ticker"]], r["pct"])
+        if step < st["sweep_min_pct"]:
+            continue
+        h = r["state"]["holdings"][e["ticker"]]
+        req = dict(e["request"], cap_pct=round(h["market_value_usd"] / pv * 100 + step, 2))
+        req["reason"] = req["reason"].replace("top-up to size", "cash sweep")
+        res = place_orders([req], state_path, mkt, cfg, watch, today, port_dir=port_dir, now=now)
+        if res["placed"]:
+            out["swept"].append({"ticker": e["ticker"], "step_pct": round(step, 2), "to_pct": req["cap_pct"],
+                                 "target_pct": e["target_pct"], "usd": round(step / 100 * pv)})
+            log_events([{"date": today, "ticker": e["ticker"], "event": "SWEEP",
+                         "detail": f"+{step:.2f}% to {req['cap_pct']:.2f}% of {e['target_pct']:.2f}%"}], port_dir)
     return out
 
 
@@ -718,7 +758,7 @@ def swap_request(state: dict, swap: dict) -> dict:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["list", "review", "add", "brief", "auto-swap"])
+    ap.add_argument("cmd", choices=["list", "review", "add", "brief", "auto-swap", "sweep"])
     ap.add_argument("requests", nargs="?")
     ap.add_argument("--asof", default=dt.date.today().isoformat())
     ap.add_argument("--out")
@@ -750,6 +790,17 @@ def main(argv=None) -> int:
             if not a.dry_run:
                 out["cash_telemetry"] = log_telemetry(sp, mkt, cfg, investable(), today)
             print(json.dumps(out, indent=1))
+        elif a.cmd == "sweep":
+            today = min(a.asof, dt.date.today().isoformat())
+            sp2, pd = sp, PORT
+            if a.dry_run:  # sweep a scratch copy, so each step sees the orders before it
+                import shutil
+                import tempfile
+                pd = Path(tempfile.mkdtemp())
+                sp2 = pd / "state.json"
+                shutil.copy(sp, sp2)
+            print(json.dumps(sweep(sp2, mkt, cfg, investable(), today, now=dt.datetime.now(dt.timezone.utc),
+                                   port_dir=pd), indent=1))
         elif a.cmd == "add":  # backfill: validate now; queued only if the cash reserve is the sole obstacle
             reqs = json.loads(Path(a.requests).read_text())
             trial = place_orders(reqs, sp, mkt, cfg, investable(), a.asof, dry_run=True)

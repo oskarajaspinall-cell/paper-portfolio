@@ -156,7 +156,7 @@ def test_starter_position_then_top_up(cfg, tmp_path, reserve20):
     place_orders([core_buy("AAPL", conv=4)], sp, OpenMarket(cfg), cfg, WATCH, TODAY, port_dir=tmp_path)
     out = FQ.review(sp, OpenMarket(cfg), cfg, WATCH, "2026-10-12", port_dir=tmp_path)
     st = out["started"][0]
-    assert st["ticker"] == "AAPL" and 4.0 <= st["starter_pct"] <= 4.5 and st["target_pct"] == 7
+    assert st["ticker"] == "AAPL" and 4.5 <= st["starter_pct"] <= 5.0 and st["target_pct"] == 7
     s = json.loads(sp.read_text())
     assert [o["request"]["funding_stage"] for o in s["pending"]] == ["starter"]
     assert s["funding_queue"][0]["stage"] == "topup"  # the rest waits
@@ -166,7 +166,7 @@ def test_starter_position_then_top_up(cfg, tmp_path, reserve20):
                  port_dir=tmp_path)
     s = json.loads(sp.read_text())
     h = s["holdings"]["AAPL"]
-    assert h["target_pct"] == 7 and 4.0 <= h["market_value_usd"] / 1000 <= 4.6  # ~4.3% of ~$100k, target kept
+    assert h["target_pct"] == 7 and 4.5 <= h["market_value_usd"] / 1000 <= 5.0  # ~4.8% of ~$100k, target kept
     # 1.5% of new room: a top-up step, still not complete
     s["cash_usd"] += 1500
     sp.write_text(json.dumps(s))
@@ -371,3 +371,34 @@ def test_swap_guards(cfg, monkeypatch):
     assert "edge" in FQ.swap_eligible(_cand(ev_upside_pct=30.0), idea, cfg, TODAY)[1]
     assert "edge" in FQ.swap_eligible(_cand(fv_upside_pct=40.0), idea, cfg, TODAY)[1]
     assert "missing" in FQ.swap_eligible(_cand(ev_upside_pct=None), idea, cfg, TODAY)[1]
+
+
+# ---- cash sweep (owner 2026-12-12: use all the cash)
+@pytest.fixture
+def floor1(monkeypatch):
+    monkeypatch.setattr(P, "current_reserve", lambda c, a: {"pct": 1.0, "regime": "residual", "dip_multiplier": 1.0})
+
+
+def test_sweep_tops_up_the_most_underweight_conviction4_holding_to_its_size(cfg, tmp_path, floor1, fresh_eval):
+    # AAPL 6% (1pp short of 7%), ULVR 5% (2pp short), JKHY-like conviction 3 at 1% is never swept; cash 3%
+    hs = {"AAPL": holding("AAPL", "CORE", 6, conv=4), "LON:ULVR": holding("LON:ULVR", "CORE", 5, conv=4),
+          "MSFT": holding("MSFT", "CORE", 86, conv=3)}
+    sp = state_file(tmp_path, cfg, hs, 3000)
+    out = FQ.sweep(sp, OpenMarket(cfg), cfg, WATCH, TODAY, port_dir=tmp_path)
+    assert [x["ticker"] for x in out["swept"]] == ["LON:ULVR"]  # 2% room: ULVR's 2pp gap takes it, AAPL waits
+    assert out["swept"][0]["to_pct"] <= 7.0
+    pend = json.loads(sp.read_text())["pending"]
+    assert [(o["request"]["ticker"], o["request"]["action"]) for o in pend] == [("LON:ULVR", "ADD")]
+
+
+def test_sweep_waits_for_pending_orders_queued_ideas_and_too_little_room(cfg, tmp_path, floor1, fresh_eval):
+    hs = {"AAPL": holding("AAPL", "CORE", 5, conv=4), "LON:ULVR": holding("LON:ULVR", "CORE", 93.8, conv=3)}
+    sp = state_file(tmp_path, cfg, hs, 1200)          # 1.2% cash, 1% floor: 0.1% room < sweep_min_pct
+    assert FQ.sweep(sp, OpenMarket(cfg), cfg, WATCH, TODAY, port_dir=tmp_path)["swept"] == []
+    s = json.loads(sp.read_text())
+    s["funding_queue"] = [{"ticker": "NVDA", "stage": None}]
+    sp.write_text(json.dumps(s))
+    assert FQ.sweep(sp, OpenMarket(cfg), cfg, WATCH, TODAY, port_dir=tmp_path)["skipped"].startswith("a new idea")
+    s["funding_queue"], s["pending"] = [], [{"request": {"ticker": "X"}}]
+    sp.write_text(json.dumps(s))
+    assert FQ.sweep(sp, OpenMarket(cfg), cfg, WATCH, TODAY, port_dir=tmp_path)["skipped"] == "orders pending"
