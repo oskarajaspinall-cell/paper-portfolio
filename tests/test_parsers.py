@@ -271,3 +271,15 @@ def test_table_rows_columnar_and_legacy():
     assert table_rows({"columns": ["s", "n"], "rows": [["AAPL"]]}) == [{"s": "AAPL"}]  # trailing column omitted
     assert table_rows({"columns": ["s"], "rows": [["AAPL", 1]]}) is None  # more values than columns: refuse
     assert table_rows(None) is None
+
+
+def test_parse_filings_positional_layout():
+    """2026-12-12: stockanalysis.com's filings page switched events to unlabelled lists."""
+    from fetch_data import parse_filings
+    old = [{"info": {}, "events": [{"title": "Q3 2026", "eventDate": "2026-10-28",
+                                    "filings": [{"type": "slides"}, {"type": "earnings_release"}]}]}]
+    new = [{"info": {}, "events": [["Q3 2026", "2026-10-28", [[1, "slides", "a.pdf"], [2, "earnings_release", "b.pdf", "2026-10-27"]]]]}]
+    assert parse_filings(old, "u") == parse_filings(new, "u") == {
+        "events": [{"date": "2026-10-28", "title": "Q3 2026", "types": ["earnings_release", "slides"]}]}
+    with pytest.raises(DataError):
+        parse_filings([{"events": [["Q3 2026", 20261028, []]]}], "u")

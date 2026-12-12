@@ -461,6 +461,13 @@ def parse_filings(nodes, url) -> dict:
         raise DataError(url, "events", "filings/events list missing")
     out = []
     for e in events:
+        if isinstance(e, list):  # 2026-12-12 layout: [title, eventDate, [[id, type, url, createdAt?], ...]], no names
+            ok = (len(e) >= 3 and isinstance(e[1], str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", e[1])
+                  and isinstance(e[2], list) and all(isinstance(f, list) and len(f) > 1 and isinstance(f[1], str)
+                                                    for f in e[2]))
+            if not ok:
+                raise DataError(url, "events", f"unrecognised filings event layout: {str(e)[:120]}")
+            e = {"title": e[0], "eventDate": e[1], "filings": [{"type": f[1]} for f in e[2]]}
         if not e.get("eventDate"):
             continue
         out.append({"date": e["eventDate"], "title": e.get("title"),
