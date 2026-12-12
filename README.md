@@ -1,5 +1,9 @@
 # Paper Portfolio
 
+## [📊 Open the live dashboard →](https://oskarajaspinall-cell.github.io/paper-portfolio/)
+
+Updated every 15 minutes while markets are open, and after every run.
+
 Paper Portfolio is a hands-off, simulated stock portfolio that runs itself every week, on your own Mac or on GitHub Actions. A Python screen scores thousands of stocks on quality, valuation and momentum. Claude agents then research the best ideas, argue the bear case before the bull case, and must reach a firm decision with a conviction level. Simple scripts handle everything else: prices, position sizing, trading costs, stop-losses and returns, so no maths is left to the AI. Every decision is logged and scored against the S&P 500 at 1, 3, 6 and 12 months, building an honest track record. It's paper trading only, with no broker connection. Fork it, add your own Claude key, and choose your own stocks.
 
 **Mandate.** Beat the S&P 500 over rolling 12-month periods with a concentrated portfolio of 8–15 high-quality
@@ -8,10 +12,8 @@ companies worldwide (down to ~$1.4bn) are ranked on quality (45%), value (45%) a
 researches the best from stockanalysis.com figures and primary sources; the bear case is argued before the bull case
 and only conviction 4–5 out of 5 is bought, sized 7–10% by conviction and volatility, with caps of 35% per sector, 40% for
 groups of stocks that move together, and 25% in China/Hong Kong. Holdings are re-priced daily, tested against their thesis triggers, re-researched in full about
-every four weeks, and cash is whatever the conviction bar and the caps leave above a 1.5% floor (a macro stress score is tracked but never sizes cash). Core positions have no price stops, and
+every four weeks, and cash above a 0.25% floor is swept nightly into holdings below their target size (a macro stress score is tracked but never sizes cash). Core positions have no price stops, and
 sell-side targets are never used. Every decision is logged and scored against the S&P 500.
-
-**📊 Live dashboard:** https://oskarajaspinall-cell.github.io/paper-portfolio/ (updated every 15 minutes while markets are open, and after every run)
 
 > **Paper trading only. Not investment advice.** There is no broker connection, no real orders and no
 > broker credentials anywhere in this project. Prices and financials are read from
@@ -49,7 +51,7 @@ A weekly **return attribution** (`reports/attribution/`) splits the return over 
 weak stock picks. **Trades fill at the live price or the next open**: a decided trade fills at once at the live price when its
 market is open, otherwise it becomes a pending order filled at the next opening price (every rule is checked
 again at that price); a tactical order that opens beyond its stop or target is cancelled.
-**Cash is residual** (since 2026-11-16): the portfolio stays as fully invested as the conviction bar and the caps allow, keeping only a 1.5% floor for rounding, commissions and FX. Each week nine official indicators (credit spreads and their change, VIX, the yield curve, real yields, the S&P 500's trend, core inflation and fed rate moves) are scored into a 0–100 stress score, but only as information in the reports and dashboard: it never sizes cash or blocks a trade. The protection is the caps (position size, 35% per sector, 40% for names that move together, country limits) and thesis-based exits, so expect full market exposure in a sell-off. Cash builds only when fewer ideas clear the bar or winners are trimmed.
+**Cash is residual** (since 2026-11-16): the portfolio stays as fully invested as the conviction bar and the caps allow, keeping only a 0.25% floor for rounding and trading costs (1.5% until 2026-12-12). Each weekday a cash sweep puts cash above the floor into conviction-4+ holdings that are below their target size. Each week nine official indicators (credit spreads and their change, VIX, the yield curve, real yields, the S&P 500's trend, core inflation and fed rate moves) are scored into a 0–100 stress score, but only as information in the reports and dashboard: it never sizes cash or blocks a trade. The protection is the caps (position size, 35% per sector, 40% for names that move together, country limits) and thesis-based exits, so expect full market exposure in a sell-off. Cash builds only when fewer ideas clear the bar or winners are trimmed.
 A high-conviction buy that doesn't fit is not thrown away: it waits in a **funding queue** and is bought automatically at the next open once cash frees up (it drops out after 30 days or if the price
 runs 10% above where it was decided). If the best waiting idea can't fit at full size but at least half of it can, it gets a
 smaller starter position straight away and is topped up as more room appears. Each week an AI step also checks whether the best waiting idea is clearly
