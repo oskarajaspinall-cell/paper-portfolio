@@ -1,0 +1,138 @@
+{
+ "industry": {
+  "industry": "Banks - Regional",
+  "known": true,
+  "best": "P/B + sustainable ROE",
+  "second": "FCFE / DDM",
+  "best_models": [
+   "pb_roe"
+  ],
+  "second_models": [
+   "fcfe",
+   "ddm"
+  ],
+  "stockanalysis": "Neither"
+ },
+ "methods": [
+  {
+   "model": "pb_roe",
+   "label": "P/B + ROE",
+   "slot": "best",
+   "status": "ok",
+   "values": {
+    "bear": 32.14837619544055,
+    "base": 34.982092033466614,
+    "bull": 43.85760200688033
+   },
+   "cost_of_equity": 0.0966535,
+   "assumptions": {
+    "roe": {
+     "bear": 0.14866,
+     "base": 0.15956,
+     "bull": 0.1937
+    },
+    "justified_pb": {
+     "bear": 1.7258054386736164,
+     "base": 1.877926409735742,
+     "bull": 2.354386038365188
+    },
+    "bvps": 18.628042
+   }
+  },
+  {
+   "model": "fcfe",
+   "label": "FCFE DCF",
+   "slot": "second",
+   "status": "ok",
+   "values": {
+    "bear": 37.10541688541883,
+    "base": 48.922661156413895,
+    "bull": 57.52669726954675
+   },
+   "implied_growth": -0.030043182291926734,
+   "discount_rate": 0.0966535,
+   "cost_of_equity": 0.0966535,
+   "assumptions": {
+    "cash_flow": "net income (cash flow distorted by float / balance-sheet flows)",
+    "growth": {
+     "bear": 0.007376084942875852,
+     "base": 0.04656271865803467,
+     "bull": 0.08649870474638699
+    },
+    "cash_flow_margin": {
+     "bear": 0.4953698455743223,
+     "base": 0.5558637772103903,
+     "bull": 0.5558637772103903
+    },
+    "cagr_3y": 0.04975216988575171,
+    "cagr_5y": 0.08649870474638699,
+    "terminal_growth": 0.025
+   }
+  },
+  {
+   "model": "ddm",
+   "label": "dividend discount",
+   "slot": "second",
+   "status": "ok",
+   "quote_ccy": true,
+   "values": {
+    "bear": 9.447237411745975,
+    "base": 10.871764812605104,
+    "bull": 12.758399766436616
+   },
+   "cost_of_equity": 0.0966535,
+   "assumptions": {
+    "dividend_growth": {
+     "bear": 0.015000000000000001,
+     "base": 0.025,
+     "bull": 0.035
+    },
+    "dps": 0.76
+   }
+  }
+ ],
+ "price": 35.62,
+ "risk_free": 0.0493,
+ "country_risk_premium": 0.0,
+ "reporting_currency": "USD",
+ "terminal_growth": 0.025,
+ "overrides": [],
+ "fair_value": {
+  "bear": 33.80072309209998,
+  "base": 39.628948407782374,
+  "bull": 48.413967094435804
+ },
+ "used": [
+  "pb_roe",
+  "fcfe"
+ ],
+ "weights": [
+  2,
+  1
+ ],
+ "upside": {
+  "bear": -0.0510745903396973,
+  "base": 0.11254768129652937,
+  "bull": 0.3591793120279565
+ },
+ "implied_growth": -0.030043182291926734,
+ "reliability": {
+  "reliable": false,
+  "reasons": [
+   "methods disagree 4.5x (base 10.87-48.92)"
+  ]
+ },
+ "ticker": "SFBS",
+ "asof": "2026-12-12",
+ "quote_currency": "USD",
+ "financials_currency": "USD",
+ "fx_fin_to_quote": 1.0,
+ "price_date": "2026-12-11",
+ "sources": {
+  "income": "https://stockanalysis.com/stocks/sfbs/financials/income-statement/",
+  "balance": "https://stockanalysis.com/stocks/sfbs/financials/balance-sheet/",
+  "cashflow": "https://stockanalysis.com/stocks/sfbs/financials/cash-flow-statement/",
+  "ratios": "https://stockanalysis.com/stocks/sfbs/financials/ratios/",
+  "statistics": "https://stockanalysis.com/stocks/sfbs/statistics/"
+ }
+}

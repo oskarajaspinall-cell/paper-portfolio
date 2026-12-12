@@ -1,0 +1,138 @@
+{
+ "industry": {
+  "industry": "Banks - Regional",
+  "known": true,
+  "best": "P/B + sustainable ROE",
+  "second": "FCFE / DDM",
+  "best_models": [
+   "pb_roe"
+  ],
+  "second_models": [
+   "fcfe",
+   "ddm"
+  ],
+  "stockanalysis": "Neither"
+ },
+ "methods": [
+  {
+   "model": "pb_roe",
+   "label": "P/B + ROE",
+   "slot": "best",
+   "status": "ok",
+   "values": {
+    "bear": 5.906571428398791,
+    "base": 7.048125464652568,
+    "bull": 7.163834003021147
+   },
+   "cost_of_equity": 0.1243,
+   "assumptions": {
+    "roe": {
+     "bear": 0.10106,
+     "base": 0.11576,
+     "bull": 0.11725
+    },
+    "justified_pb": {
+     "bear": 0.7659617321248741,
+     "base": 0.9139979859013092,
+     "bull": 0.9290030211480362
+    },
+    "bvps": 7.711314
+   }
+  },
+  {
+   "model": "fcfe",
+   "label": "FCFE DCF",
+   "slot": "second",
+   "status": "ok",
+   "values": {
+    "bear": 7.218033708849054,
+    "base": 9.063868663203978,
+    "bull": 11.59836262687463
+   },
+   "implied_growth": -0.13184552861496218,
+   "discount_rate": 0.1243,
+   "cost_of_equity": 0.1243,
+   "assumptions": {
+    "cash_flow": "net income (cash flow distorted by float / balance-sheet flows)",
+    "growth": {
+     "bear": 0.0242471863707739,
+     "base": 0.05740430939712203,
+     "bull": 0.09612286484694033
+    },
+    "cash_flow_margin": {
+     "bear": 0.5126773625225357,
+     "base": 0.5662171437582254,
+     "bull": 0.6246416660242984
+    },
+    "cagr_3y": 0.0834943727415478,
+    "cagr_5y": 0.09612286484694033,
+    "terminal_growth": 0.025
+   }
+  },
+  {
+   "model": "ddm",
+   "label": "dividend discount",
+   "slot": "second",
+   "status": "ok",
+   "quote_ccy": true,
+   "values": {
+    "bear": 2.024428179322964,
+    "base": 2.2502517623363545,
+    "bull": 2.526651735722284
+   },
+   "cost_of_equity": 0.1243,
+   "assumptions": {
+    "dividend_growth": {
+     "bear": 0.015000000000000001,
+     "base": 0.025,
+     "bull": 0.035
+    },
+    "dps": 0.218
+   }
+  }
+ ],
+ "price": 4.29,
+ "risk_free": 0.0493,
+ "country_risk_premium": 0.035,
+ "reporting_currency": "CNY",
+ "terminal_growth": 0.025,
+ "overrides": [],
+ "fair_value": {
+  "bear": 6.343725521882212,
+  "base": 7.720039864169704,
+  "bull": 8.642010210972309
+ },
+ "used": [
+  "pb_roe",
+  "fcfe"
+ ],
+ "weights": [
+  2,
+  1
+ ],
+ "upside": {
+  "bear": 0.47872389787464154,
+  "base": 0.7995430918810498,
+  "bull": 1.0144545946322396
+ },
+ "implied_growth": -0.13184552861496218,
+ "reliability": {
+  "reliable": false,
+  "reasons": [
+   "methods disagree 4.0x (base 2.25-9.06)"
+  ]
+ },
+ "ticker": "SHE:002807",
+ "asof": "2026-12-12",
+ "quote_currency": "CNY",
+ "financials_currency": "CNY",
+ "fx_fin_to_quote": 1.0,
+ "price_date": "2026-12-11",
+ "sources": {
+  "income": "https://stockanalysis.com/quote/she/002807/financials/income-statement/",
+  "balance": "https://stockanalysis.com/quote/she/002807/financials/balance-sheet/",
+  "cashflow": "https://stockanalysis.com/quote/she/002807/financials/cash-flow-statement/",
+  "ratios": "https://stockanalysis.com/quote/she/002807/financials/ratios/",
+  "statistics": "https://stockanalysis.com/quote/she/002807/statistics/"
+ }
+}
