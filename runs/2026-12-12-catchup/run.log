@@ -286,3 +286,13 @@ OK research/LON-AJB/2026-12-13-evaluation.md Bear case=144 Bull case=99 decision
 [12:16:15] $ bin/py scripts/valuation.py LON:AJB --asof 2026-12-13 --eval research/LON-AJB/2026-12-13-evaluation.md
 [12:16:16] {"out": "research/LON-AJB/2026-12-13-valuation.md", "used": ["dcf", "pe"], "fair_value": {"bear": 438.47, "base": 600.07, "bull": 943.26}, "price": 619.5}
 [12:16:17] == done LON:AJB
+[12:16:22] == Research batch 01: 6 researched, 2 BUY (GNTX, BME:CIE), 4 AVOID -> reports/research/2026-12-13-batch-01.md; uploaded to GitHub
+[12:16:52] research/HKG-2788/2026-12-13-evaluation.md
+OK research/HKG-2788/2026-12-13-evaluation.md Bear case=133 Bull case=132 decision=AVOID scorecard=3->2
+
+I didn't need `portfolio/state.json` because the decision is AVOID. The fair value is flagged unreliable, so the scenario targets don't use it, and no entry price is set because price isn't what stands in the way.
+[12:16:52] $ bin/py scripts/check_docs.py eval research/HKG-2788/2026-12-13-evaluation.md
+[12:16:53] OK research/HKG-2788/2026-12-13-evaluation.md Bear case=133 Bull case=132 decision=AVOID scorecard=3->2
+[12:16:53] $ bin/py scripts/valuation.py HKG:2788 --asof 2026-12-13 --eval research/HKG-2788/2026-12-13-evaluation.md
+[12:16:54] {"out": "research/HKG-2788/2026-12-13-valuation.md", "used": ["dcf_norm"], "fair_value": {"bear": 4.65, "base": 27.49, "bull": 90.07}, "price": 12.74}
+[12:16:55] == done HKG:2788
