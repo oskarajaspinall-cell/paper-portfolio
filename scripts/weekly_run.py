@@ -323,7 +323,10 @@ def screen_picks(asof: str, max_age_days: int = 7) -> list[dict]:
     d = ROOT / "reports" / "screen"
     files = sorted(p for p in d.glob("20??-??-??.json")
                    if (dt.date.fromisoformat(asof) - dt.date.fromisoformat(p.stem)).days in range(0, max_age_days + 1))
-    return json.loads(files[-1].read_text())["picks"] if files else []
+    if not files:
+        return []
+    d = json.loads(files[-1].read_text())
+    return d["picks"] + [{**r, "reserve": True} for r in d.get("reserve") or []]
 
 
 def run(asof: str, dry_run: bool, max_new: int | None, agent=claude_agent, local: bool = False, phase: str = "all") -> int:
@@ -434,15 +437,27 @@ def run(asof: str, dry_run: bool, max_new: int | None, agent=claude_agent, local
             manifest["skipped"] = []
 
             manifest["screened_out"] = []
+            # owner 2026-12-13: research the top `cap` names that CAN reach conviction 4. The free pre-screen runs first,
+            # in rank order, and a pick it rules out is replaced by the next-ranked reserve name from the screen.
+            chosen = []
+            for p in picks:
+                if len(chosen) >= cap:
+                    break
+                if p.get("entry_hit") or p["type"] != "CORE":
+                    if not p.get("reserve"):
+                        chosen.append(p)
+                    continue
+                why = pick_gate(p["ticker"], asof, cfg)
+                if why:
+                    log(f"== screened out {p['ticker']}: {why} (no AI research)")
+                    manifest["screened_out"].append({"ticker": p["ticker"], "reason": why})
+                    continue
+                chosen.append(p)
+            if any(p.get("reserve") for p in chosen):
+                log(f"== {sum(1 for p in chosen if p.get('reserve'))} reserve name(s) replace picks the pre-screen ruled out")
 
             def initiate(p):
                 """A failed NEW initiation skips that stock only (owner rule); it never cancels the week."""
-                if not p.get("entry_hit") and p["type"] == "CORE":
-                    why = pick_gate(p["ticker"], asof, cfg)
-                    if why:
-                        log(f"== screened out {p['ticker']}: {why} (no AI research)")
-                        manifest["screened_out"].append({"ticker": p["ticker"], "reason": why})
-                        return None
                 try:
                     step(f"initiate {p['ticker']}")
                     return research_and_evaluate(p["ticker"], p["type"], asof,
@@ -457,7 +472,7 @@ def run(asof: str, dry_run: bool, max_new: int | None, agent=claude_agent, local
 
             workers = max(1, int(cfg["agents"].get("parallel_research", 1)))
             with ThreadPoolExecutor(max_workers=workers) as pool:
-                for p, ev in zip(picks[:cap], pool.map(initiate, picks[:cap])):
+                for p, ev in zip(chosen, pool.map(initiate, chosen)):
                     if ev is not None:
                         evals.append(("new", ev))
             if phase == "research":  # stop before any trade; `--phase trade` picks it up in a fresh usage window

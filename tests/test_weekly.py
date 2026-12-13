@@ -870,3 +870,23 @@ def test_weekly_pick_gate_skips_only_what_prescreen_skips(cfg, monkeypatch):
     assert wr.pick_gate("BROKEN", "2026-12-12", cfg) is None          # a gate error researches, never blocks
     cfg["screen"]["prescreen_weekly_picks"] = False
     assert wr.pick_gate("DEAR", "2026-12-12", cfg) is None
+
+
+def test_ruled_out_picks_are_replaced_from_the_reserve(fake_repo, monkeypatch):
+    """Owner 2026-12-13: research the top N names that CAN reach conviction 4, not the top N minus the pre-screen's skips."""
+    picks = [{"ticker": f"P{i}", "type": "CORE", "score": 90 - i} for i in range(3)]
+    reserve = [{"ticker": f"R{i}", "type": "CORE", "score": 80 - i} for i in range(3)]
+    (fake_repo / "reports" / "screen" / "2026-10-10.json").write_text(json.dumps({"picks": picks, "reserve": reserve}))
+    monkeypatch.setattr(wr, "sh", make_sh(fake_repo, dict(SCAN_QUIET, exits=[], mechanical_requests=[]), []))
+    monkeypatch.setattr(wr, "pick_gate", lambda t, *a: "cannot reach 4" if t in ("P1", "R0") else None)
+    seen = []
+
+    def agent(name, prompt, log):
+        if name == "researcher":
+            seen.append(prompt.split()[1].rstrip(","))
+        raise wr.StepFailed("stop here")
+
+    wr.run("2026-10-10", False, 3, agent=agent)
+    assert sorted(seen) == ["P0", "P2", "R1"]   # P1 and R0 ruled out; R1 fills the third slot; R2 not needed
+    m = json.loads((fake_repo / "runs" / "2026-10-10" / "run.json").read_text())
+    assert [x["ticker"] for x in m["screened_out"]] == ["P1", "R0"]

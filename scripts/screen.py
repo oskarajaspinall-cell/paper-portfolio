@@ -306,6 +306,16 @@ def pick(rows: list[dict], cfg: dict) -> list[dict]:
     return picks
 
 
+def reserve(rows: list[dict], picks: list[dict], cfg: dict) -> list[dict]:
+    """Owner 2026-12-13: the next-ranked core names after the picks. The weekly run takes from here, in rank order,
+    when the pre-screen rules picks out (can't reach conviction 4), so 40 names that CAN reach 4 get researched."""
+    taken = {p["ticker"] for p in picks}
+    ranked = sorted((r for r in rows if r["core"] is not None and r["ticker"] not in taken), key=core_rank_key, reverse=True)
+    return [{"ticker": r["ticker"], "type": "CORE",
+             "score": round(r["core_deep"] if r.get("core_deep") is not None else r["core"], 1)}
+            for r in ranked[:int(cfg["screen"].get("reserve_picks", 0))]]
+
+
 def fresh_this_week(ticker: str, asof: str, split: int) -> bool:
     """Two sets (owner 2026-12-07, [screen].split_weeks): a stable hash puts each stock in one of `split` sets and
     the ISO week picks which set is re-fetched; the rest reuse their newest saved page. split 1 = all fresh."""
@@ -363,7 +373,7 @@ def run(fetcher, cfg: dict, asof: str, limit: int | None = None, state: dict | N
     deep_failed = deep_dive(rows, fetcher, cfg)
     tac_failed = tactical_check(rows, fetcher, cfg, asof)
     return {"asof": asof, "screened": len(metrics), "failed": failed + deep_failed + tac_failed, "excluded_held": sorted(held),
-            "excluded_recent": sorted(recent_core | recent_tac), "illiquid": illiquid, "rows": rows, "names": names, "picks": pick(rows, cfg),
+            "excluded_recent": sorted(recent_core | recent_tac), "illiquid": illiquid, "rows": rows, "names": names, "picks": (pk := pick(rows, cfg)), "reserve": reserve(rows, pk, cfg),
             "deep_dived": sum(1 for r in rows if r.get("history") is not None), "reused": reused}
 
 
@@ -429,7 +439,7 @@ def main(argv=None) -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     stem = a.asof + (f"-{a.index.lower()}" if a.index else "")
     (OUT / f"{stem}.md").write_text(report_md(res))
-    (OUT / f"{stem}.json").write_text(json.dumps({k: res[k] for k in ("asof", "screened", "failed", "illiquid", "picks")}, indent=1))
+    (OUT / f"{stem}.json").write_text(json.dumps({k: res.get(k, []) for k in ("asof", "screened", "failed", "illiquid", "picks", "reserve")}, indent=1))
     print(json.dumps({"screened": res["screened"], "failed": len(res["failed"]), "illiquid": len(res["illiquid"]), "picks": res["picks"],
                       "report": str((OUT / f"{stem}.md").relative_to(ROOT))}))
     return 0

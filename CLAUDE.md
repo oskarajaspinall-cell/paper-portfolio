@@ -431,6 +431,8 @@ history = ["cheap_evebitda", "cheap_pfcf", "cheap_pe", "cheap_pb", "roic_trend",
 prescreen_min_base_upside_pct = 0  # owner 2026-10-12 (efficiency): bulk initiations (research loop) skip the AI steps when
                                    # the mechanical base fair value is this % or more BELOW the price (scripts/prescreen.py;
                                    # no fair value = researched). Every BUY so far had base upside +30% or more.
+reserve_picks = 120                # owner 2026-12-13: the next-ranked core names after the picks; a pick the pre-screen rules out is replaced
+                                   # from here in rank order, so the week researches the top 40 names that CAN reach conviction 4
 prescreen_weekly_picks = true      # owner 2026-12-07 (40 slots a week): the weekly screen picks go through the same gate (weekly_run.pick_gate);
                                    # entry-price / dip hits and holdings never do
 prescreen_min_points = 5           # owner request 2026-11-17: a name that passes is scored on the scorecard's measurable parts
