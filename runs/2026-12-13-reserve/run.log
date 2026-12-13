@@ -1,0 +1,206 @@
+[16:21:52] == research loop: 10 names queued, best first: ['CBSE:ATW', 'TYO:8111', 'TYO:1980', 'LON:CRN', 'BKK:TCAP', 'NRIX', 'BUD:MTELEKOM', 'PRDO', 'DFIN', 'SGX:EB5']
+[16:21:53] == initiate CBSE:ATW
+[16:21:53] == initiate TYO:1980
+[16:21:54] $ bin/py scripts/sec_delta.py CBSE:ATW --asof 2026-12-13
+[16:21:54] == initiate TYO:8111
+[16:21:54] $ bin/py scripts/sec_delta.py TYO:1980 --asof 2026-12-13
+[16:21:54] $ bin/py scripts/sec_delta.py TYO:8111 --asof 2026-12-13
+[16:21:54] SKIP CBSE:ATW: not a US listing (SEC filers only)
+[16:21:54] SKIP TYO:1980: not a US listing (SEC filers only)
+[16:21:54] $ claude -p Ticker CBSE:ATW, note type CORE, date 2026-12-13. Reason for review: screen. Facts: source: global core ranking. --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:21:54] $ claude -p Ticker TYO:1980, note type CORE, date 2026-12-13. Reason for review: screen. Facts: source: global core ranking. --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:21:54] SKIP TYO:8111: not a US listing (SEC filers only)
+[16:21:54] $ claude -p Ticker TYO:8111, note type CORE, date 2026-12-13. Reason for review: screen. Facts: source: global core ranking. --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:23:02] Note: research/CBSE-ATW/2026-12-13.md
+Fact sheet: research/CBSE-ATW/factsheet-2026-12-13.md
+check_docs: OK research/CBSE-ATW/2026-12-13.md type=CORE 1=65 2=115 3=133 4=54 5=69 6=89 total=525
+
+Data conflicts: none.
+
+Blocked URL: https://www.attijariwafabank.com/en/investors, which isn't allowlisted. Because of this, the geographic revenue mix, capital returns and Q3 2026 results content are [data unavailable] in the note.
+
+The fact sheet reports sector as [data unavailable] (it will count as "Unknown" for the sector cap). It flags the DCF fair value as unreliable (base +346%).
+[16:23:02] $ bin/py scripts/check_docs.py note research/CBSE-ATW/2026-12-13.md
+[16:23:03] OK research/CBSE-ATW/2026-12-13.md type=CORE 1=65 2=115 3=133 4=54 5=69 6=89 total=525
+[16:23:03] $ claude -p Ticker CBSE:ATW, date 2026-12-13. Research: research/CBSE-ATW/factsheet-2026-12-13.md, research/CBSE-ATW/2026-12-13.md. Macro snapshot: reports/macro/2026-12-13.md. Write research/CBSE-ATW/2026-12-13-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:23:11] The note is written and `check_docs.py` passes. Final reply:
+
+- Note: `research/TYO-1980/2026-12-13.md`
+- Fact sheet: `research/TYO-1980/factsheet-2026-12-13.md`
+- Check: `OK research/TYO-1980/2026-12-13.md type=CORE 1=48 2=98 3=98 4=38 5=44 6=33 total=359`
+- Data conflicts: none.
+- Blocked URLs: none.
+- WebFetch: I made no calls, so the business description in section 1 comes from the fact sheet's industry label and general knowledge. It is tagged [Likely], with no foreign revenue share stated. There was no SEC delta because this is a Japanese filer.
+[16:23:11] $ bin/py scripts/check_docs.py note research/TYO-1980/2026-12-13.md
+[16:23:11] OK research/TYO-1980/2026-12-13.md type=CORE 1=48 2=98 3=98 4=38 5=44 6=33 total=359
+[16:23:11] $ claude -p Ticker TYO:1980, date 2026-12-13. Research: research/TYO-1980/factsheet-2026-12-13.md, research/TYO-1980/2026-12-13.md. Macro snapshot: reports/macro/2026-12-13.md. Write research/TYO-1980/2026-12-13-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:23:21] Note: research/TYO-8111/2026-12-13.md
+Fact sheet: research/TYO-8111/factsheet-2026-12-13.md
+Check: OK research/TYO-8111/2026-12-13.md type=CORE 1=58 2=127 3=149 4=41 5=55 6=61 total=491
+
+Data conflicts: none.
+Blocked URLs: none.
+Peer swap: TYO:8114 returned a 404 on stockanalysis.com, so I replaced it with TYO:3092. The final peers are TYO:9983, TYO:7936, TYO:7453 and TYO:3092.
+Not read: I used one WebFetch, the stockanalysis.com company profile. I didn't read the Q2 2027 filings, so the note marks the cause of the de-rating as [Guessing].
+[16:23:21] $ bin/py scripts/check_docs.py note research/TYO-8111/2026-12-13.md
+[16:23:22] OK research/TYO-8111/2026-12-13.md type=CORE 1=58 2=127 3=149 4=41 5=55 6=61 total=491
+[16:23:22] $ claude -p Ticker TYO:8111, date 2026-12-13. Research: research/TYO-8111/factsheet-2026-12-13.md, research/TYO-8111/2026-12-13.md. Macro snapshot: reports/macro/2026-12-13.md. Write research/TYO-8111/2026-12-13-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:23:24] research/CBSE-ATW/2026-12-13-macro.md
+OK research/CBSE-ATW/2026-12-13-macro.md macro_weight=context words=119
+[16:23:24] $ bin/py scripts/check_docs.py macro research/CBSE-ATW/2026-12-13-macro.md
+[16:23:24] OK research/CBSE-ATW/2026-12-13-macro.md macro_weight=context words=119
+[16:23:24] $ claude -p Evaluate CBSE:ATW for 2026-12-13: fact sheet research/CBSE-ATW/factsheet-2026-12-13.md, note research/CBSE-ATW/2026-12-13.md, state portfolio/state.json, macro overlay research/CBSE-ATW/2026-12-13-macro.md. Reason for review: screen. Facts: source: global core ranking. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:23:32] research/TYO-1980/2026-12-13-macro.md
+OK research/TYO-1980/2026-12-13-macro.md macro_weight=context words=49
+[16:23:32] $ bin/py scripts/check_docs.py macro research/TYO-1980/2026-12-13-macro.md
+[16:23:32] OK research/TYO-1980/2026-12-13-macro.md macro_weight=context words=49
+[16:23:32] $ claude -p Evaluate TYO:1980 for 2026-12-13: fact sheet research/TYO-1980/factsheet-2026-12-13.md, note research/TYO-1980/2026-12-13.md, state portfolio/state.json, macro overlay research/TYO-1980/2026-12-13-macro.md. Reason for review: screen. Facts: source: global core ranking. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:23:42] research/TYO-8111/2026-12-13-macro.md
+OK research/TYO-8111/2026-12-13-macro.md macro_weight=context words=55
+[16:23:42] $ bin/py scripts/check_docs.py macro research/TYO-8111/2026-12-13-macro.md
+[16:23:42] OK research/TYO-8111/2026-12-13-macro.md macro_weight=context words=55
+[16:23:42] $ claude -p Evaluate TYO:8111 for 2026-12-13: fact sheet research/TYO-8111/factsheet-2026-12-13.md, note research/TYO-8111/2026-12-13.md, state portfolio/state.json, macro overlay research/TYO-8111/2026-12-13-macro.md. Reason for review: screen. Facts: source: global core ranking. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:24:20] research/CBSE-ATW/2026-12-13-evaluation.md
+OK research/CBSE-ATW/2026-12-13-evaluation.md Bear case=150 Bull case=119 decision=AVOID scorecard=6->3
+
+Decision: AVOID, conviction 3. The scorecard gave 6 points, which maps to 3, and conviction 4 is needed to buy. I set the entry price to 590 MAD myself, anchored between the peer P/E and the stock's own 5-year low P/E. The usual anchor wasn't used because the fact sheet flags the DCF fair value as unreliable.
+
+Not checked: the Q3 2026 results, Morocco's policy rate and the dirham, and the share of revenue from African subsidiaries. None of these could be read under the allowlist. The bear case marks the local macro as an open risk.
+[16:24:20] $ bin/py scripts/check_docs.py eval research/CBSE-ATW/2026-12-13-evaluation.md
+[16:24:21] OK research/CBSE-ATW/2026-12-13-evaluation.md Bear case=150 Bull case=119 decision=AVOID scorecard=6->3
+[16:24:21] $ bin/py scripts/valuation.py CBSE:ATW --asof 2026-12-13 --eval research/CBSE-ATW/2026-12-13-evaluation.md
+[16:24:22] {"out": "research/CBSE-ATW/2026-12-13-valuation.md", "used": ["dcf"], "fair_value": {"bear": 578.35, "base": 2948.09, "bull": 4649.43}, "price": 661}
+[16:24:23] == done CBSE:ATW
+[16:24:23] == initiate LON:CRN
+[16:24:23] $ bin/py scripts/sec_delta.py LON:CRN --asof 2026-12-13
+[16:24:23] SKIP LON:CRN: not a US listing (SEC filers only)
+[16:24:23] $ claude -p Ticker LON:CRN, note type CORE, date 2026-12-13. Reason for review: screen. Facts: source: global core ranking. --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:24:29] research/TYO-1980/2026-12-13-evaluation.md
+OK research/TYO-1980/2026-12-13-evaluation.md Bear case=148 Bull case=121 decision=AVOID scorecard=5->3
+
+I didn't check for an earlier verdict on this stock within 30 days, because my inputs don't include past evaluations. The checker passed with no flag. The entry price of 3,000 JPY is my own estimate from the 5-year maximum P/E, not the default fair value less 15%, because the fact sheet flags fair value as unreliable.
+[16:24:29] $ bin/py scripts/check_docs.py eval research/TYO-1980/2026-12-13-evaluation.md
+[16:24:29] OK research/TYO-1980/2026-12-13-evaluation.md Bear case=148 Bull case=121 decision=AVOID scorecard=5->3
+[16:24:29] $ bin/py scripts/valuation.py TYO:1980 --asof 2026-12-13 --eval research/TYO-1980/2026-12-13-evaluation.md
+[16:24:30] {"out": "research/TYO-1980/2026-12-13-valuation.md", "used": ["dcf", "ev_ebitda"], "fair_value": {"bear": -852.29, "base": 3658.88, "bull": 8207.3}, "price": 3545}
+[16:24:32] == done TYO:1980
+[16:24:32] == initiate BKK:TCAP
+[16:24:32] $ bin/py scripts/sec_delta.py BKK:TCAP --asof 2026-12-13
+[16:24:32] SKIP BKK:TCAP: not a US listing (SEC filers only)
+[16:24:32] $ claude -p Ticker BKK:TCAP, note type CORE, date 2026-12-13. Reason for review: screen. Facts: source: global core ranking. --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:24:49] research/TYO-8111/2026-12-13-evaluation.md
+OK research/TYO-8111/2026-12-13-evaluation.md Bear case=136 Bull case=130 decision=BUY scorecard=9->4
+
+The decision is a CORE BUY at conviction 4. It replaces CI because cash is near the floor. The score depends on my call that the fall in returns is temporary: margins held and net cash grew. The note never read the Q2 filing, so the cause of the fall hasn't been confirmed. Like every CORE BUY, it still needs a second evaluation at 4 or higher.
+[16:24:49] $ bin/py scripts/check_docs.py eval research/TYO-8111/2026-12-13-evaluation.md
+[16:24:49] OK research/TYO-8111/2026-12-13-evaluation.md Bear case=136 Bull case=130 decision=BUY scorecard=9->4
+[16:24:49] $ bin/py scripts/valuation.py TYO:8111 --asof 2026-12-13 --eval research/TYO-8111/2026-12-13-evaluation.md
+[16:24:50] {"out": "research/TYO-8111/2026-12-13-valuation.md", "used": ["dcf", "ev_ebitda"], "fair_value": {"bear": 2183.57, "base": 2916.76, "bull": 3549.48}, "price": 2107}
+[16:24:50] $ claude -p Independent second evaluation of TYO:8111 for 2026-12-13: fact sheet research/TYO-8111/factsheet-2026-12-13.md, note research/TYO-8111/2026-12-13.md, state portfolio/state.json, macro overlay research/TYO-8111/2026-12-13-macro.md. Write it to research/TYO-8111/2026-12-13-evaluation-2.md (not the usual file). Do not read research/TYO-8111/2026-12-13-evaluation.md or any other evaluation of this stock dated 2026-12-13. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:25:39] Note: `research/LON-CRN/2026-12-13.md`
+Fact sheet: `research/LON-CRN/factsheet-2026-12-13.md`
+check_docs: `OK research/LON-CRN/2026-12-13.md type=CORE 1=68 2=133 3=132 4=36 5=52 6=54 total=475`
+
+Data conflicts and blocked URLs:
+- **Blocked fetches:** both fetches were blocked by the allowlist, and I did not retry them. They were `independent.ie/.../cairn-homes-revenue-increased-by-60pc...` and `cairnhomes.com/investors`. The note has no `[company-reported]` figures, and it marks the dividend and buyback policy and the revenue mix as unverified.
+- **Fair value:** the fact sheet flags it as unreliable (methods disagree 9.3x, base +236%). The note gives it no weight.
+- **Peers:** I first ran the fact sheet with chemical-sector peers, taking LON:CRN for Croda. It is Cairn Homes, an Irish housebuilder. I reran it with Persimmon, Taylor Wimpey and Bellway (LON:PSN, LON:TW, LON:BWY). I also ran one extra call with LON:VTY as a fourth peer, in parallel with the three-peer call. The saved fact sheet shows three peers, and I checked that.
+[16:25:39] $ bin/py scripts/check_docs.py note research/LON-CRN/2026-12-13.md
+[16:25:39] OK research/LON-CRN/2026-12-13.md type=CORE 1=68 2=133 3=132 4=36 5=52 6=54 total=475
+[16:25:39] $ claude -p Ticker LON:CRN, date 2026-12-13. Research: research/LON-CRN/factsheet-2026-12-13.md, research/LON-CRN/2026-12-13.md. Macro snapshot: reports/macro/2026-12-13.md. Write research/LON-CRN/2026-12-13-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:25:40] - Note: `research/BKK-TCAP/2026-12-13.md`
+- Fact sheet: `research/BKK-TCAP/factsheet-2026-12-13.md`
+- check_docs: `OK research/BKK-TCAP/2026-12-13.md type=CORE 1=63 2=112 3=142 4=34 5=77 6=74 total=502`
+- Data conflicts: none. Blocked URLs: none.
+- Data gaps: the fact sheet has no ROIC, ROCE, operating margin, EV/EBITDA, net debt or news headlines for TCAP. The company profile page gives no stake in TMBThanachart Bank, so the bank's share of earnings is marked [data unavailable].
+[16:25:40] $ bin/py scripts/check_docs.py note research/BKK-TCAP/2026-12-13.md
+[16:25:40] OK research/BKK-TCAP/2026-12-13.md type=CORE 1=63 2=112 3=142 4=34 5=77 6=74 total=502
+[16:25:40] $ claude -p Ticker BKK:TCAP, date 2026-12-13. Research: research/BKK-TCAP/factsheet-2026-12-13.md, research/BKK-TCAP/2026-12-13.md. Macro snapshot: reports/macro/2026-12-13.md. Write research/BKK-TCAP/2026-12-13-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:25:56] research/TYO-8111/2026-12-13-evaluation-2.md
+
+OK research/TYO-8111/2026-12-13-evaluation-2.md Bear case=146 Bull case=129 decision=AVOID scorecard=8->3
+
+Only part of state.json was read, since an AVOID needs no replacement. The entry price of 2,028 is my estimate of where the score would reach 4, not a Python result; the entry watch re-scores it anyway. I labelled the fall in returns "temporary", but no filing confirms the cause.
+[16:25:56] $ bin/py scripts/check_docs.py eval research/TYO-8111/2026-12-13-evaluation-2.md
+[16:25:56] OK research/TYO-8111/2026-12-13-evaluation-2.md Bear case=146 Bull case=129 decision=AVOID scorecard=8->3
+[16:25:56] == TYO:8111: second opinion conviction 3 -> AVOID 3
+[16:25:56] $ bin/py scripts/check_docs.py eval research/TYO-8111/2026-12-13-evaluation.md
+[16:25:56] OK research/TYO-8111/2026-12-13-evaluation.md Bear case=136 Bull case=130 decision=AVOID scorecard=9->3
+[16:25:58] == done TYO:8111
+[16:25:58] == initiate NRIX
+[16:25:58] $ bin/py scripts/sec_delta.py NRIX --asof 2026-12-13
+[16:26:02] research/BKK-TCAP/2026-12-13-macro.md
+OK research/BKK-TCAP/2026-12-13-macro.md macro_weight=context words=108
+[16:26:02] $ bin/py scripts/check_docs.py macro research/BKK-TCAP/2026-12-13-macro.md
+[16:26:03] OK research/BKK-TCAP/2026-12-13-macro.md macro_weight=context words=108
+[16:26:03] $ claude -p Evaluate BKK:TCAP for 2026-12-13: fact sheet research/BKK-TCAP/factsheet-2026-12-13.md, note research/BKK-TCAP/2026-12-13.md, state portfolio/state.json, macro overlay research/BKK-TCAP/2026-12-13-macro.md. Reason for review: screen. Facts: source: global core ranking. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:26:04] research/LON-CRN/2026-12-13-macro.md
+OK research/LON-CRN/2026-12-13-macro.md macro_weight=context words=65
+[16:26:04] $ bin/py scripts/check_docs.py macro research/LON-CRN/2026-12-13-macro.md
+[16:26:04] OK research/LON-CRN/2026-12-13-macro.md macro_weight=context words=65
+[16:26:04] $ claude -p Evaluate LON:CRN for 2026-12-13: fact sheet research/LON-CRN/factsheet-2026-12-13.md, note research/LON-CRN/2026-12-13.md, state portfolio/state.json, macro overlay research/LON-CRN/2026-12-13-macro.md. Reason for review: screen. Facts: source: global core ranking. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:26:10] OK research/NRIX/sec-delta-2026-12-13.md
+[16:26:10] $ claude -p Ticker NRIX, note type CORE, date 2026-12-13. Reason for review: screen. Facts: source: global core ranking. SEC filing delta: research/NRIX/sec-delta-2026-12-13.md (read it before any web fetch; it does not count toward the fetch cap). --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:26:43] I'm passing on BKK:TCAP (AVOID, conviction 3). The scorecard gave it 5 points, which is conviction 3, below the buy bar of 4.
+
+research/BKK-TCAP/2026-12-13-evaluation.md
+OK research/BKK-TCAP/2026-12-13-evaluation.md Bear case=150 Bull case=122 decision=AVOID scorecard=5->3
+
+- **Why AVOID:** Return on equity is only about 10% and there's no evidence of a moat. The stock is only cheap against Thai bank peers. Its P/E and price-to-book are already above their own 5-year highs, and the P/E method values it below the current price.
+- **Entry price:** I left this empty on purpose. The default (base fair value less 15%) comes out above today's price, and quality, not price, is what holds it back.
+
+The fact sheet has no ROIC, operating margin or debt figures, so the balance-sheet score rests on very little. Thailand's currency, policy rate and politics are still unchecked: the macro overlay couldn't reach the Bank of Thailand site because it isn't on the allowlist.
+[16:26:43] $ bin/py scripts/check_docs.py eval research/BKK-TCAP/2026-12-13-evaluation.md
+[16:26:43] OK research/BKK-TCAP/2026-12-13-evaluation.md Bear case=150 Bull case=122 decision=AVOID scorecard=5->3
+[16:26:43] $ bin/py scripts/valuation.py BKK:TCAP --asof 2026-12-13 --eval research/BKK-TCAP/2026-12-13-evaluation.md
+[16:26:44] {"out": "research/BKK-TCAP/2026-12-13-valuation.md", "used": ["fcfe", "dcf"], "fair_value": {"bear": 59.61, "base": 102.64, "bull": 102.64}, "price": 76.75}
+[16:26:45] == done BKK:TCAP
+[16:26:46] == initiate BUD:MTELEKOM
+[16:26:46] $ bin/py scripts/sec_delta.py BUD:MTELEKOM --asof 2026-12-13
+[16:26:46] SKIP BUD:MTELEKOM: not a US listing (SEC filers only)
+[16:26:46] $ claude -p Ticker BUD:MTELEKOM, note type CORE, date 2026-12-13. Reason for review: screen. Facts: source: global core ranking. --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:26:55] Note: research/NRIX/2026-12-13.md
+Fact sheet: research/NRIX/factsheet-2026-12-13.md
+check_docs: OK research/NRIX/2026-12-13.md type=CORE 1=67 2=122 3=115 4=58 5=55 6=32 total=449
+
+Data conflicts: none. Blocked URLs: none. I made no WebFetch calls. The cause of the early-November share-price fall isn't in the sources I read, so the note marks it [Guessing].
+[16:26:55] $ bin/py scripts/check_docs.py note research/NRIX/2026-12-13.md
+[16:26:55] OK research/NRIX/2026-12-13.md type=CORE 1=67 2=122 3=115 4=58 5=55 6=32 total=449
+[16:26:55] $ claude -p Ticker NRIX, date 2026-12-13. Research: research/NRIX/factsheet-2026-12-13.md, research/NRIX/2026-12-13.md. Macro snapshot: reports/macro/2026-12-13.md. Write research/NRIX/2026-12-13-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:27:05] research/LON-CRN/2026-12-13-evaluation.md
+OK research/LON-CRN/2026-12-13-evaluation.md Bear case=142 Bull case=119 decision=AVOID scorecard=7->3
+
+I didn't read `portfolio/state.json` because this is an AVOID, not a BUY. The 190 GBX entry price is my own anchor, since the fair value is flagged unreliable, and Python resets it to the highest price that scores 4. Results are due 2026-12-17 and could change the picture.
+[16:27:05] $ bin/py scripts/check_docs.py eval research/LON-CRN/2026-12-13-evaluation.md
+[16:27:05] OK research/LON-CRN/2026-12-13-evaluation.md Bear case=142 Bull case=119 decision=AVOID scorecard=7->3
+[16:27:05] $ bin/py scripts/valuation.py LON:CRN --asof 2026-12-13 --eval research/LON-CRN/2026-12-13-evaluation.md
+[16:27:06] {"out": "research/LON-CRN/2026-12-13-valuation.md", "used": ["dcf", "pe"], "fair_value": {"bear": 259.37, "base": 764.51, "bull": 1375.68}, "price": 227.5}
+[16:27:07] == done LON:CRN
+[16:27:07] == initiate PRDO
+[16:27:07] $ bin/py scripts/sec_delta.py PRDO --asof 2026-12-13
+[16:27:18] research/NRIX/2026-12-13-macro.md
+OK research/NRIX/2026-12-13-macro.md macro_weight=context words=61
+[16:27:18] $ bin/py scripts/check_docs.py macro research/NRIX/2026-12-13-macro.md
+[16:27:18] OK research/NRIX/2026-12-13-macro.md macro_weight=context words=61
+[16:27:18] $ claude -p Evaluate NRIX for 2026-12-13: fact sheet research/NRIX/factsheet-2026-12-13.md, note research/NRIX/2026-12-13.md, state portfolio/state.json, macro overlay research/NRIX/2026-12-13-macro.md. Reason for review: screen. Facts: source: global core ranking. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:27:20] OK research/PRDO/sec-delta-2026-12-13.md
+[16:27:20] $ claude -p Ticker PRDO, note type CORE, date 2026-12-13. Reason for review: screen. Facts: source: global core ranking. SEC filing delta: research/PRDO/sec-delta-2026-12-13.md (read it before any web fetch; it does not count toward the fetch cap). --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:27:44] - Note: `research/BUD-MTELEKOM/2026-12-13.md`
+- Fact sheet: `research/BUD-MTELEKOM/factsheet-2026-12-13.md`
+- Check: `OK research/BUD-MTELEKOM/2026-12-13.md type=CORE 1=61 2=107 3=100 4=39 5=57 6=47 total=411`
+- Peers: ETR:DTE, EPA:ORA, VIE:TKA, HEL:ELISA.
+- Data gaps:
+  - I made no WebFetch calls, so there is no country or segment mix and no primary-source guidance. The note says "[data unavailable]" for the mix and uses no guidance figure.
+  - Sector is "Unknown" in the fact sheet, and short interest is [data unavailable].
+- Data conflicts: none.
+- Blocked URLs: none.
+[16:27:44] $ bin/py scripts/check_docs.py note research/BUD-MTELEKOM/2026-12-13.md
+[16:27:44] OK research/BUD-MTELEKOM/2026-12-13.md type=CORE 1=61 2=107 3=100 4=39 5=57 6=47 total=411
+[16:27:44] $ claude -p Ticker BUD:MTELEKOM, date 2026-12-13. Research: research/BUD-MTELEKOM/factsheet-2026-12-13.md, research/BUD-MTELEKOM/2026-12-13.md. Macro snapshot: reports/macro/2026-12-13.md. Write research/BUD-MTELEKOM/2026-12-13-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:28:09] research/NRIX/2026-12-13-evaluation.md
+OK research/NRIX/2026-12-13-evaluation.md Bear case=137 Bull case=105 decision=AVOID scorecard=4->2
+[16:28:09] $ bin/py scripts/check_docs.py eval research/NRIX/2026-12-13-evaluation.md
+[16:28:09] OK research/NRIX/2026-12-13-evaluation.md Bear case=137 Bull case=105 decision=AVOID scorecard=4->2
+[16:28:09] $ bin/py scripts/valuation.py NRIX --asof 2026-12-13 --eval research/NRIX/2026-12-13-evaluation.md
+[16:28:09] {"out": "research/NRIX/2026-12-13-valuation.md", "used": ["ev_revenue"], "fair_value": {"bear": 12.38, "base": 117.31, "bull": 142.4}, "price": 15.64}
+[16:28:10] == done NRIX
