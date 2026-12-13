@@ -1413,8 +1413,9 @@ def fill_pending(state_path, mkt, cfg, watch, dry_run=False, port_dir=PORT, max_
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["submit", "fill-pending", "fill-now", "mark", "returns", "status", "stamp"])
-    ap.add_argument("--id", action="append", help="fill-now: only these pending order ids")
+    ap.add_argument("cmd", choices=["submit", "fill-pending", "fill-now", "mark", "returns", "status", "stamp", "cancel"])
+    ap.add_argument("--id", action="append", help="fill-now: only these pending order ids; cancel: the ids to cancel")
+    ap.add_argument("--why", help="cancel: the reason, logged in rejections.csv")
     ap.add_argument("--at-market", action="store_true",
                     help="submit: validate, then fill at once at the live price where the market is open (else next open)")
     ap.add_argument("--at-next-open", action="store_true",
@@ -1486,6 +1487,21 @@ def main(argv=None) -> int:
                 Path(args.save).parent.mkdir(parents=True, exist_ok=True)
                 Path(args.save).write_text(json.dumps(out, indent=1))
             print(json.dumps(out, indent=1))
+        elif args.cmd == "cancel":  # owner 2026-12-13: withdraw a pending order before its open, logged as CANCELLED
+            if not args.id or not args.why:
+                raise DataError("portfolio/state.json", "cancel", "cancel needs --id and --why")
+            state = load_state(state_path, cfg)
+            gone = [o for o in state.get("pending", []) if o["id"] in args.id]
+            if len(gone) != len(set(args.id)):
+                raise DataError("portfolio/state.json", "cancel", f"no pending order with id {set(args.id) - {o['id'] for o in gone}}")
+            state["pending"] = [o for o in state["pending"] if o["id"] not in args.id]
+            if not args.dry_run:
+                atomic_write(state_path, json.dumps(state, indent=1, sort_keys=True))
+                append_csv(PORT / "rejections.csv", REJECT_COLS, [
+                    {"date": args.asof, "ticker": o["request"]["ticker"], "action": o["request"]["action"],
+                     "type": o["request"]["position_type"], "rule": "CANCELLED", "detail": f"order {o['id']}: {args.why}"}
+                    for o in gone])
+            print(json.dumps({"cancelled": [o["id"] for o in gone], "dry_run": args.dry_run}))
         elif args.cmd == "stamp":  # record the weekly scan date (end of a successful weekly run)
             state = load_state(state_path, cfg)
             state["last_scan"] = args.asof

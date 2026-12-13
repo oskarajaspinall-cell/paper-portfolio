@@ -953,7 +953,7 @@
   }
  },
  "inception_date": "2026-10-07",
- "last_marked": "2026-12-12",
+ "last_marked": "2026-12-13",
  "last_scan": "2026-12-12",
  "last_sold": {
   "HKG:0291": "2026-11-24",
@@ -964,56 +964,101 @@
   {
    "estimate": {
     "close_date": "2026-12-11",
-    "currency": "CNY",
-    "price": 37.68000030517578,
-    "shares": 1799,
-    "side": "BUY",
-    "usd": 10150.54
+    "currency": "USD",
+    "price": 81.4000015258789,
+    "shares": 62,
+    "side": "SELL",
+    "usd": 5046.8
    },
-   "id": "2026-12-12-1",
-   "placed": "2026-12-12",
-   "placed_at": "2026-12-13T11:50:36+00:00",
+   "id": "2026-12-13-1",
+   "placed": "2026-12-13",
+   "placed_at": "2026-12-13T15:22:08+00:00",
    "request": {
-    "_cash_before_pct": 2.1065263077288883,
+    "action": "SELL",
+    "conviction": 3,
+    "position_type": "CORE",
+    "reason": "owner 2026-12-13: funds the CF BUY (conviction 4, blended upside ~+51%); a BUY can name one replacement, so the conviction-3 holdings with the lowest upside are sold (ZTS ~+13%)",
+    "research_note": "research/ZTS/2026-12-05.md",
+    "ticker": "ZTS"
+   }
+  },
+  {
+   "estimate": {
+    "close_date": "2026-12-11",
+    "currency": "USD",
+    "price": 153.4600067138672,
+    "shares": 26,
+    "side": "SELL",
+    "usd": 3989.96
+   },
+   "id": "2026-12-13-2",
+   "placed": "2026-12-13",
+   "placed_at": "2026-12-13T15:22:08+00:00",
+   "request": {
+    "action": "SELL",
+    "conviction": 3,
+    "position_type": "CORE",
+    "reason": "owner 2026-12-13: funds the CF BUY (conviction 4, blended upside ~+51%); a BUY can name one replacement, so the conviction-3 holdings with the lowest upside are sold (JKHY ~-4%)",
+    "research_note": "research/JKHY/2026-12-05.md",
+    "ticker": "JKHY"
+   }
+  },
+  {
+   "estimate": {
+    "close_date": "2026-12-11",
+    "currency": "USD",
+    "price": 107.02999877929688,
+    "shares": 69,
+    "side": "BUY",
+    "usd": 7385.07
+   },
+   "id": "2026-12-13-3",
+   "placed": "2026-12-13",
+   "placed_at": "2026-12-13T15:22:08+00:00",
+   "request": {
     "action": "BUY",
     "conviction": 4,
     "position_type": "CORE",
-    "reason": "Scorecard conviction 4: top quality, net cash, rolling direction up and a real discount to fair value and own history. China/HK exposure is at its 25% cap and cash is near the floor, so the buy swaps out the same-country, same-sector SHA:603939, keeping both caps neutral; Python sizes the position.",
-    "replacement_reason": "The China/HK group is at its 25% cap and cash is near the floor. SHA:603939 is the only holding whose sale frees both China/HK and Healthcare room. SHA:600211 has much higher ROIC, net cash and multiples below its own 5-year floors, while 603939's own thesis concedes regulation caps its margins and peers are cheaper.",
-    "replaces": "SHA:603939",
-    "research_note": "research/SHA-600211/2026-12-12.md",
-    "thesis": "A net-cash, 93% gross-margin Chinese specialty drugmaker trades below its own 5-year EV/EBITDA and P/FCF floors while its rolling returns and margins are rising again.",
-    "ticker": "SHA:600211",
+    "reason": "The fall is unexplained by company news: Q3 beat, utilisation 97%, outlook constructive, balance sheet nearly unlevered. Cheap on own-history and peer multiples even after haircutting peak earnings. Conviction 4 at standard size; Funded by selling ZTS and JKHY (conviction 3; owner 2026-12-13).",
+    "research_note": "research/CF/2026-12-12.md",
+    "thesis": "The lowest-cost North American ammonia producer, nearly unlevered with a 13.29% FCF yield, trades low in its own multiple ranges and below peers, where the price implies a revenue fall that Q3 results and guidance do not show.",
+    "ticker": "CF",
     "triggers": [
      {
       "check": {
-       "field": "operatingMargin",
+       "field": "grossMargin",
        "op": "<",
        "source": "statistics",
-       "value": 26
+       "value": 36
       },
-      "text": "Operating margin (TTM) falls below 26%"
+      "text": "TTM gross margin falls below 36%, showing the nitrogen spread has compressed toward trough levels."
      },
      {
       "check": {
        "field": "roic",
        "op": "<",
        "source": "statistics",
-       "value": 35
+       "value": 15
       },
-      "text": "ROIC (TTM) falls below 35%"
+      "text": "TTM ROIC falls below 15%, under the FY2024 trough of 15.4%."
+     },
+     {
+      "check": {
+       "field": "debtEbitda",
+       "op": ">",
+       "source": "statistics",
+       "value": 1.5
+      },
+      "text": "Net debt/EBITDA rises above 1.5x, signalling debt-funded deals or buybacks into a downturn."
      },
      {
       "check": {
        "field": "fcfMargin",
        "op": "<",
        "source": "statistics",
-       "value": 25
+       "value": 18
       },
-      "text": "FCF margin (TTM) falls below 25%"
-     },
-     {
-      "text": "Net cash exhausted: net debt / EBITDA rises above 0x on the ratios page"
+      "text": "TTM FCF margin falls below 18%, showing capex or a weaker spread is eroding cash generation."
      }
     ]
    }
