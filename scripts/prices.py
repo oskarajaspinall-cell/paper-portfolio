@@ -69,10 +69,14 @@ class YahooPrices:
 
     @staticmethod
     def _yf(sym: str, period: str):
+        import time
         import yfinance as yf
         t = yf.Ticker(sym)
-        df = t.history(period=period, interval="1d", auto_adjust=False, actions=True)  # actions: the split column
-        return df, _currency(t)
+        for wait in (5, 15, 0):  # 2026-12-13: one blank JPYUSD=X answer stopped the weekly trades step; Yahoo blips
+            df = t.history(period=period, interval="1d", auto_adjust=False, actions=True)  # actions: the split column
+            if df is not None and len(df) or not wait:
+                return df, _currency(t)
+            time.sleep(wait)
 
     def history(self, ticker: str) -> dict:
         if ticker in self._cache:

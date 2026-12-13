@@ -919,3 +919,46 @@ def test_core_buy_records_entry_timing_without_changing_size(cfg, monkeypatch):
     row = e.ledger[0]
     assert row["shares"] == 35
     assert row["reason"].endswith("[entry timing: extended: RSI 78]")
+
+
+def test_cancel_removes_a_pending_order_and_logs_it(cfg, tmp_path, monkeypatch):
+    """Owner 2026-12-13: `portfolio.py cancel --id ... --why ...` withdraws an order before its open."""
+    import portfolio as P
+    s = empty_state(cfg)
+    s["pending"] = [{"id": "o1", "request": {"ticker": "AAPL", "action": "BUY", "position_type": "CORE"}},
+                    {"id": "o2", "request": {"ticker": "MSFT", "action": "BUY", "position_type": "CORE"}}]
+    sp = tmp_path / "state.json"
+    sp.write_text(json.dumps(s))
+    monkeypatch.setattr(P, "PORT", tmp_path)
+    monkeypatch.setattr(P, "Market", lambda *a, **k: None)
+    import fetch_data
+    monkeypatch.setattr(fetch_data, "Fetcher", lambda *a, **k: None)
+    assert P.main(["cancel", "--id", "o1", "--why", "test", "--asof", "2026-12-13"]) == 0
+    assert [o["id"] for o in json.loads(sp.read_text())["pending"]] == ["o2"]
+    assert read_csv(tmp_path / "rejections.csv")[0]["rule"] == "CANCELLED"
+
+
+def test_yahoo_blank_answer_is_retried(monkeypatch):
+    """2026-12-13: one blank JPYUSD=X answer stopped the weekly trades step."""
+    import sys
+    import time
+    import types
+
+    import pandas as pd
+
+    import prices
+    import conftest
+    calls = []
+
+    class T:
+        def __init__(self, sym):
+            self.fast_info = {"currency": "USD"}
+
+        def history(self, **k):
+            calls.append(1)
+            return pd.DataFrame() if len(calls) < 3 else pd.DataFrame({"Close": [1.0]})
+    monkeypatch.setitem(sys.modules, "yfinance", types.SimpleNamespace(Ticker=T))
+    monkeypatch.setattr(time, "sleep", lambda s: None)
+    monkeypatch.setattr(prices, "_currency", lambda t: "USD")
+    df, _ = conftest.REAL_YF("JPYUSD=X", "1mo")
+    assert len(df) == 1 and len(calls) == 3

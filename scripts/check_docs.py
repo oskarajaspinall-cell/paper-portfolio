@@ -381,6 +381,31 @@ def consistency_problems(path: Path, d: dict) -> list[str]:
     return []  # evaluations dated before this were written before the scorecard existed
 
 
+UNRELIABLE_FV_FROM = "2026-12-13"  # FHI 2026-12-12: the bull target was the blended fair value already flagged unreliable
+
+
+def unreliable_fv_target_problems(path: Path, d: dict) -> list[str]:
+    """When the fact sheet's blended fair value is flagged unreliable, the scorecard ignores it; a scenario target set
+    equal to it (within 1%) would bring it back through the expected value, so it fails."""
+    import valuation
+    date = path.name[:10]
+    sheets = [f for f in sorted(path.parent.glob("factsheet-*.json")) if f.name[10:20] <= date]
+    if date < UNRELIABLE_FV_FROM or not sheets:
+        return []
+    fv = json.loads(sheets[-1].read_text()).get("fair_value") or {}
+    if valuation.is_reliable(fv):
+        return []
+    marks = {k: v for k, v in (fv.get("fair_value") or {}).items() if isinstance(v, (int, float)) and v > 0}
+    errs = []
+    for k, sc in (d.get("scenarios") or {}).items():
+        t = (sc or {}).get("target_price_12m")
+        for mk, mv in marks.items():
+            if isinstance(t, (int, float)) and abs(t / mv - 1) <= 0.01:
+                errs.append(f"scenarios.{k}.target_price_12m {t:g} is the fact sheet's {mk} fair value {mv:.2f}, which "
+                            "is flagged unreliable: set the target from a method or multiple you can defend on its own")
+    return errs
+
+
 TRIGGERS_NOT_YET_TRUE_FROM = "2026-11-15"  # HKG:0291's "net debt/EBITDA above 0.0x" was already true when written
 
 
@@ -690,6 +715,7 @@ def main(argv=None) -> int:
         if dblk and Path(a.path).name[:10] >= SCORECARD_FROM:
             errs += consistency_problems(Path(a.path), dblk)
             errs += no_new_evidence_veto_problems(Path(a.path), dblk)
+            errs += unreliable_fv_target_problems(Path(a.path), dblk)
         if dblk and dblk.get("position_type") == "CORE" and Path(a.path).name[:10] >= TRIGGERS_NOT_YET_TRUE_FROM:
             from fetch_data import DataError, Fetcher
             try:  # the fact sheet already read this page today, so it comes from the cache

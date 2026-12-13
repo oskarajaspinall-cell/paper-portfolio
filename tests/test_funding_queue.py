@@ -402,3 +402,51 @@ def test_sweep_waits_for_pending_orders_queued_ideas_and_too_little_room(cfg, tm
     s["funding_queue"], s["pending"] = [], [{"request": {"ticker": "X"}}]
     sp.write_text(json.dumps(s))
     assert FQ.sweep(sp, OpenMarket(cfg), cfg, WATCH, TODAY, port_dir=tmp_path)["skipped"] == "orders pending"
+
+
+# ---- 2026-12-13: several weak holdings fund one idea; a named swap of a buy-bar holding needs the 15pp edge
+def test_auto_swap_sells_several_weak_holdings_when_one_is_not_enough(cfg, tmp_path, reserve20):
+    cfg["core"]["min_buy_conviction"] = 4
+    hs = {"MSFT": holding("MSFT", "CORE", 4, conv=3), "LON:ULVR": holding("LON:ULVR", "CORE", 4, conv=3),
+          "LON:SHEL": holding("LON:SHEL", "CORE", 72, conv=4)}
+    sp = state_file(tmp_path, cfg, hs, 20000)          # cash = the 20% reserve: nothing spare
+    place_orders([core_buy("AAPL", conv=4)], sp, OpenMarket(cfg), cfg, WATCH, TODAY, port_dir=tmp_path)
+    s = json.loads(sp.read_text())
+    assert [e["ticker"] for e in s["funding_queue"]] == ["AAPL"]
+    reqs = FQ.auto_swaps(s, OpenMarket(cfg), cfg, WATCH, TODAY)
+    # MSFT (-5% upside) and ULVR (+5%) are both 15pp+ behind AAPL (+50%); one 4% sale can't fund a 7% target
+    assert [(r["ticker"], r["action"], r.get("replaces")) for r in reqs] == [("LON:ULVR", "SELL", None),
+                                                                           ("AAPL", "BUY", "MSFT")]
+    eng = P.Engine(s, OpenMarket(cfg), cfg, WATCH, TODAY)
+    eng.process(reqs)
+    assert not eng.rejections and "AAPL" in s["holdings"] and not {"MSFT", "LON:ULVR"} & set(s["holdings"])
+
+
+def test_a_named_swap_short_of_cash_waits_in_the_queue_without_its_replacement(cfg, tmp_path, reserve20):
+    req = {**core_buy("AAPL", conv=4), "replaces": "MSFT", "replacement_reason": "x", "_cash_before_pct": 1.0}
+    rej = {"ticker": "AAPL", "action": "BUY", "type": "CORE", "rule": "CASH_MIN", "breaches": ["CASH_MIN"], "detail": "d"}
+    assert FQ.queueable(rej, req, cfg)
+    assert not FQ.queueable({**rej, "breaches": ["CASH_MIN", "SECTOR_MAX"]}, req, cfg)
+    s = {"holdings": {}, "funding_queue": []}
+    FQ.enqueue(s, [rej], [req], OpenMarket(cfg).quote, cfg, TODAY, port_dir=tmp_path)
+    kept = s["funding_queue"][0]["request"]
+    assert kept["ticker"] == "AAPL" and not {"replaces", "replacement_reason", "_cash_before_pct"} & set(kept)
+
+
+def test_swap_edge_needs_15pp_on_both_upsides(cfg, monkeypatch, real_swap_edge):
+    ups = {"NEW": (26.0, 22.0), "OLD": (51.0, 12.0)}   # SHA:600211 vs SHA:603939 on 2026-12-13
+    monkeypatch.setattr(FQ, "upside_parts", lambda t, d, fv, c: ups[t])
+    ok, why = FQ.swap_edge("NEW", "OLD", TODAY, 1.0, 1.0, cfg)
+    assert not ok and "edge under 15pp" in why
+    ups["NEW"] = (70.0, 30.0)
+    assert FQ.swap_edge("NEW", "OLD", TODAY, 1.0, 1.0, cfg) == (True, "")
+    ups["NEW"] = (None, 30.0)
+    assert not FQ.swap_edge("NEW", "OLD", TODAY, 1.0, 1.0, cfg)[0]
+
+
+def test_engine_rejects_a_named_swap_of_a_buy_bar_holding_without_the_edge(cfg, tmp_path, real_swap_edge):
+    cfg["core"]["min_buy_conviction"] = 4
+    sp = state_file(tmp_path, cfg, {"MSFT": holding("MSFT", "CORE", 9, conv=4)}, 91000)
+    eng = P.Engine(json.loads(sp.read_text()), OpenMarket(cfg), cfg, WATCH, TODAY)
+    eng.process([{**core_buy("AAPL", conv=4), "replaces": "MSFT", "replacement_reason": "x"}])
+    assert eng.rejections[0]["rule"] == "REPLACEMENT_INVALID" and "MSFT" in eng.s["holdings"]

@@ -142,3 +142,24 @@ def _fv_reviews_in_tmp(monkeypatch, tmp_path_factory):
     """Tests never read or write the real portfolio/fv_reviews.json."""
     import weekly_scan
     monkeypatch.setattr(weekly_scan, "FV_REVIEWS", tmp_path_factory.mktemp("fv") / "fv_reviews.json")
+
+
+@pytest.fixture(autouse=True)
+def swap_edge_passes(monkeypatch):
+    """Replacement mechanics are tested with made-up holdings that have no research files; the 15pp swap test
+    (funding_queue.swap_edge, 2026-12-13) has its own tests, which call the real function via `real_swap_edge`."""
+    import funding_queue
+    monkeypatch.setattr(funding_queue, "swap_edge", lambda *a, **k: (True, ""))
+
+
+@pytest.fixture
+def real_swap_edge(monkeypatch):
+    import funding_queue
+    monkeypatch.setattr(funding_queue, "swap_edge", _REAL_SWAP_EDGE)
+
+
+import funding_queue as _fq  # noqa: E402
+_REAL_SWAP_EDGE = _fq.swap_edge
+
+import prices as _prices  # noqa: E402
+REAL_YF = _prices.YahooPrices._yf  # the real loader, before the autouse block above replaces it

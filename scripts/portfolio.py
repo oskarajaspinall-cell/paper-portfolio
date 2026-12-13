@@ -1017,6 +1017,13 @@ class Engine:
                     if not r.get("replacement_reason"):
                         raise Reject("REPLACEMENT_INVALID", "replacement_reason missing (why the new idea is better)")
                     rh = work["holdings"][rep]
+                    bar = int(self.cfg["core"]["min_buy_conviction"])
+                    if rh["type"] == "CORE" and int(rh.get("conviction") or 0) >= bar:  # 2026-12-13 (SHA:603939)
+                        import funding_queue
+                        ok, why = funding_queue.swap_edge(r["ticker"], rep, self.today, self.quote(r["ticker"])["close"],
+                                                          self.quote(rep)["close"], self.cfg)
+                        if not ok:
+                            raise Reject("REPLACEMENT_INVALID", f"{rep} is still conviction {rh.get('conviction')}: {why}")
                     t0 = totals(work)
                     r["_cash_before_pct"] = t0["cash"] / t0["total"] * 100 if t0["total"] else None
                     rows.append(self._execute(work, rep, rh["type"], "SELL", rh["shares"], self.quote(rep),
@@ -1031,7 +1038,7 @@ class Engine:
                         raise Reject("REPLACEMENT_REQUIRED", "BUY would breach " + "; ".join(d for _, d in breaches)
                                      + " -- name the holding it replaces and why the new idea is better",
                                      [b[0] for b in breaches])
-                    raise Reject(breaches[0][0], "; ".join(d for _, d in breaches))
+                    raise Reject(breaches[0][0], "; ".join(d for _, d in breaches), [b[0] for b in breaches])
             except Reject as e:
                 self._reject(r, e.rule, e.detail, e.breaches)
                 continue

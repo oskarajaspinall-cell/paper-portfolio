@@ -200,3 +200,18 @@ def test_no_new_evidence_veto_needs_a_recent_below_bar_verdict(tmp_path):
     late = tmp_path / "2027-01-20-evaluation.md"  # the 7 Dec verdict is over 30 days old by then
     assert no_new_evidence_veto_problems(late, dict(old, scorecard=veto))
     assert S.score(decision(veto=veto["veto"]), trends(), VAL, CFG)["conviction"] <= 3
+
+
+def test_scenario_target_may_not_be_an_unreliable_fair_value(tmp_path):
+    """FHI 2026-12-12: the bull target was the blended fair value the fact sheet had flagged unreliable."""
+    import json
+    import check_docs
+    (tmp_path / "factsheet-2026-12-13.json").write_text(json.dumps({"fair_value": {
+        "fair_value": {"bear": 57.83, "base": 83.44, "bull": 107.89},
+        "reliability": {"reliable": False, "reasons": ["methods disagree 2.4x"]}}}))
+    p = tmp_path / "2026-12-13-evaluation.md"
+    sc = lambda bull: {"scenarios": {"bull": {"target_price_12m": bull}, "base": {"target_price_12m": 69.4},  # noqa: E731
+                                     "bear": {"target_price_12m": 50.81}}}
+    assert "flagged unreliable" in check_docs.unreliable_fv_target_problems(p, sc(83.44))[0]
+    assert check_docs.unreliable_fv_target_problems(p, sc(75.0)) == []
+    assert check_docs.unreliable_fv_target_problems(tmp_path / "2026-12-12-evaluation.md", sc(83.44)) == []

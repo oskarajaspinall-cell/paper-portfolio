@@ -50,10 +50,30 @@ def settings(cfg: dict) -> dict:
 
 
 def queueable(rej: dict, req: dict | None, cfg: dict) -> bool:
-    return (rej.get("rule") == "REPLACEMENT_REQUIRED" and rej.get("action") == "BUY" and rej.get("type") == "CORE"
-            and bool(rej.get("breaches")) and set(rej["breaches"]) <= QUEUEABLE and req is not None
-            and not req.get("replaces")
-            and int(req.get("conviction") or 0) >= int(cfg["core"].get("min_buy_conviction", 4)))
+    """A conviction-4+ CORE BUY stopped only by cash. 2026-12-13: also one that named a replacement whose sale didn't
+    free enough (CF and FHI were lost that way); the queue's automatic swap then picks the funding."""
+    if (req is None or rej.get("action") != "BUY" or rej.get("type") != "CORE" or not rej.get("breaches")
+            or not set(rej["breaches"]) <= QUEUEABLE
+            or int(req.get("conviction") or 0) < int(cfg["core"].get("min_buy_conviction", 4))):
+        return False
+    return rej.get("rule") in QUEUEABLE if req.get("replaces") else rej.get("rule") == "REPLACEMENT_REQUIRED"
+
+
+def swap_edge(new: str, held: str, today: str, new_close: float, held_close: float, cfg: dict) -> tuple[bool, str]:
+    """2026-12-13 (SHA:600211 for SHA:603939): an idea may replace a holding still at the buy bar only by beating it
+    by auto_swap_min_gap_pp on BOTH fair-value and expected-value upside, whoever names the swap."""
+    gap = settings(cfg)["auto_swap_min_gap_pp"]
+    parts = {}
+    for t, c in ((new, new_close), (held, held_close)):
+        fv = ((latest_valuation(t, today)[0] or {}).get("fair_value") or {}).get("base")
+        parts[t] = upside_parts(t, today, fv, c)
+    (nf, ne), (hf, he) = parts[new], parts[held]
+    if None in (nf, ne, hf, he):
+        return False, "fair-value or expected-value upside missing, so the 15pp swap test can't be passed"
+    if nf - hf < gap or ne - he < gap:
+        return False, (f"upside edge under {gap:g}pp: fair value {nf:+.0f}% vs {hf:+.0f}%, "
+                       f"expected value {ne:+.0f}% vs {he:+.0f}%")
+    return True, ""
 
 
 def latest_valuation(ticker: str, on_or_before: str) -> tuple[dict, str] | tuple[None, None]:
@@ -93,7 +113,10 @@ def enqueue(state: dict, rejections: list[dict], requests: list[dict], quote, cf
         entry = {"ticker": t, "added": today,
                  "expires": (dt.date.fromisoformat(today) + dt.timedelta(days=st["max_days"])).isoformat(),
                  "decision_price": qt["close"], "currency": qt["currency"], "price_date": qt.get("date"),
-                 "fair_value_base": fv, "valuation": vpath, "request": copy.deepcopy(req)}
+                 "fair_value_base": fv, "valuation": vpath,
+                 # the queue chooses the funding itself (auto_swaps), so a named replacement is not kept
+                 "request": {k: copy.deepcopy(v) for k, v in req.items()
+                             if k not in ("replaces", "replacement_reason") and not k.startswith("_")}}
         if old:
             q.remove(old)
         q.append(entry)
@@ -676,44 +699,56 @@ def brief(state: dict, mkt, cfg: dict, today: str, watch: dict | None = None) ->
 
 
 def auto_swaps(state: dict, mkt, cfg: dict, watch: dict, today: str) -> list[dict]:
-    """Owner request 2026-11-08: a CORE holding below the buy bar is swapped at once (no model call) for the best
-    waiting conviction-4+ idea whose base-fair-value upside beats the holding's by `auto_swap_min_gap_pp` and
-    that the rules accept as its replacement. The new buy is sized to its target, capped at the money the sale
-    frees plus any room above the reserve, so a swap never spends the reserve. One idea per holding."""
+    """Owner request 2026-11-08: CORE holdings below the buy bar are swapped at once (no model call) for the best
+    waiting conviction-4+ idea whose upside beats each of them by `auto_swap_min_gap_pp` and that the rules accept.
+    Owner 2026-12-13: when one sale doesn't fund the idea's full size, the next-weakest qualifying holdings are sold
+    too (weakest first, only as many as needed). The buy is capped at the money the sales free plus any room above
+    the reserve, so a swap never spends the reserve. Returns the requests: the extra SELLs, then the BUY."""
     from portfolio import Engine, totals
     bar = int(cfg["core"]["min_buy_conviction"])
     gap = settings(cfg)["auto_swap_min_gap_pp"]
     q = _rank([e for e in state.get("funding_queue") or [] if e.get("stage") != "topup"])
     weak = [c for c in swap_candidates(state, mkt, cfg, today) if (c["conviction"] or 0) < bar]
     res_pct = current_reserve_pct(cfg, today)
-    out, used = [], set()
-    for c in weak:
-        for idea in q:
-            u = _upside(idea)
-            if idea["ticker"] in used or u is None or u - (c["upside_pct"] or 0) < gap:
+    pending = [copy.deepcopy(o["request"]) for o in state.get("pending", [])]
+    out, sold = [], set()
+    for idea in q:
+        u = _upside(idea)
+        if u is None:
+            continue
+        work = copy.deepcopy(state)
+        eng = Engine(work, mkt, cfg, watch, today)
+        eng.process(copy.deepcopy(pending + out))  # after waiting orders and the swaps already chosen
+        tt = totals(work)
+        if not tt["total"]:
+            continue
+        spare = max(0.0, tt["cash"] / tt["total"] * 100 - res_pct)
+        req = copy.deepcopy(idea["request"])
+        target = eng.sizer.target(int(req["conviction"]), idea["ticker"], work)[0]
+        picks, freed = [], 0.0
+        for c in weak:
+            if c["ticker"] in sold or c["ticker"] not in work["holdings"] or u - (c["upside_pct"] or 0) < gap:
                 continue
-            req = copy.deepcopy(idea["request"])
-            why = (f"automatic downgrade swap: {c['ticker']} is conviction {c['conviction']} (below the buy bar {bar}) "
-                   f"with {c['upside_pct'] or 0:+.0f}% upside to its {c['value_basis']}; {idea['ticker']} is conviction "
-                   f"{req.get('conviction')} with {u:+.0f}% to its "
-                   f"{value_and_basis(idea['ticker'], None, idea.get('fair_value_base'))[1]}")
-            work = copy.deepcopy(state)
-            eng = Engine(work, mkt, cfg, watch, today)
-            eng.process([copy.deepcopy(o["request"]) for o in state.get("pending", [])])  # after waiting orders
-            tt = totals(work)
-            if c["ticker"] not in work["holdings"] or not tt["total"]:
-                continue
-            cash_pct = tt["cash"] / tt["total"] * 100
-            freed = work["holdings"][c["ticker"]]["market_value_usd"] / tt["total"] * 100
-            cap = freed + max(0.0, cash_pct - res_pct) - 0.1  # 0.1pp margin for costs
-            req.update(replaces=c["ticker"], replacement_reason=why, cap_pct=round(cap, 2),
-                       reason=f"{req.get('reason', '')} [funding queue: decided {idea['added']}; {why}]".strip())
-            n = len(eng.rejections)
-            eng.process([copy.deepcopy(req)])
-            if len(eng.rejections) == n:
-                out.append(req)
-                used.add(idea["ticker"])
+            picks.append(c)
+            freed += work["holdings"][c["ticker"]]["market_value_usd"] / tt["total"] * 100
+            if freed + spare - 0.1 >= target:
                 break
+        if not picks:
+            continue
+        names = ", ".join(f"{c['ticker']} (conviction {c['conviction']}, {c['upside_pct'] or 0:+.0f}% to its "
+                          f"{c['value_basis']})" for c in picks)
+        why = (f"automatic downgrade swap: {names} below the buy bar {bar}; {idea['ticker']} is conviction "
+               f"{req.get('conviction')} with {u:+.0f}% to its "
+               f"{value_and_basis(idea['ticker'], None, idea.get('fair_value_base'))[1]}")
+        sells = [{"ticker": c["ticker"], "action": "SELL", "position_type": "CORE", "conviction": c["conviction"],
+                  "reason": f"funds {idea['ticker']}: {why}"} for c in picks[1:]]
+        req.update(replaces=picks[0]["ticker"], replacement_reason=why, cap_pct=round(freed + spare - 0.1, 2),
+                   reason=f"{req.get('reason', '')} [funding queue: decided {idea['added']}; {why}]".strip())
+        n = len(eng.rejections)
+        eng.process(copy.deepcopy(sells + [req]))
+        if len(eng.rejections) == n:
+            out += sells + [req]
+            sold |= {c["ticker"] for c in picks}
     return out
 
 
@@ -829,7 +864,7 @@ def main(argv=None) -> int:
                 # the swap may be capped below the idea's full size: the rest waits as a top-up, exactly like a
                 # starter position (review() completes it at once if it is already within min_step_pct)
                 st2 = load_state(sp, cfg)
-                keep_as_topup(st2, {r["ticker"] for r in reqs})
+                keep_as_topup(st2, {r["ticker"] for r in reqs if r["action"] == "BUY"})
                 atomic_write(sp, json.dumps(st2, indent=1, sort_keys=True))
             return p.returncode
         elif a.cmd == "brief":
