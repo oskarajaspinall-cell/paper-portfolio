@@ -204,3 +204,97 @@ OK research/NRIX/2026-12-13-evaluation.md Bear case=137 Bull case=105 decision=A
 [16:28:09] $ bin/py scripts/valuation.py NRIX --asof 2026-12-13 --eval research/NRIX/2026-12-13-evaluation.md
 [16:28:09] {"out": "research/NRIX/2026-12-13-valuation.md", "used": ["ev_revenue"], "fair_value": {"bear": 12.38, "base": 117.31, "bull": 142.4}, "price": 15.64}
 [16:28:10] == done NRIX
+[16:28:15] research/BUD-MTELEKOM/2026-12-13-macro.md
+OK research/BUD-MTELEKOM/2026-12-13-macro.md macro_weight=context words=124
+[16:28:15] $ bin/py scripts/check_docs.py macro research/BUD-MTELEKOM/2026-12-13-macro.md
+[16:28:15] OK research/BUD-MTELEKOM/2026-12-13-macro.md macro_weight=context words=124
+[16:28:15] $ claude -p Evaluate BUD:MTELEKOM for 2026-12-13: fact sheet research/BUD-MTELEKOM/factsheet-2026-12-13.md, note research/BUD-MTELEKOM/2026-12-13.md, state portfolio/state.json, macro overlay research/BUD-MTELEKOM/2026-12-13-macro.md. Reason for review: screen. Facts: source: global core ranking. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:28:16] == Research batch 03: 6 researched, 0 BUY, 6 AVOID -> reports/research/2026-12-13-batch-03.md; uploaded to GitHub
+[16:28:16] == initiate DFIN
+[16:28:16] $ bin/py scripts/sec_delta.py DFIN --asof 2026-12-13
+[16:28:26] I wrote the PRDO core note, and `check_docs.py` passes on it.
+
+- **Note:** `research/PRDO/2026-12-13.md`
+- **Fact sheet:** `research/PRDO/factsheet-2026-12-13.md`
+- **check_docs:** `OK research/PRDO/2026-12-13.md type=CORE 1=53 2=118 3=150 4=41 5=58 6=84 total=504`
+- **Peers:** LOPE, STRA, ATGE and UTI.
+- **Data conflicts:** none.
+- **Blocked URLs:** none. I made 1 WebFetch, of the 10-Q. Its text was truncated, so I couldn't read the legal matters, the South University terms or the segment mix. The note says so.
+[16:28:26] $ bin/py scripts/check_docs.py note research/PRDO/2026-12-13.md
+[16:28:26] OK research/PRDO/2026-12-13.md type=CORE 1=53 2=118 3=150 4=41 5=58 6=84 total=504
+[16:28:26] $ claude -p Ticker PRDO, date 2026-12-13. Research: research/PRDO/factsheet-2026-12-13.md, research/PRDO/2026-12-13.md. Macro snapshot: reports/macro/2026-12-13.md. Write research/PRDO/2026-12-13-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:28:30] OK research/DFIN/sec-delta-2026-12-13.md
+[16:28:30] $ claude -p Ticker DFIN, note type CORE, date 2026-12-13. Reason for review: screen. Facts: source: global core ranking. SEC filing delta: research/DFIN/sec-delta-2026-12-13.md (read it before any web fetch; it does not count toward the fetch cap). --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:28:41] research/PRDO/2026-12-13-macro.md
+OK research/PRDO/2026-12-13-macro.md macro_weight=context words=61
+[16:28:41] $ bin/py scripts/check_docs.py macro research/PRDO/2026-12-13-macro.md
+[16:28:41] OK research/PRDO/2026-12-13-macro.md macro_weight=context words=61
+[16:28:41] $ claude -p Evaluate PRDO for 2026-12-13: fact sheet research/PRDO/factsheet-2026-12-13.md, note research/PRDO/2026-12-13.md, state portfolio/state.json, macro overlay research/PRDO/2026-12-13-macro.md. Reason for review: screen. Facts: source: global core ranking. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:28:59] research/BUD-MTELEKOM/2026-12-13-evaluation.md — OK research/BUD-MTELEKOM/2026-12-13-evaluation.md Bear case=146 Bull case=131 decision=AVOID scorecard=6->3
+
+I didn't read `portfolio/state.json`: with an AVOID decision there was no buy to size. The FCF-margin decline is marked temporary because the company's own target leaves out spectrum spending, which suggests that spending caused it. No filing confirms this.
+[16:28:59] $ bin/py scripts/check_docs.py eval research/BUD-MTELEKOM/2026-12-13-evaluation.md
+[16:28:59] OK research/BUD-MTELEKOM/2026-12-13-evaluation.md Bear case=146 Bull case=131 decision=AVOID scorecard=6->3
+[16:28:59] $ bin/py scripts/valuation.py BUD:MTELEKOM --asof 2026-12-13 --eval research/BUD-MTELEKOM/2026-12-13-evaluation.md
+[16:29:00] {"out": "research/BUD-MTELEKOM/2026-12-13-valuation.md", "used": ["dcf", "ev_ebitda"], "fair_value": {"bear": 1316.31, "base": 3011.96, "bull": 4129.87}, "price": 2874}
+[16:29:01] == done BUD:MTELEKOM
+[16:29:02] == initiate SGX:EB5
+[16:29:02] $ bin/py scripts/sec_delta.py SGX:EB5 --asof 2026-12-13
+[16:29:02] SKIP SGX:EB5: not a US listing (SEC filers only)
+[16:29:02] $ claude -p Ticker SGX:EB5, note type CORE, date 2026-12-13. Reason for review: screen. Facts: source: global core ranking. --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:29:08] Note: research/DFIN/2026-12-13.md
+Fact sheet: research/DFIN/factsheet-2026-12-13.md
+OK research/DFIN/2026-12-13.md type=CORE 1=43 2=114 3=115 4=49 5=49 6=58 total=428
+Data conflicts: none. Blocked URLs: none. I made no WebFetch calls.
+
+Foreign revenue share is [data unavailable]. I did not fetch a primary source for it.
+[16:29:08] $ bin/py scripts/check_docs.py note research/DFIN/2026-12-13.md
+[16:29:08] OK research/DFIN/2026-12-13.md type=CORE 1=43 2=114 3=115 4=49 5=49 6=58 total=428
+[16:29:08] $ claude -p Ticker DFIN, date 2026-12-13. Research: research/DFIN/factsheet-2026-12-13.md, research/DFIN/2026-12-13.md. Macro snapshot: reports/macro/2026-12-13.md. Write research/DFIN/2026-12-13-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:29:26] research/DFIN/2026-12-13-macro.md
+OK research/DFIN/2026-12-13-macro.md macro_weight=context words=52
+[16:29:26] $ bin/py scripts/check_docs.py macro research/DFIN/2026-12-13-macro.md
+[16:29:26] OK research/DFIN/2026-12-13-macro.md macro_weight=context words=52
+[16:29:26] $ claude -p Evaluate DFIN for 2026-12-13: fact sheet research/DFIN/factsheet-2026-12-13.md, note research/DFIN/2026-12-13.md, state portfolio/state.json, macro overlay research/DFIN/2026-12-13-macro.md. Reason for review: screen. Facts: source: global core ranking. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:29:45] research/PRDO/2026-12-13-evaluation.md
+OK research/PRDO/2026-12-13-evaluation.md Bear case=147 Bull case=126 decision=AVOID scorecard=7->3
+
+The decision is AVOID at conviction 3. I set the entry price to 23.0, anchored on the EV/EBITDA method's base of 23.23 and not on base fair value × 0.85, because the fact sheet flags the fair value as unreliable. The portfolio's entry watch may set its own price from the scorecard.
+[16:29:45] $ bin/py scripts/check_docs.py eval research/PRDO/2026-12-13-evaluation.md
+[16:29:45] OK research/PRDO/2026-12-13-evaluation.md Bear case=147 Bull case=126 decision=AVOID scorecard=7->3
+[16:29:45] $ bin/py scripts/valuation.py PRDO --asof 2026-12-13 --eval research/PRDO/2026-12-13-evaluation.md
+[16:29:45] {"out": "research/PRDO/2026-12-13-valuation.md", "used": ["dcf", "ev_ebitda"], "fair_value": {"bear": 29.34, "base": 55.97, "bull": 63.4}, "price": 26.89}
+[16:29:46] == done PRDO
+[16:30:10] Note: research/SGX-EB5/2026-12-13.md
+Fact sheet: research/SGX-EB5/factsheet-2026-12-13.md
+Check: OK research/SGX-EB5/2026-12-13.md type=CORE 1=61 2=128 3=112 4=30 5=51 6=58 total=440
+
+- **Blocked URL:** https://www.first-resources.com/ is not on the allowlist. The note therefore has no company-reported revenue split by country, and it marks the country mix [data unavailable].
+- **Missing fair value:** the fact sheet's fair value is [data unavailable] because the FX rate for USD was missing.
+- **Unexplained fall:** the 45% fall over 3 months has no cause in the fact sheet's headlines, which are filing notices only. The note flags it as an open item for the evaluator.
+[16:30:10] $ bin/py scripts/check_docs.py note research/SGX-EB5/2026-12-13.md
+[16:30:10] OK research/SGX-EB5/2026-12-13.md type=CORE 1=61 2=128 3=112 4=30 5=51 6=58 total=440
+[16:30:10] $ claude -p Ticker SGX:EB5, date 2026-12-13. Research: research/SGX-EB5/factsheet-2026-12-13.md, research/SGX-EB5/2026-12-13.md. Macro snapshot: reports/macro/2026-12-13.md. Write research/SGX-EB5/2026-12-13-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:30:25] research/DFIN/2026-12-13-evaluation.md
+OK research/DFIN/2026-12-13-evaluation.md Bear case=135 Bull case=120 decision=AVOID scorecard=8->3
+
+Not checked: I didn't look for an earlier DFIN verdict from the last 30 days, because the instructions limit me to the fact sheet, note, macro overlay and state files. The checker passed and raised no consistency problem. The value blend upside came out at 9.94%, just under the 10% line that would have given an extra trend point. I left the scenarios as I first judged them and did not adjust them to reach it.
+[16:30:25] $ bin/py scripts/check_docs.py eval research/DFIN/2026-12-13-evaluation.md
+[16:30:25] OK research/DFIN/2026-12-13-evaluation.md Bear case=135 Bull case=120 decision=AVOID scorecard=8->3
+[16:30:25] $ bin/py scripts/valuation.py DFIN --asof 2026-12-13 --eval research/DFIN/2026-12-13-evaluation.md
+[16:30:25] {"out": "research/DFIN/2026-12-13-valuation.md", "used": ["dcf", "ev_revenue"], "fair_value": {"bear": 27.78, "base": 69.59, "bull": 76.29}, "price": 61.64}
+[16:30:26] == done DFIN
+[16:30:43] research/SGX-EB5/2026-12-13-macro.md
+OK research/SGX-EB5/2026-12-13-macro.md macro_weight=context words=57
+[16:30:43] $ bin/py scripts/check_docs.py macro research/SGX-EB5/2026-12-13-macro.md
+[16:30:43] OK research/SGX-EB5/2026-12-13-macro.md macro_weight=context words=57
+[16:30:43] $ claude -p Evaluate SGX:EB5 for 2026-12-13: fact sheet research/SGX-EB5/factsheet-2026-12-13.md, note research/SGX-EB5/2026-12-13.md, state portfolio/state.json, macro overlay research/SGX-EB5/2026-12-13-macro.md. Reason for review: screen. Facts: source: global core ranking. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:31:23] research/SGX-EB5/2026-12-13-evaluation.md
+OK research/SGX-EB5/2026-12-13-evaluation.md Bear case=143 Bull case=127 decision=AVOID scorecard=5->3
+
+The cause of the stock's 45% three-month fall is still unknown. The Q3 2026 release was never read, and Indonesian policy risk couldn't be checked. No fair value could be calculated, so the entry price is left null.
+[16:31:23] $ bin/py scripts/check_docs.py eval research/SGX-EB5/2026-12-13-evaluation.md
+[16:31:23] OK research/SGX-EB5/2026-12-13-evaluation.md Bear case=143 Bull case=127 decision=AVOID scorecard=5->3
+[16:31:23] $ bin/py scripts/valuation.py SGX:EB5 --asof 2026-12-13 --eval research/SGX-EB5/2026-12-13-evaluation.md
+[16:31:24] {"out": "research/SGX-EB5/2026-12-13-valuation.md", "used": null, "fair_value": {}, "price": 2.36}
+[16:31:25] == done SGX:EB5
