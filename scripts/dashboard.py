@@ -206,8 +206,10 @@ def add_world(ser: list[dict], closes: dict | None) -> None:
 def stock_vs_index(ledger: list[dict], state: dict, spy: dict, vt: dict | None) -> list[dict]:
     """Owner request 2026-12-05: each stock bought (sold ones too) against the same money put into the S&P 500 / VT
     on the same dates. Our gain = every ledger cash flow (buys -, sells/trims/dividends +) + today's value + dividends
-    still due. Index gain = the same buys and sells replayed in the index at the close on or before each date
-    (dividend rows are not replayed). `spy` / `vt`: {date: close}, dividends included."""
+    still due. Index gain = the same dollars put into the index at each buy/add (close on or before the date); each
+    trim/sell sells the SAME SHARE of the index position as of the stock (2026-12-14: selling the same dollars left index
+    units behind after a full sale, so a sold stock's figure kept moving). Dividend rows are not replayed.
+    `spy` / `vt`: {date: close}, dividends included."""
     def close(c, d):
         ds = [x for x in c if x <= d]
         return c[max(ds)] if ds else None
@@ -222,20 +224,27 @@ def stock_vs_index(ledger: list[dict], state: dict, spy: dict, vt: dict | None) 
     out = []
     for t, rs in rows.items():
         h = state["holdings"].get(t)
-        flows = [(r["date"], r["side"], float(r.get("cash_change_usd") or 0)) for r in rs]
-        invested = -sum(c for _, side, c in flows if side in ("BUY", "ADD"))
-        gain = sum(c for *_, c in flows) + (h["market_value_usd"] if h else 0) + due.get(t, 0)
+        flows = [(r["date"], r["side"], float(r.get("cash_change_usd") or 0), float(r.get("shares") or 0)) for r in rs]
+        invested = -sum(c for _, side, c, _ in flows if side in ("BUY", "ADD"))
+        gain = sum(c for _, _, c, _ in flows) + (h["market_value_usd"] if h else 0) + due.get(t, 0)
         rel = {}
         for k, c in (("spy", spy), ("vt", vt)):
             if not c:
                 rel[k] = None
                 continue
-            units = cash = 0.0
-            for d, side, cf in flows:
+            units = cash = held = 0.0
+            for d, side, cf, n in flows:
                 if side == "DIVIDEND" or not close(c, d):
                     continue
-                units -= cf / close(c, d)
-                cash += cf
+                if side in ("BUY", "ADD"):
+                    units -= cf / close(c, d)
+                    cash += cf
+                    held += n
+                elif held:
+                    out_u = units * min(1.0, n / held)
+                    units -= out_u
+                    cash += out_u * close(c, d)
+                    held -= n
             rel[k] = round(gain - (cash + units * c[max(c)]), 2)
         out.append({"ticker": t, "held": bool(h), "invested": round(invested, 2), "gain": round(gain, 2),
                     "vs_spy": rel["spy"], "vs_vt": rel["vt"]})
