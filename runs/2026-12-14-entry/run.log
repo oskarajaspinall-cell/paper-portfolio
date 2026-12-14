@@ -1,0 +1,97 @@
+[16:14:02] == re-research HAL (entry price hit)
+[16:14:02] == re-research EWBC (dip radar)
+[16:14:02] == re-research WSE:PZU (dip radar)
+[16:14:02] $ bin/py scripts/sec_delta.py HAL --asof 2026-12-14
+[16:14:02] $ bin/py scripts/sec_delta.py EWBC --asof 2026-12-14
+[16:14:02] $ bin/py scripts/sec_delta.py WSE:PZU --asof 2026-12-14
+[16:14:03] SKIP WSE:PZU: not a US listing (SEC filers only)
+[16:14:03] $ claude -p Ticker WSE:PZU, note type CORE, date 2026-12-14. Reason for review: dip. Facts: detail: Dip radar: the close 64.9 (2026-12-11) is -14.5% over the 20 sessions since our last research (2026-11-08) vs the S&P 500 -6.8% (beta 0.4); the stock-specific part is -11.7% (-2.2 standard deviations); -11.1% since our A. --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:27:12] OK research/HAL/sec-delta-2026-12-14.md
+[16:27:12] $ claude -p Ticker HAL, note type CORE, date 2026-12-14. Reason for review: entry_hit. Facts: entry price: 29.9306; price: traded at 28.64 at 11:56 ET. SEC filing delta: research/HAL/sec-delta-2026-12-14.md (read it before any web fetch; it does not count toward the fetch cap). --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:28:53] OK research/EWBC/sec-delta-2026-12-14.md
+[16:28:53] $ claude -p Ticker EWBC, note type CORE, date 2026-12-14. Reason for review: dip. Facts: detail: Dip radar: the close 111.2 (2026-12-11) is -15.2% over the 20 sessions since our last research (2026-11-09) vs the S&P 500 -6.8% (beta 0.49); the stock-specific part is -11.8% (-2.37 standard deviations); -15.8% since ou. SEC filing delta: research/EWBC/sec-delta-2026-12-14.md (read it before any web fetch; it does not count toward the fetch cap). --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:32:22] Note: research/WSE-PZU/2026-12-14.md
+Fact sheet: research/WSE-PZU/factsheet-2026-12-14.md
+Check: OK research/WSE-PZU/2026-12-14.md type=CORE 1=54 2=136 3=122 4=39 5=73 6=120 total=544
+
+Data conflicts and blocked URLs:
+- Conflict: the fact sheet shows the next earnings date as Nov 19, 2026, which has already passed. I flagged it in the note.
+- No URLs were blocked.
+- I used two fetches (stockanalysis.com transcripts); the Q3 call transcript was the only one I read for this note.
+- Peers used: AMS:NN, BIT:G, ETR:TLX, HEL:SAMPO.
+[16:32:22] $ bin/py scripts/check_docs.py note research/WSE-PZU/2026-12-14.md
+[16:32:22] OK research/WSE-PZU/2026-12-14.md type=CORE 1=54 2=136 3=122 4=39 5=73 6=120 total=544
+[16:32:22] $ bin/py scripts/macro_data.py --asof 2026-12-14
+[16:32:39] The fact sheet script is still running, and I'm waiting on it before I can write the note.
+
+Note is written and passes the check. Nothing else is outstanding.
+
+- Note: `research/HAL/2026-12-14.md`
+- Fact sheet: `research/HAL/factsheet-2026-12-14.md`
+- check_docs: `OK research/HAL/2026-12-14.md type=CORE 1=67 2=135 3=117 4=31 5=68 6=68 total=486`
+- Data conflicts: none.
+- Blocked URLs: none.
+- One WebFetch used (the 10-Q on sec.gov).
+- The 10-Q fetch did not show the new $3.7B buyback authorisation. The note cites it only from the stockanalysis.com headline list.
+[16:32:39] $ bin/py scripts/check_docs.py note research/HAL/2026-12-14.md
+[16:32:39] OK research/HAL/2026-12-14.md type=CORE 1=67 2=135 3=117 4=31 5=68 6=68 total=486
+[16:32:39] $ bin/py scripts/macro_data.py --asof 2026-12-14
+[16:32:47] Note: research/EWBC/2026-12-14.md
+Fact sheet: research/EWBC/factsheet-2026-12-14.md
+check_docs: OK research/EWBC/2026-12-14.md type=CORE 1=54 2=131 3=116 4=50 5=59 6=134 total=544
+
+Data conflicts and blocked URLs:
+- No data conflicts and no blocked URLs.
+- I made no WebFetch calls.
+- The revenue share by country is [data unavailable] in the note, so the China share of revenue is not stated.
+- The note cites the "raised FY net interest income guidance" and "lower charge-off guidance" from the Q3 call headline (a stockanalysis.com transcript page). It uses no number from it.
+- The dip radar's -15.2% and -2.37 standard deviation figures are not in the fact sheet, so I left them out of the note. It uses the fact sheet's 3-month momentum instead.
+[16:32:47] $ bin/py scripts/check_docs.py note research/EWBC/2026-12-14.md
+[16:32:47] OK research/EWBC/2026-12-14.md type=CORE 1=54 2=131 3=116 4=50 5=59 6=134 total=544
+[16:32:47] $ bin/py scripts/macro_data.py --asof 2026-12-14
+[16:35:21] {"out": "reports/macro/2026-12-14.md", "series": 24, "unavailable": []}
+[16:35:21] $ claude -p Ticker WSE:PZU, date 2026-12-14. Research: research/WSE-PZU/factsheet-2026-12-14.md, research/WSE-PZU/2026-12-14.md. Macro snapshot: reports/macro/2026-12-14.md. Write research/WSE-PZU/2026-12-14-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:35:26] {"out": "reports/macro/2026-12-14.md", "series": 24, "unavailable": []}
+[16:35:26] $ claude -p Ticker HAL, date 2026-12-14. Research: research/HAL/factsheet-2026-12-14.md, research/HAL/2026-12-14.md. Macro snapshot: reports/macro/2026-12-14.md. Write research/HAL/2026-12-14-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:35:30] {"out": "reports/macro/2026-12-14.md", "series": 24, "unavailable": []}
+[16:35:30] $ claude -p Ticker EWBC, date 2026-12-14. Research: research/EWBC/factsheet-2026-12-14.md, research/EWBC/2026-12-14.md. Macro snapshot: reports/macro/2026-12-14.md. Write research/EWBC/2026-12-14-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:35:43] research/HAL/2026-12-14-macro.md
+OK research/HAL/2026-12-14-macro.md macro_weight=context words=72
+[16:35:43] $ bin/py scripts/check_docs.py macro research/HAL/2026-12-14-macro.md
+[16:35:44] OK research/HAL/2026-12-14-macro.md macro_weight=context words=72
+[16:35:44] $ claude -p Evaluate HAL for 2026-12-14: fact sheet research/HAL/factsheet-2026-12-14.md, note research/HAL/2026-12-14.md, state portfolio/state.json, macro overlay research/HAL/2026-12-14-macro.md. Reason for review: entry_hit. Facts: entry price: 29.9306; price: traded at 28.64 at 11:56 ET. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:35:48] research/WSE-PZU/2026-12-14-macro.md
+OK research/WSE-PZU/2026-12-14-macro.md macro_weight=context words=95
+[16:35:48] $ bin/py scripts/check_docs.py macro research/WSE-PZU/2026-12-14-macro.md
+[16:35:48] OK research/WSE-PZU/2026-12-14-macro.md macro_weight=context words=95
+[16:35:48] $ claude -p Evaluate WSE:PZU for 2026-12-14: fact sheet research/WSE-PZU/factsheet-2026-12-14.md, note research/WSE-PZU/2026-12-14.md, state portfolio/state.json, macro overlay research/WSE-PZU/2026-12-14-macro.md. Reason for review: dip. Facts: detail: Dip radar: the close 64.9 (2026-12-11) is -14.5% over the 20 sessions since our last research (2026-11-08) vs the S&P 500 -6.8% (beta 0.4); the stock-specific part is -11.7% (-2.2 standard deviations); -11.1% since our A. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:36:09] research/EWBC/2026-12-14-macro.md
+OK research/EWBC/2026-12-14-macro.md macro_weight=secondary words=203
+[16:36:09] $ bin/py scripts/check_docs.py macro research/EWBC/2026-12-14-macro.md
+[16:36:09] OK research/EWBC/2026-12-14-macro.md macro_weight=secondary words=203
+[16:36:09] $ claude -p Evaluate EWBC for 2026-12-14: fact sheet research/EWBC/factsheet-2026-12-14.md, note research/EWBC/2026-12-14.md, state portfolio/state.json, macro overlay research/EWBC/2026-12-14-macro.md. Reason for review: dip. Facts: detail: Dip radar: the close 111.2 (2026-12-11) is -15.2% over the 20 sessions since our last research (2026-11-09) vs the S&P 500 -6.8% (beta 0.49); the stock-specific part is -11.8% (-2.37 standard deviations); -15.8% since ou. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:36:18] research/HAL/2026-12-14-evaluation.md
+OK research/HAL/2026-12-14-evaluation.md Bear case=142 Bull case=130 decision=AVOID scorecard=6->3
+[16:36:18] $ bin/py scripts/check_docs.py eval research/HAL/2026-12-14-evaluation.md
+[16:36:18] OK research/HAL/2026-12-14-evaluation.md Bear case=142 Bull case=130 decision=AVOID scorecard=6->3
+[16:36:18] $ bin/py scripts/valuation.py HAL --asof 2026-12-14 --eval research/HAL/2026-12-14-evaluation.md
+[16:36:18] {"out": "research/HAL/2026-12-14-valuation.md", "used": ["dcf", "ev_ebitda"], "fair_value": {"bear": 26.68, "base": 36.22, "bull": 64.92}, "price": 27.82}
+[16:36:19] == HAL: AVOID 3
+[16:36:30] research/WSE-PZU/2026-12-14-evaluation.md
+OK research/WSE-PZU/2026-12-14-evaluation.md Bear case=146 Bull case=107 decision=AVOID scorecard=5->3
+
+The decision is AVOID at conviction 3, the same as the 2026-12-12 evaluation. The dip signal comes from that same 64.90 close and the same Q3 results, so I added the `no_new_evidence` veto. It doesn't change the outcome because the score is already 3.
+
+To check consistency I also read the 2026-12-12 evaluation, which isn't one of the listed inputs. I did not read the `CLAUDE.md` limits because this isn't a buy. The macro overlay couldn't verify the Polish rate, currency or tax items. If a CIT rise is confirmed, the key-risk judgement should be redone.
+[16:36:30] $ bin/py scripts/check_docs.py eval research/WSE-PZU/2026-12-14-evaluation.md
+[16:36:30] OK research/WSE-PZU/2026-12-14-evaluation.md Bear case=146 Bull case=107 decision=AVOID scorecard=5->3
+[16:36:30] $ bin/py scripts/valuation.py WSE:PZU --asof 2026-12-14 --eval research/WSE-PZU/2026-12-14-evaluation.md
+[16:36:31] {"out": "research/WSE-PZU/2026-12-14-valuation.md", "used": ["pb_roe", "pe"], "fair_value": {"bear": 51.9, "base": 77.17, "bull": 81.31}, "price": 64.9}
+[16:36:32] == WSE:PZU: AVOID 3
+[16:37:20] research/EWBC/2026-12-14-evaluation.md
+OK research/EWBC/2026-12-14-evaluation.md Bear case=149 Bull case=128 decision=AVOID scorecard=6->3
+[16:37:20] $ bin/py scripts/check_docs.py eval research/EWBC/2026-12-14-evaluation.md
+[16:37:20] OK research/EWBC/2026-12-14-evaluation.md Bear case=149 Bull case=128 decision=AVOID scorecard=6->3
+[16:37:20] $ bin/py scripts/valuation.py EWBC --asof 2026-12-14 --eval research/EWBC/2026-12-14-evaluation.md
+[16:37:20] {"out": "research/EWBC/2026-12-14-valuation.md", "used": ["pb_roe", "fcfe"], "fair_value": {"bear": 125.26, "base": 136.22, "bull": 165.51}, "price": 111.2}
+[16:37:21] == EWBC: AVOID 3
