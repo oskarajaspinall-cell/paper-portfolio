@@ -65,6 +65,8 @@ def build(asof: str, log_text: str = "") -> tuple[str, str]:
     pend = state.get("pending", [])
     if pend:
         L.append("- Pending for the next open: " + ", ".join(f"{o['request']['action']} {o['request']['ticker']}"
+                                                            + (f" (selling {o['request']['replaces']} in the same order)"
+                                                               if o['request'].get('replaces') else "")
                                                             for o in pend) + ".")
     divs = [r for r in _csv(port / "ledger.csv") if r["date"] == session and r["side"] in ("DIVIDEND", "SPLIT")]
     L += [f"- {r['side'].title()} {r['ticker']}: {usd(float(r['cash_change_usd']))}" for r in divs]
