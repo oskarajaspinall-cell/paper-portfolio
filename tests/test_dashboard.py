@@ -118,3 +118,17 @@ def test_live_snapshot_falls_back_for_unmapped_exchange(monkeypatch):
     monkeypatch.setattr(D, "sa_quotes", lambda ts: {t: {"price": 14740.0, "date": "2026-12-10", "uk": "x"} for t in ts})
     snap = D.live_snapshot(["ACGL", "BUD:RICHTER"], fetch=yahoo, fallback=["BUD:RICHTER", "ACGL"])
     assert snap["ACGL"]["price"] == 10.0 and snap["BUD:RICHTER"]["price"] == 14740.0  # ACGL not re-fetched
+
+
+def test_stock_vs_index_uses_the_index_open_when_the_stock_filled_at_the_open():
+    from dashboard import stock_vs_index
+    ledger = [{"date": "2026-10-01", "fill_close_date": "2026-10-01", "ticker": "A", "side": "BUY", "shares": "10",
+               "cash_change_usd": "-1000", "reason": "x [order 1 filled at the open of 2026-10-01]"},
+              {"date": "2026-10-02", "fill_close_date": "2026-10-01", "ticker": "B", "side": "BUY", "shares": "10",
+               "cash_change_usd": "-1000", "reason": "priced on the previous close"}]
+    state = {"holdings": {"A": {"market_value_usd": 1000.0}, "B": {"market_value_usd": 1000.0}}}
+    spy = {"2026-10-01": 100.0, "2026-10-02": 125.0}
+    rows = {r["ticker"]: r for r in stock_vs_index(ledger, state, spy, None, {"spy": {"2026-10-01": 80.0, "2026-10-02": 90.0}})}
+    assert rows["A"]["vs_spy"] == -562.5  # 12.5 units bought at the 80 open -> 1562.5 now
+    assert rows["B"]["vs_spy"] == -250    # priced on the 1 Oct close: 10 units at 100 -> 1250
+    assert {r["ticker"]: r for r in stock_vs_index(ledger, state, spy, None)}["A"]["vs_spy"] == -250  # no opens: close

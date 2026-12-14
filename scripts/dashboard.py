@@ -203,16 +203,27 @@ def add_world(ser: list[dict], closes: dict | None) -> None:
         p["world"] = c / base * 100 if c else None
 
 
-def stock_vs_index(ledger: list[dict], state: dict, spy: dict, vt: dict | None) -> list[dict]:
+def fill_basis(r: dict) -> tuple[str, str]:
+    """(price date, "open" | "close") of a ledger fill: orders fill at the open; a row priced on an earlier close
+    (the first day, a sizing trim) used that close."""
+    d = r.get("fill_close_date") or r["date"]
+    return d, "open" if d == r["date"] and "filled at the open" in (r.get("reason") or "") else "close"
+
+
+def stock_vs_index(ledger: list[dict], state: dict, spy: dict, vt: dict | None,
+                   opens: dict | None = None) -> list[dict]:
     """Owner request 2026-12-05: each stock bought (sold ones too) against the same money put into the S&P 500 / VT
     on the same dates. Our gain = every ledger cash flow (buys -, sells/trims/dividends +) + today's value + dividends
     still due. Index gain = the same dollars put into the index at each buy/add (close on or before the date); each
     trim/sell sells the SAME SHARE of the index position as of the stock (2026-12-14: selling the same dollars left index
     units behind after a full sale, so a sold stock's figure kept moving). Dividend rows are not replayed.
-    `spy` / `vt`: {date: close}, dividends included."""
+    `spy` / `vt`: {date: close}, dividends included. `opens` {"spy"|"vt": {date: open}}, adjusted the same way:
+    owner 2026-12-14, the index is bought/sold at the same moment the stock filled (the open), not that day's close.
+    A missing open (no network) falls back to the close."""
     def close(c, d):
         ds = [x for x in c if x <= d]
         return c[max(ds)] if ds else None
+    # shortcut: the one live (intraday) fill uses the index close; store an intraday index price if live fills grow
     due = {}
     for r in state.get("receivables") or []:
         due[r.get("ticker")] = due.get(r.get("ticker"), 0) + float(r.get("net_usd") or 0)
@@ -224,31 +235,55 @@ def stock_vs_index(ledger: list[dict], state: dict, spy: dict, vt: dict | None) 
     out = []
     for t, rs in rows.items():
         h = state["holdings"].get(t)
-        flows = [(r["date"], r["side"], float(r.get("cash_change_usd") or 0), float(r.get("shares") or 0)) for r in rs]
-        invested = -sum(c for _, side, c, _ in flows if side in ("BUY", "ADD"))
-        gain = sum(c for _, _, c, _ in flows) + (h["market_value_usd"] if h else 0) + due.get(t, 0)
+        flows = [(*fill_basis(r), r["side"], float(r.get("cash_change_usd") or 0), float(r.get("shares") or 0))
+                 for r in rs]
+        invested = -sum(c for *_, side, c, _ in flows if side in ("BUY", "ADD"))
+        gain = sum(c for *_, c, _ in flows) + (h["market_value_usd"] if h else 0) + due.get(t, 0)
         rel = {}
         for k, c in (("spy", spy), ("vt", vt)):
             if not c:
                 rel[k] = None
                 continue
+            o = (opens or {}).get(k) or {}
             units = cash = held = 0.0
-            for d, side, cf, n in flows:
-                if side == "DIVIDEND" or not close(c, d):
+            for d, basis, side, cf, n in flows:
+                px = o.get(d) if basis == "open" else None
+                px = px or close(c, d)
+                if side == "DIVIDEND" or not px:
                     continue
                 if side in ("BUY", "ADD"):
-                    units -= cf / close(c, d)
+                    units -= cf / px
                     cash += cf
                     held += n
                 elif held:
                     out_u = units * min(1.0, n / held)
                     units -= out_u
-                    cash += out_u * close(c, d)
+                    cash += out_u * px
                     held -= n
             rel[k] = round(gain - (cash + units * c[max(c)]), 2)
         out.append({"ticker": t, "held": bool(h), "invested": round(invested, 2), "gain": round(gain, 2),
                     "vs_spy": rel["spy"], "vs_vt": rel["vt"]})
     return sorted(out, key=lambda r: -(r["vs_spy"] or 0))
+
+
+def index_opens(spy_c: dict, spy_close: dict) -> dict | None:
+    """Opening prices of SPY and VT (Yahoo), adjusted like their closes: SPY plus the same dividends as spy_c that day,
+    VT scaled by Yahoo's adj_close/close. Falls back to the last good copy; None if never fetched."""
+    cache = ROOT / "data" / "cache" / "index_opens.json"
+    try:
+        from prices import YahooPrices
+        yp, out = YahooPrices(period="2y"), {"spy": {}, "vt": {}}
+        for r in yp.history("SPY")["rows"]:
+            if r.get("open") and r["date"] in spy_c and r["date"] in spy_close:
+                out["spy"][r["date"]] = r["open"] + spy_c[r["date"]] - spy_close[r["date"]]
+        for r in yp.history("VT")["rows"]:
+            if r.get("open") and r.get("close"):
+                out["vt"][r["date"]] = r["open"] * (r.get("adj_close") or r["close"]) / r["close"]
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        cache.write_text(json.dumps(out))
+        return out
+    except Exception:  # noqa: BLE001  a missing open falls back to the close, never blocks the page
+        return json.loads(cache.read_text()) if cache.exists() else None
 
 
 REVIEW_DATE = "early January 2027"
@@ -487,7 +522,8 @@ def build_data(live: bool = True) -> dict:
             dv = float(v["spy_div_cum"]) if v.get("spy_div_cum") not in ("", None) else None
             div0 = dv if div0 is None and dv is not None else div0
             spy_c[v["date"]] = float(v["spy_close"]) + ((dv or 0) - (div0 or 0) if dv is not None else 0)
-    stock_excess = [{**r, "name": names.get(r["ticker"], "")} for r in stock_vs_index(all_ledger, state, spy_c, wc)]
+    opens = index_opens(spy_c, {v["date"]: float(v["spy_close"]) for v in vals if v.get("spy_close") not in ("", None)}) if live else None
+    stock_excess = [{**r, "name": names.get(r["ticker"], "")} for r in stock_vs_index(all_ledger, state, spy_c, wc, opens)]
     ledger = all_ledger[-25:][::-1]
     decisions = _csv(port / "decisions.csv")
     today = dt.date.today().isoformat()
