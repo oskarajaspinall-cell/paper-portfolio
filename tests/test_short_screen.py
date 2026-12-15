@@ -44,6 +44,8 @@ def test_trend_turned():
     falling = [100 - i * 0.5 for i in range(60)]
     rising = [100 + i * 0.5 for i in range(60)]
     assert SC.trend_turned(falling) and not SC.trend_turned(rising) and not SC.trend_turned(falling[:40])
+    assert SC.trend_turned(falling[:40], 20)                            # the 20-day turn needs only 25 closes
+    assert SC.fade_pct([100, 80, 60]) == pytest.approx(40) and SC.fade_pct([]) is None
 
 
 def test_guards(scfg):
@@ -52,6 +54,8 @@ def test_guards(scfg):
     assert any("crowded" in x for x in g) and any("small" in x for x in g) and any("takeover" in x for x in g)
     assert any("results due 2026-11-20" in x for x in g) and "on the buy watchlist" in g
     assert SC.guards(SC.fact_sheet_signals(SHEET), "", 200.0, "2026-12-01", False, False, scfg) == []
+    faded = dict(SC.fact_sheet_signals(SHEET), fade_pct=72.0)            # SNDK 2026-12-15: the fall already happened
+    assert SC.guards(faded, "", 200.0, "2026-12-01", False, False, scfg) == ["already faded: 72% below its 52-week high"]
 
 
 def test_put_choice_and_thin_chain(scfg):

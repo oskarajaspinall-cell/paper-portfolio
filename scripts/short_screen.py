@@ -6,7 +6,7 @@ A candidate is the latest CORE AVOID at conviction <= [short].max_conviction, at
 fact sheet shows earnings at a cyclical peak (ROIC or operating margin far above its own 5-year median, with a
 positive margin) and that passes the guards (short interest, size, takeover, results due, held / on the buy watch).
 Each gets a confidence score 0-7 (`confidence`); it QUALIFIES when the score is at least min_confidence and the
-trend has turned (close below a falling 50-day average). Fair value is not used: a DCF on peak earnings makes a
+trend has turned (close below a falling [short].trend_sma_days average; 50 until 2026-12-15). Fair value is not used: a DCF on peak earnings makes a
 peaking cyclical look fairly priced (replay 2026-11-18: with it, none of SNDK, WDC, VLO, NVDA passed).
 
 Universe pass (owner 2026-12-07: 0 qualified in 19 days from our own rejects): once a week (`ensure_universe`, run by
@@ -94,12 +94,17 @@ def peak_cycle(sig: dict, cfg: dict) -> bool:
     return (rp is not None and rp >= s["roic_peak_pp"]) or (om.get("peak_pp") or -999) >= s["margin_peak_pp"]
 
 
-def trend_turned(closes: list[float]) -> bool:
-    """Close below its 50-day average and the 50-day lower than 5 sessions ago (don't short strength)."""
-    if len(closes) < 55:
+def trend_turned(closes: list[float], n: int = 50) -> bool:
+    """Close below its n-day average and that average lower than 5 sessions ago (don't short strength)."""
+    if len(closes) < n + 5:
         return False
-    sma = sum(closes[-50:]) / 50
-    return closes[-1] < sma < sum(closes[-55:-5]) / 50
+    sma = sum(closes[-n:]) / n
+    return closes[-1] < sma < sum(closes[-n - 5:-5]) / n
+
+
+def fade_pct(closes: list[float]) -> float | None:
+    """How far the close sits below its 52-week closing high, in %."""
+    return 100 * (1 - closes[-1] / max(closes[-252:])) if closes else None
 
 
 def adr_map() -> dict[str, str]:
@@ -121,6 +126,8 @@ def guards(sig: dict, eval_md: str, market_cap_usd_bn: float | None, asof: str, 
         out.append(f"crowded: short interest {sig['short_interest']:g}%")
     if market_cap_usd_bn is not None and market_cap_usd_bn < s["min_market_cap_usd_bn"]:
         out.append(f"small: ${market_cap_usd_bn:.1f}bn")
+    if (sig.get("fade_pct") or 0) > s["max_fade_pct"]:
+        out.append(f"already faded: {sig['fade_pct']:.0f}% below its 52-week high")
     if TAKEOVER.search(eval_md):
         out.append("takeover / bid mentioned in the research")
     nr = sig.get("next_results")
@@ -240,15 +247,17 @@ def screen(asof: str, cfg: dict, mkt) -> list[dict]:
     out = []
 
     def add(t, sig, conv, decided, evaluation, eval_md, source):
-        g = guards(sig, eval_md, caps.get(t), asof, t in state.get("holdings", {}), t in watched, cfg, t, adrs.get(t))
         try:
             closes = [x["close"] for x in mkt.history(t)["rows"] if x.get("close") and x["date"] <= asof]
-            q = mkt.quote(t, asof)
+            q, err = mkt.quote(t, asof), None
         except DataError as e:
-            g.append(f"no prices ({e.field})")
-            closes, q = [], None
+            closes, q, err = [], None, e
+        sig = dict(sig, fade_pct=fade_pct(closes))
+        g = guards(sig, eval_md, caps.get(t), asof, t in state.get("holdings", {}), t in watched, cfg, t, adrs.get(t))
+        if err:
+            g.append(f"no prices ({err.field})")
         score = confidence(sig, conv, cfg)
-        turned = trend_turned(closes)
+        turned = trend_turned(closes, s["trend_sma_days"])
         out.append({"ticker": t, "decided": decided, "conviction": conv, "evaluation": evaluation, "source": source,
                     "industry": sig.get("industry", ""), "confidence": score, "trend_turned": turned, "guards": g,
                     "roic_peak_pp": (sig.get("ROIC") or {}).get("peak_pp"),

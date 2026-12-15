@@ -504,6 +504,11 @@ margin_peak_pp_strong = 30
 stretched_200d_pct = 20           # +1 when the research found the price this far above its 200-day
 parabolic_12m_pct = 100           # +1 when the 12-month change was at least this
 min_confidence = 5                # owner 2026-11-18: only the shorts we are most confident in (0-7)
+trend_sma_days = 20               # owner 2026-12-15 (was 50): "trend turned" = close below a falling average of this many
+                                  # days. On the Dec-16 candidates the 50-day turn fired at a median -21% from the peak (SNDK
+                                  # -53%, TYO:285A -64%), the 20-day about 2 weeks earlier (SNDK -31%, TYO:285A -38%)
+max_fade_pct = 35                 # guard (owner 2026-12-15): close more than this below its 52-week closing high = the fall
+                                  # already happened (SNDK -72%, TYO:285A -76%: both rejected NO 1 for exactly that)
 max_open = 3                      # shadow shorts open at once, one per industry
 max_short_interest_pct = 15       # guards: crowded (squeeze) ...
 min_market_cap_usd_bn = 2         # ... small ...
