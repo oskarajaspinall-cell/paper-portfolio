@@ -1,0 +1,93 @@
+[15:30:29] == re-research DFIN (entry price hit)
+[15:30:29] == re-research OXY (entry price hit)
+[15:30:29] == re-research SLB (entry price hit)
+[15:30:29] $ bin/py scripts/sec_delta.py DFIN --asof 2026-12-16
+[15:30:29] $ bin/py scripts/sec_delta.py OXY --asof 2026-12-16
+[15:30:29] $ bin/py scripts/sec_delta.py SLB --asof 2026-12-16
+[15:30:44] OK research/SLB/sec-delta-2026-12-16.md
+[15:30:44] $ claude -p Ticker SLB, note type CORE, date 2026-12-16. Reason for review: entry_hit. Facts: entry price: 42.075; price: traded at 42.07 at 10:30 ET. SEC filing delta: research/SLB/sec-delta-2026-12-16.md (read it before any web fetch; it does not count toward the fetch cap). --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[15:30:45] OK research/OXY/sec-delta-2026-12-16.md
+[15:30:45] $ claude -p Ticker OXY, note type CORE, date 2026-12-16. Reason for review: entry_hit. Facts: entry price: 48.2; price: traded at 47.91 at 10:30 ET. SEC filing delta: research/OXY/sec-delta-2026-12-16.md (read it before any web fetch; it does not count toward the fetch cap). --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[15:30:46] OK research/DFIN/sec-delta-2026-12-16.md
+[15:30:46] $ claude -p Ticker DFIN, note type CORE, date 2026-12-16. Reason for review: entry_hit. Facts: entry price: 61.0236; price: traded at 57.49 at 10:26 ET. SEC filing delta: research/DFIN/sec-delta-2026-12-16.md (read it before any web fetch; it does not count toward the fetch cap). --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[15:34:06] - Note: `research/DFIN/2026-12-16.md`
+- Fact sheet: `research/DFIN/factsheet-2026-12-16.md`
+- check_docs: `OK research/DFIN/2026-12-16.md type=CORE 1=58 2=124 3=144 4=31 5=47 6=94 total=498`
+- Data conflicts: none. No URLs were blocked, and I made no WebFetch calls.
+- The fact sheet's "Next earnings date" (Oct 29, 2026) is already past, so it is stale.
+- The headlines give no company-specific reason for the fall from the November high. The note says so and tags the sector de-rating explanation [Guessing].
+- Peers: WK, BR, SSNC, FDS.
+[15:34:06] $ bin/py scripts/check_docs.py note research/DFIN/2026-12-16.md
+[15:34:06] OK research/DFIN/2026-12-16.md type=CORE 1=58 2=124 3=144 4=31 5=47 6=94 total=498
+[15:34:06] $ bin/py scripts/macro_data.py --asof 2026-12-16
+[15:34:17] Note: research/SLB/2026-12-16.md
+Fact sheet: research/SLB/factsheet-2026-12-16.md
+check_docs: OK research/SLB/2026-12-16.md type=CORE 1=66 2=110 3=115 4=32 5=48 6=78 total=449
+
+- **Data gap:** The WebFetch of the 10-Q returned truncated text. It had no regional or country revenue split, so the Middle East share of revenue is marked [data unavailable] in the note.
+- **Blocked URLs:** None.
+- **Data conflicts:** None.
+- **Cause of the fall:** The headlines don't show why the price fell after the 2026-10-28 results. The note tags the cause [Guessing].
+[15:34:17] $ bin/py scripts/check_docs.py note research/SLB/2026-12-16.md
+[15:34:17] OK research/SLB/2026-12-16.md type=CORE 1=66 2=110 3=115 4=32 5=48 6=78 total=449
+[15:34:17] $ bin/py scripts/macro_data.py --asof 2026-12-16
+[15:34:17] I wrote the OXY core note and it passes `check_docs.py`. I'm done and have nothing further to run.
+
+- Note: `research/OXY/2026-12-16.md`
+- Fact sheet: `research/OXY/factsheet-2026-12-16.md`
+- check_docs: `OK research/OXY/2026-12-16.md type=CORE 1=57 2=128 3=100 4=37 5=57 6=63 total=442`
+- Data conflicts: none.
+- Blocked URLs: none. I made no WebFetch calls. I used the SEC delta file and the headline URLs as listed in the fact sheet.
+
+Revenue by country is [data unavailable]. The note says no foreign country is shown at ~10% or more of revenue in the sources I read. I didn't open the full 10-Q for a segment or country split, so the macro overlay's country check may need that figure.
+[15:34:17] $ bin/py scripts/check_docs.py note research/OXY/2026-12-16.md
+[15:34:18] OK research/OXY/2026-12-16.md type=CORE 1=57 2=128 3=100 4=37 5=57 6=63 total=442
+[15:34:18] $ bin/py scripts/macro_data.py --asof 2026-12-16
+[15:37:18] {"out": "reports/macro/2026-12-16.md", "series": 24, "unavailable": []}
+[15:37:18] $ claude -p Ticker DFIN, date 2026-12-16. Research: research/DFIN/factsheet-2026-12-16.md, research/DFIN/2026-12-16.md. Macro snapshot: reports/macro/2026-12-16.md. Write research/DFIN/2026-12-16-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[15:37:22] {"out": "reports/macro/2026-12-16.md", "series": 24, "unavailable": []}
+[15:37:22] $ claude -p Ticker SLB, date 2026-12-16. Research: research/SLB/factsheet-2026-12-16.md, research/SLB/2026-12-16.md. Macro snapshot: reports/macro/2026-12-16.md. Write research/SLB/2026-12-16-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[15:37:26] {"out": "reports/macro/2026-12-16.md", "series": 24, "unavailable": []}
+[15:37:26] $ claude -p Ticker OXY, date 2026-12-16. Research: research/OXY/factsheet-2026-12-16.md, research/OXY/2026-12-16.md. Macro snapshot: reports/macro/2026-12-16.md. Write research/OXY/2026-12-16-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[15:37:34] research/DFIN/2026-12-16-macro.md
+OK research/DFIN/2026-12-16-macro.md macro_weight=context words=103
+[15:37:34] $ bin/py scripts/check_docs.py macro research/DFIN/2026-12-16-macro.md
+[15:37:34] OK research/DFIN/2026-12-16-macro.md macro_weight=context words=103
+[15:37:34] $ claude -p Evaluate DFIN for 2026-12-16: fact sheet research/DFIN/factsheet-2026-12-16.md, note research/DFIN/2026-12-16.md, state portfolio/state.json, macro overlay research/DFIN/2026-12-16-macro.md. Reason for review: entry_hit. Facts: entry price: 61.0236; price: traded at 57.49 at 10:26 ET. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[15:37:40] research/SLB/2026-12-16-macro.md
+OK research/SLB/2026-12-16-macro.md macro_weight=context words=139
+[15:37:40] $ bin/py scripts/check_docs.py macro research/SLB/2026-12-16-macro.md
+[15:37:40] OK research/SLB/2026-12-16-macro.md macro_weight=context words=139
+[15:37:40] $ claude -p Evaluate SLB for 2026-12-16: fact sheet research/SLB/factsheet-2026-12-16.md, note research/SLB/2026-12-16.md, state portfolio/state.json, macro overlay research/SLB/2026-12-16-macro.md. Reason for review: entry_hit. Facts: entry price: 42.075; price: traded at 42.07 at 10:30 ET. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[15:37:46] research/OXY/2026-12-16-macro.md
+OK research/OXY/2026-12-16-macro.md macro_weight=context words=62
+[15:37:46] $ bin/py scripts/check_docs.py macro research/OXY/2026-12-16-macro.md
+[15:37:46] OK research/OXY/2026-12-16-macro.md macro_weight=context words=62
+[15:37:46] $ claude -p Evaluate OXY for 2026-12-16: fact sheet research/OXY/factsheet-2026-12-16.md, note research/OXY/2026-12-16.md, state portfolio/state.json, macro overlay research/OXY/2026-12-16-macro.md. Reason for review: entry_hit. Facts: entry price: 48.2; price: traded at 47.91 at 10:30 ET. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[15:38:29] research/OXY/2026-12-16-evaluation.md
+OK research/OXY/2026-12-16-evaluation.md Bear case=145 Bull case=118 decision=AVOID scorecard=6->3
+
+I didn't open the earlier OXY evaluation that set the 48.2 entry price, because the brief limits me to the three input files. The checker passed, so it found no verdict change in the last 30 days that would need new evidence. I left `entry_price` null because quality level scores 0, so no lower price can reach conviction 4.
+[15:38:29] $ bin/py scripts/check_docs.py eval research/OXY/2026-12-16-evaluation.md
+[15:38:30] OK research/OXY/2026-12-16-evaluation.md Bear case=145 Bull case=118 decision=AVOID scorecard=6->3
+[15:38:30] $ bin/py scripts/valuation.py OXY --asof 2026-12-16 --eval research/OXY/2026-12-16-evaluation.md
+[15:38:30] {"out": "research/OXY/2026-12-16-valuation.md", "used": ["ev_ebitda"], "fair_value": {"bear": 53.11, "base": 82.01, "bull": 92.43}, "price": 47.85}
+[15:38:31] == OXY: AVOID 3
+[15:39:01] research/SLB/2026-12-16-evaluation.md
+OK research/SLB/2026-12-16-evaluation.md Bear case=140 Bull case=115 decision=AVOID scorecard=6->3
+
+The decision is AVOID at conviction 3. I left the entry price empty because no lower price can lift the score to the conviction-4 buy level. I couldn't read SLB's earlier evaluations, so the 30-day consistency check relied on the checker passing.
+[15:39:01] $ bin/py scripts/check_docs.py eval research/SLB/2026-12-16-evaluation.md
+[15:39:01] OK research/SLB/2026-12-16-evaluation.md Bear case=140 Bull case=115 decision=AVOID scorecard=6->3
+[15:39:01] $ bin/py scripts/valuation.py SLB --asof 2026-12-16 --eval research/SLB/2026-12-16-evaluation.md
+[15:39:02] {"out": "research/SLB/2026-12-16-valuation.md", "used": ["dcf", "ev_ebitda"], "fair_value": {"bear": 21.98, "base": 50.0, "bull": 71.25}, "price": 41.79}
+[15:39:03] == SLB: AVOID 3
+[15:39:27] research/DFIN/2026-12-16-evaluation.md
+OK research/DFIN/2026-12-16-evaluation.md Bear case=147 Bull case=144 decision=AVOID scorecard=9->3
+
+The verdict is AVOID at conviction 3. The scorecard alone gives 4, but DFIN got AVOID 3 on 2026-12-13 on the same results and guidance. The price has moved -7.3% since then, short of the 10% that counts as new evidence, so the `no_new_evidence` veto holds it at 3. I set the entry price at 55: a close there would be a fall of more than 10% from the last decision. New quarterly results would also reopen it. I didn't read the 2026-12-13 evaluation itself, because my inputs didn't include it.
+[15:39:27] $ bin/py scripts/check_docs.py eval research/DFIN/2026-12-16-evaluation.md
+[15:39:28] OK research/DFIN/2026-12-16-evaluation.md Bear case=147 Bull case=144 decision=AVOID scorecard=9->3
+[15:39:28] $ bin/py scripts/valuation.py DFIN --asof 2026-12-16 --eval research/DFIN/2026-12-16-evaluation.md
+[15:39:28] {"out": "research/DFIN/2026-12-16-valuation.md", "used": ["dcf", "ev_revenue"], "fair_value": {"bear": 27.96, "base": 70.26, "bull": 76.95}, "price": 57.12}
+[15:39:29] == DFIN: AVOID 3
