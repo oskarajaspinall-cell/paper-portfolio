@@ -109,3 +109,17 @@ def test_scale_up_is_capped_at_the_cash_reserve_but_never_below_conviction_size(
     assert e.core_size(4, "CALM", s) == 7.0                             # room 5% < 7%: plain size (replacement rule decides)
     e.reserve["pct"] = 20.0
     assert e.core_size(4, "CALM", s) == pytest.approx(9.8, abs=0.4)     # plenty of room: full scale-up
+
+
+def test_market_sensitivity_beta_and_capture():
+    spy = {f"2026-W{i:02d}": (0.02 if i % 2 else -0.02) for i in range(1, 31)}
+    # half-beta holding at 80% weight (+ 20% cash): beta 0.4, up- and down-capture 0.4
+    m = risk.market_sensitivity({"A": {k: v / 2 for k, v in spy.items()}}, {"A": 0.8}, spy)
+    assert m["beta"] == pytest.approx(0.4) and m["up_capture"] == pytest.approx(0.4)
+    assert m["down_capture"] == pytest.approx(0.4) and m["weeks"] == 30
+    assert risk.market_sensitivity({"A": {"2026-W01": 0.1}}, {"A": 1.0}, spy) is None  # too few usable weeks
+    # a 5% holding with a short history doesn't shrink the sample; one with 20% does
+    full = {k: v / 2 for k, v in spy.items()}
+    short = {k: v for k, v in full.items() if k >= "2026-W25"}
+    assert risk.market_sensitivity({"A": full, "B": short}, {"A": 0.75, "B": 0.05}, spy)["weeks"] == 30
+    assert risk.market_sensitivity({"A": full, "B": short}, {"A": 0.6, "B": 0.2}, spy) is None

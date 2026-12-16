@@ -89,6 +89,36 @@ def correlation(a: dict[str, float], b: dict[str, float], weeks: int = 52) -> fl
     return sxy / math.sqrt(sxx * syy) if sxx > 0 and syy > 0 else None
 
 
+MIN_BETA_WEEKS = 20     # fewer usable weeks than this -> no beta / capture
+MIN_BETA_COVER = 0.9    # a week counts when holdings with 90%+ of the invested money have a return (rescaled to them)
+
+
+def market_sensitivity(series: dict[str, dict[str, float]], weights: dict[str, float],
+                       spy: dict[str, float]) -> dict | None:
+    """Beta and up/down capture vs SPY of TODAY's holdings at today's weights (cash = 0 return), from weekly
+    returns over SPY's weeks where holdings with MIN_BETA_COVER of the invested money have a return (owner request 2026-12-16: will we lag a rally?).
+    Up-capture = mean portfolio return in SPY's up weeks / SPY's mean up-week return; down-capture likewise.
+    shortcut: local-currency returns like the rest of this report (USD-converted differed by ~0.02 beta on
+    2026-12-16), convert with FX history if the non-USD share grows well past ~40%."""
+    invested, p, weeks = sum(weights.values()), [], []
+    for k in sorted(spy):
+        have = {t: w for t, w in weights.items() if k in series.get(t, {})}
+        if invested and sum(have.values()) >= MIN_BETA_COVER * invested:  # one short history mustn't halve the sample
+            weeks.append(k)
+            p.append(sum(w * series[t][k] for t, w in have.items()) / sum(have.values()) * invested)
+    if len(weeks) < MIN_BETA_WEEKS:
+        return None
+    m = [spy[k] for k in weeks]
+    mp, mm = st.mean(p), st.mean(m)
+    var_m = sum((x - mm) ** 2 for x in m)
+    up = [(a, b) for a, b in zip(p, m) if b > 0]
+    dn = [(a, b) for a, b in zip(p, m) if b < 0]
+    cap = lambda xs: st.mean(a for a, _ in xs) / st.mean(b for _, b in xs) if xs else None  # noqa: E731
+    return {"weeks": len(weeks), "from": weeks[0], "to": weeks[-1],
+            "beta": sum((a - mp) * (b - mm) for a, b in zip(p, m)) / var_m if var_m else None,
+            "up_capture": cap(up), "down_capture": cap(dn), "up_weeks": len(up), "down_weeks": len(dn)}
+
+
 MIN_CLUSTER_OBS = 40     # fewer common daily returns than this -> no cluster link
 
 
@@ -252,6 +282,11 @@ def report(state: dict, mkt, cfg: dict, asof: str) -> dict:
     out = {"asof": asof, "rows": rows, "failed": failed, "sigma_p_pct": None,
            "corr_flag": corr_settings(cfg)[0], "corr_pairs": correlated_pairs(series, cfg)}
     try:
+        spy = weekly_returns(mkt.history("SPY")["rows"])
+    except DataError as e:
+        spy, out["sensitivity_note"] = {}, f"SPY history failed: {e}"
+    out["sensitivity"] = market_sensitivity(series, {r["ticker"]: r["weight_pct"] / 100 for r in rows}, spy)
+    try:
         names, cov = covariance(series)
     except ValueError as e:
         out["note"] = f"risk contributions unavailable: {e}"
@@ -282,6 +317,15 @@ def report_md(res: dict) -> str:
                      f"{f(r['target_pct'])} | {f(r['vol_pct'], 0)} | {f(r.get('mcr_pct'))} | {f(r.get('risk_share_pct'))} | "
                      f"{'over budget' if r.get('flag') else ''} |")
     lines += [f"- price history failed: {x}" for x in res["failed"]]
+    lines += ["", "## Sensitivity to the S&P 500 (today's holdings and weights, weekly returns vs SPY)", ""]
+    m = res.get("sensitivity")
+    if m:
+        lines += [f"Beta {f(m['beta'], 2)} · up-capture {f(m['up_capture'], 2)} ({m['up_weeks']} SPY up weeks) · "
+                  f"down-capture {f(m['down_capture'], 2)} ({m['down_weeks']} down weeks), {m['weeks']} weeks "
+                  f"{m['from']} to {m['to']}. Up-capture 0.5 = about half of SPY's gain in an up week; "
+                  "local-currency returns.", ""]
+    else:
+        lines += [f"Unavailable ({res.get('sensitivity_note') or f'fewer than {MIN_BETA_WEEKS} usable weeks'}).", ""]
     pairs = res.get("corr_pairs") or []
     lines += ["", f"## Highly correlated pairs (weekly returns, correlation above {res.get('corr_flag', 0.7)})", ""]
     lines += (["| Holding | Holding | Correlation |", "|---|---|---|"]
