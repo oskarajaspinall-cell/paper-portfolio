@@ -36,6 +36,14 @@ def usd(x: float, sign: bool = False) -> str:
     return (("+" if x >= 0 else "−") + s) if sign else s
 
 
+def spy_move(prev: dict | None, last: dict | None) -> float | None:
+    """SPY's % move between two valuation rows, dividends included; None without both closes."""
+    if not (prev and last and prev.get("spy_close") and last.get("spy_close")):
+        return None
+    div = lambda v: float(v["spy_div_cum"]) if v.get("spy_div_cum") not in ("", None) else 0.0  # noqa: E731
+    return ((float(last["spy_close"]) + div(last) - div(prev)) / float(prev["spy_close"]) - 1) * 100
+
+
 def build(asof: str, log_text: str = "") -> tuple[str, str]:
     """(headline, markdown) for the run whose ASOF is `asof`."""
     from portfolio import current_reserve, totals
@@ -57,6 +65,11 @@ def build(asof: str, log_text: str = "") -> tuple[str, str]:
     L.append(f"**Portfolio {usd(tt['total'])}**" + (f" ({usd(day, True)}, {day / float(prev['total_usd']) * 100:+.2f}% "
                                                      f"since {prev['date']})" if prev else "")
              + f" · cash {usd(tt['cash'])} ({cash_pct:.1f}%) · {tt['n']} holdings.")
+    sm = spy_move(prev, by_date[dates[-1]] if dates else None)
+    if sm is not None and day is not None:  # owner 2026-12-17: the day against SPY (the goal is beating it)
+        beta = ((_json(ROOT / "reports" / "risk" / f"{asof}.json") or {}).get("sensitivity") or {}).get("beta")
+        L.append(f"**vs SPY today**: portfolio {day / float(prev['total_usd']) * 100:+.2f}%, SPY {sm:+.2f}% "
+                 f"({day / float(prev['total_usd']) * 100 - sm:+.2f} pts)" + (f" · holdings' beta to SPY {beta:.2f}" if beta is not None else "") + ".")
     # trades
     fills = [r for r in _csv(port / "ledger.csv") if r["date"] == session and r["side"] in ("BUY", "ADD", "SELL", "TRIM")]
     L += ["", "**Trades**"]

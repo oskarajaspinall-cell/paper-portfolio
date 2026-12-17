@@ -140,7 +140,11 @@ def country_risk(fin_ccy: str | None, vc: dict) -> float:
 
 def adjusted_beta(beta: float | None, vc: dict) -> float:
     """Blume-adjusted beta (0.67 x raw + 0.33, the adjustment Bloomberg reports: betas drift toward 1, and
-    low-beta stocks earn more than CAPM implies), then clamped to `beta_clamp`."""
+    low-beta stocks earn more than CAPM implies), then clamped to `beta_clamp`.
+    `beta_mode = "market"` (owner goal 2026-12-17: beat SPY): every stock's beta is 1, so all face the market's
+    return as the hurdle; with "capm" a high-beta stock's higher discount rate kept it from ever reaching conviction 4."""
+    if vc.get("beta_mode", "capm") == "market":
+        return 1.0
     raw = 1.0 if beta is None else beta
     adj = 0.67 * raw + 0.33 if vc.get("blume_adjust", True) else raw
     lo, hi = vc["beta_clamp"]
@@ -405,6 +409,7 @@ def fair_value(inp: dict, industry: str | None, vc: dict, decision: dict | None 
             used.append(tried[-1])
     out = {"industry": im, "methods": tried, "price": inp["price"], "risk_free": inp["rf"],
            "country_risk_premium": country_risk(inp["fin_ccy"], vc), "reporting_currency": inp["fin_ccy"],
+           "beta_mode": vc.get("beta_mode", "capm"), "beta_used": adjusted_beta(inp.get("beta"), vc),
            "terminal_growth": vc["terminal_growth"] / 100,
            "overrides": [{"method": k[0], "scenario": k[1], "field": k[2], "value": v} for k, v in ov.items()]}
     if not used:

@@ -1,16 +1,17 @@
 """Calibration loop (owner-approved 2026-11-09). Weekly, no model calls.
 
 Measures how our verdicts have actually done and feeds a small, gated correction back into the scorecard:
-- excess return of every resolved CORE decision vs its SECTOR benchmark (US sector SPDR ETF; not SPY, so a
-  sector's own swing isn't read as a bad call) and vs SPY, at 1, 3 and 6 months, grouped by conviction;
+- excess return of every resolved CORE decision vs SPY and vs its SECTOR benchmark (US sector SPDR ETF), at 1, 3
+  and 6 months, grouped by conviction. Since 2026-12-17 (owner: "the whole point of this is picking stocks which
+  outperform the spy") the feedback is graded vs SPY; vs sector is shown alongside;
 - the share of 4+ verdicts over the last `window` new-name decisions, with an alert outside [band_lo, band_hi]%;
 - the quick-check (prescreen) skips' later 1-month return vs SPY (did skipping cost us winners?).
 
 Feedback (scorecard offset, reports/calibration/latest.json), applied by scripts/scorecard.py ONLY when the gate
 is met: at least `min_n` resolved decisions at `horizon` in BOTH the 4+ and the 3 group. Estimates are shrunk toward
 zero (mean x n / (n + shrink_k)), and the offset is capped at +/-1 point:
-- 4+ verdicts trail their sector by more than `tighten_pp` (shrunk)          -> -1 (a 4 gets harder)
-- 4+ AND 3 verdicts both beat their sector by more than `loosen_pp` (shrunk) -> +1 (we reject winners)
+- 4+ verdicts trail SPY by more than `tighten_pp` (shrunk)          -> -1 (a 4 gets harder)
+- 4+ AND 3 verdicts both beat SPY by more than `loosen_pp` (shrunk) -> +1 (we reject winners)
 Otherwise 0. Sector-level penalties are deliberately not used: too few decisions per sector, and marking a sector
 down after it underperforms is the opposite of a value process.
 
@@ -127,7 +128,8 @@ def build(asof: str, cfg: dict, fetcher) -> dict:
     summary = {g: {h: {"n": len(c["vs_spy"]), "mean_vs_spy": st.mean(c["vs_spy"]) if c["vs_spy"] else None,
                        "n_sector": len(c["vs_sector"]),
                        "mean_vs_sector": st.mean(c["vs_sector"]) if c["vs_sector"] else None,
-                       "shrunk_vs_sector": shrunk(c["vs_sector"], s["shrink_k"])}
+                       "shrunk_vs_sector": shrunk(c["vs_sector"], s["shrink_k"]),
+                       "shrunk_vs_spy": shrunk(c["vs_spy"], s["shrink_k"])}
                    for h, c in hs.items()} for g, hs in groups.items()}
 
     new = [r for r in rows if r["decision"] in ("BUY", "AVOID")][-s["window"]:]
@@ -136,16 +138,16 @@ def build(asof: str, cfg: dict, fetcher) -> dict:
 
     h = s["horizon"]
     four, three = (summary.get("4+") or {}).get(h) or {}, (summary.get("3") or {}).get(h) or {}
-    gate = (four.get("n_sector") or 0) >= s["min_n"] and (three.get("n_sector") or 0) >= s["min_n"]
+    gate = (four.get("n") or 0) >= s["min_n"] and (three.get("n") or 0) >= s["min_n"]
     offset = 0
     if gate:
-        if four["shrunk_vs_sector"] < -s["tighten_pp"]:
+        if four["shrunk_vs_spy"] < -s["tighten_pp"]:
             offset = -1
-        elif four["shrunk_vs_sector"] > s["loosen_pp"] and three["shrunk_vs_sector"] > s["loosen_pp"]:
+        elif four["shrunk_vs_spy"] > s["loosen_pp"] and three["shrunk_vs_spy"] > s["loosen_pp"]:
             offset = 1
     return {"asof": asof, "by_points": points_table(points_pairs(rows, h, cfg)), "by_conviction": summary, "share_4plus_recent": share, "recent_window": len(new),
             "share_alert": alert, "band": [s["band_lo"], s["band_hi"]], "gate": {"horizon": h, "min_n": s["min_n"],
-            "n_4plus": four.get("n_sector") or 0, "n_3": three.get("n_sector") or 0},
+            "n_4plus": four.get("n") or 0, "n_3": three.get("n") or 0},
             "gate_met": gate, "score_offset": offset, "prescreen": prescreen_check(asof, fetcher)}
 
 
@@ -185,11 +187,11 @@ def render_md(doc: dict) -> str:
          + (f"met, scorecard offset {doc['score_offset']:+d}" if doc["gate_met"] else "not met (report only, offset 0)"),
          f"- Quick-check skips (1 month later vs SPY): n={doc['prescreen'].get('n', 0)}, mean "
          f"{f(doc['prescreen'].get('mean_excess_1m'))}pp, beat SPY {f(doc['prescreen'].get('share_beat_spy'), 0)}%", "",
-         "| Conviction | Horizon | n | vs SPY (pp) | n (sector) | vs sector (pp) | shrunk vs sector |", "|---|---|---|---|---|---|---|"]
+         "| Conviction | Horizon | n | vs SPY (pp) | shrunk vs SPY | n (sector) | vs sector (pp) |", "|---|---|---|---|---|---|---|"]
     for g in sorted(doc["by_conviction"], reverse=True):
         for h, c in doc["by_conviction"][g].items():
-            L.append(f"| {g} | {h} | {c['n']} | {f(c['mean_vs_spy'])} | {c['n_sector']} | {f(c['mean_vs_sector'])} | "
-                     f"{f(c['shrunk_vs_sector'])} |")
+            L.append(f"| {g} | {h} | {c['n']} | {f(c['mean_vs_spy'])} | {f(c.get('shrunk_vs_spy'))} | {c['n_sector']} | "
+                     f"{f(c['mean_vs_sector'])} |")
     if doc.get("by_points"):
         L += ["", f"Scorecard points under today's rules ({doc['gate']['horizon']}, the buy bar is 9):", "",
               "| Points | n | vs SPY (pp) |", "|---|---|---|"]

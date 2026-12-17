@@ -37,7 +37,7 @@ Token efficiency is a design requirement: Python scripts do all data work and ar
   4. *Second opinion*: a CORE BUY/ADD needs an independent second evaluation at 4+ (`<date>-evaluation-2.md`); the lower conviction stands.
   5. *Consistency and rules*: a verdict that changes within 30 days must name verified new evidence; citing a non-existent "owner rule" fails.
   6. *Fair-value sanity flag* (`valuation.reliability`): methods disagreeing >2x or a base beyond +100% / -80% of the price is marked unreliable; the prescreen passes and the queue ignores it; since 2026-12-13 no scenario target may equal an unreliable blended fair value (FHI's bull target did, which carried it to conviction 4; `check_docs.py eval`).
-  7. *Calibration* (`scripts/calibration.py`, `[calibration]`, weekly): outcomes vs the sector benchmark by conviction, a 4+ share alert outside 2-10%, prescreen-skip check; a shrunk +/-1 scorecard offset only once its gate is met.
+  7. *Calibration* (`scripts/calibration.py`, `[calibration]`, weekly): outcomes vs SPY by conviction (owner 2026-12-17; vs sector shown alongside), a 4+ share alert outside 2-10%, prescreen-skip check; a shrunk +/-1 scorecard offset only once its gate is met.
 - **A downgrade resizes** (owner request 2026-11-08): a CORE holding below the buy bar is held at no more than its conviction size (`conviction_size_pct`, scaled DOWN for a volatile stock but never up: 3 -> at most 5%, 2 -> at most 3%, 1 -> sold; 2026-11-08: a downgrade always means smaller, since volatility measures price wobble, not the risk that the thesis is wrong). A re-initiation that lowers conviction gets the TRIM (or SELL) with the same run (`portfolio.py` `size_down_requests`, via `apply_holds`); the weekly scan re-applies it mechanically while it stays above that size by more than `[core].downgrade_trim_gap_pp`. If a conviction-4+ idea is waiting in the funding queue with upside (to the fair-value / expected-value blend) at least `[funding_queue].auto_swap_min_gap_pp` (15pp) above the holding's, and the rules accept it as the replacement, the holding is **swapped automatically** (no model call; `funding_queue.py auto-swap`, every weekday in bin/fill-pending and in the weekly run before the swap-reviewer). The new buy is capped at the money the sale frees plus any room above the reserve; a swap that leaves cash no lower than it found it is not blocked by the reserve. Holdings at conviction 4+ keep their size (winners may run to `trim_above_pct`).
 - **Rule changes that re-rate holdings** (owner 2026-12-09): every conviction-3 trim to date (OTIS, HRB, JKHY, CI, ZTS) followed a scoring-rule change, not company news. Rule changes still apply to holdings (a change often fixes a flaw we found), but a scorecard or config change that re-rates any holding lists each affected holding (old -> new conviction) and the trade it causes in its commit message and the owner summary, before the next run trades it. `portfolio/exits.csv` `vs_funded_since` measures each trim against what its cash actually bought (the January trim-vs-sell test).
 - **Top-up to size** (owner request 2026-11-08, the mirror rule): a CORE holding still at conviction 4+ that drifted more than `[core].topup_band_pp` (2pp) below its size (`target_pct`, else the plain conviction size it was bought at) joins the funding queue as a top-up (`funding_queue.py` `underweight_topups`, checked in every daily `review`): ADD steps of 1%+ from cash above the reserve only, while its latest evaluation is under `topup_max_eval_days` (35) old and the price is no more than `topup_max_fall_pct` (10%) below that evaluation's close (a bigger fall is re-checked first via the dip radar / weekly scan). An automatic swap capped below the idea's full size also leaves the rest as a top-up. Winners are not trimmed back to size: only `trim_above_pct` (20%) trims, back to `trim_to_pct` (12%); entries and adds stop at `max_entry_pct` (15%).
@@ -285,6 +285,9 @@ fx_cross_check_pct = 3.0
 erp = 5.0                         # equity risk premium, %
 blume_adjust = true               # beta = 0.67 x raw + 0.33 (Blume / Bloomberg adjusted beta), then clamped
 beta_clamp = [0.8, 2.0]           # floor 0.8: very low raw betas (e.g. CI 0.30) understate the return investors demand
+# beta_mode = "market" would value every stock at beta 1 (the market's return as the hurdle). Tested 2026-12-17
+# (scripts/beta_replay.py, reports/replay/beta-2026-12-17.md, 480 new-name evaluations): beta > 1.1 names' 4+ rate
+# stayed 2.8%, so not switched; unset = "capm". High-beta names miss 4 on price vs value and on trend, not the discount rate.
 earnings_basis_industries = ["Healthcare Plans", "Medical Distribution"]  # float businesses: DCF on net income, not FCF
 terminal_growth = 2.5             # %, perpetual growth after the explicit years
 explicit_years = 10
@@ -384,8 +387,8 @@ hold_4 = 8                        # hold band: a holding keeps conviction 4 from
 # 4+ also needs quality level >= 1, direction >= 1 and valuation points >= 2 (a real discount OR trend strength: the mandate is a good business that is working)
 
 [calibration]
-# Calibration loop (owner-approved 2026-11-09, scripts/calibration.py, weekly): outcomes vs the SECTOR benchmark by
-# conviction; a scorecard offset (+/-1, shrunk) only once >= min_n decisions are resolved at `horizon` in both the
+# Calibration loop (owner-approved 2026-11-09, scripts/calibration.py, weekly): outcomes vs SPY by conviction (owner
+# 2026-12-17: the goal is beating SPY; was vs the SECTOR benchmark, still shown); a scorecard offset (+/-1, shrunk) only once >= min_n decisions are resolved at `horizon` in both the
 # 4+ and 3 groups. No per-sector penalties (too few decisions, and anti-value).
 window = 50                       # recent new-name verdicts for the 4+ share
 band_lo = 2                       # alert when the 4+ share leaves this band (%)
@@ -393,8 +396,8 @@ band_hi = 10
 min_n = 30
 horizon = "3m"
 shrink_k = 30                     # mean x n / (n + shrink_k)
-tighten_pp = 5                    # 4+ trail their sector by more than this (shrunk) -> offset -1
-loosen_pp = 5                     # 4+ and 3 both beat their sector by more than this -> offset +1
+tighten_pp = 5                    # 4+ trail SPY by more than this (shrunk) -> offset -1
+loosen_pp = 5                     # 4+ and 3 both beat SPY by more than this -> offset +1
 
 [screen]
 # Weekly Python screen over universe/universe.csv (one statistics page per stock, no model calls).
