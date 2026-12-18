@@ -1,0 +1,96 @@
+[16:15:07] == re-research AMS:LKFT (dip radar)
+[16:15:07] == re-research AFL (dip radar)
+[16:15:07] == re-research WTFC (dip radar)
+[16:15:07] $ bin/py scripts/sec_delta.py AMS:LKFT --asof 2026-12-18
+[16:15:07] $ bin/py scripts/sec_delta.py AFL --asof 2026-12-18
+[16:15:07] $ bin/py scripts/sec_delta.py WTFC --asof 2026-12-18
+[16:15:07] SKIP AMS:LKFT: not a US listing (SEC filers only)
+[16:15:07] $ claude -p Ticker AMS:LKFT, note type CORE, date 2026-12-18. Reason for review: dip. Facts: detail: Dip radar: the close 29.62 (2026-12-14) is -17.3% over the 5 sessions since our last research (2026-12-07) vs the S&P 500 -3.3% (beta 0.16); the stock-specific part is -16.7% (-3.83 standard deviations); -17.4% since our. --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:15:25] OK research/WTFC/sec-delta-2026-12-18.md
+[16:15:25] $ claude -p Ticker WTFC, note type CORE, date 2026-12-18. Reason for review: dip. Facts: detail: Dip radar: the close 129.2 (2026-12-14) is -16.9% over the 20 sessions since our last research (2026-11-08) vs the S&P 500 -7.5% (beta 0.37); the stock-specific part is -14.1% (-2.56 standard deviations); -14.6% since ou. SEC filing delta: research/WTFC/sec-delta-2026-12-18.md (read it before any web fetch; it does not count toward the fetch cap). --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:15:27] OK research/AFL/sec-delta-2026-12-18.md
+[16:15:27] $ claude -p Ticker AFL, note type CORE, date 2026-12-18. Reason for review: dip. Facts: detail: Dip radar: the close 112.19 (2026-12-14) is -12.1% over the 20 sessions since our last research (2026-10-10) vs the S&P 500 -7.5% (beta -0.35); the stock-specific part is -14.8% (-2.98 standard deviations); -2.0% since o. SEC filing delta: research/AFL/sec-delta-2026-12-18.md (read it before any web fetch; it does not count toward the fetch cap). --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:18:06] Note: research/AMS-LKFT/2026-12-18.md
+Fact sheet: research/AMS-LKFT/factsheet-2026-12-18.md
+Check: OK research/AMS-LKFT/2026-12-18.md type=CORE 1=49 2=93 3=111 4=47 5=44 6=147 total=491
+Data conflicts: none.
+Blocked URLs: none. I made no WebFetch calls, so I could not read the ASH press release and relied on the fact sheet's headlines.
+[16:18:06] $ bin/py scripts/check_docs.py note research/AMS-LKFT/2026-12-18.md
+[16:18:07] OK research/AMS-LKFT/2026-12-18.md type=CORE 1=49 2=93 3=111 4=47 5=44 6=147 total=491
+[16:18:07] $ bin/py scripts/macro_data.py --asof 2026-12-18
+[16:18:32] The fact sheet script is still running in the background, and I can't write the note until it finishes. Every figure in the note has to come from that file. I'm not allowed to sleep in the shell, so I'll wait for the completion notification and resume then.
+
+**Status:** WTFC CORE (reason: dip) is blocked on `research/WTFC/factsheet-2026-12-18.md`.
+- **Done:** I read the SEC delta (`research/WTFC/sec-delta-2026-12-18.md`). Risk Factors show no substantive change. The MD&A changes are Q3 non-interest income, mortgage servicing-rights valuation gains, and software expense.
+- **Pending:** the fact sheet, then up to 6 allowlisted fetches to find why the stock fell, the note, and the `check_docs.py` run.
+- **Peers:** PNFP, ONB, CFR, WBS and BOKF.
+
+Note is written and the check passed.
+
+- Note: `research/WTFC/2026-12-18.md`
+- Fact sheet: `research/WTFC/factsheet-2026-12-18.md`
+- check_docs: `OK research/WTFC/2026-12-18.md type=CORE 1=46 2=116 3=141 4=53 5=37 6=81 total=474`
+- Data conflicts: none.
+- Blocked URLs: none.
+- Caveats:
+  - I found no company-specific cause for the dip. The only 8-K since 1 November is a routine credit-facility extension, and the note says so.
+  - The fact sheet marks the fair value unreliable because the methods disagree 7.3x.
+  - I used 4 of the 6 fetches. The SEC filing list page and the filing index page returned little, so I got the 8-K detail from its main document.
+[16:18:32] $ bin/py scripts/check_docs.py note research/WTFC/2026-12-18.md
+[16:18:32] OK research/WTFC/2026-12-18.md type=CORE 1=46 2=116 3=141 4=53 5=37 6=81 total=474
+[16:18:32] $ bin/py scripts/macro_data.py --asof 2026-12-18
+[16:18:43] Note: research/AFL/2026-12-18.md
+Fact sheet: research/AFL/factsheet-2026-12-18.md
+check_docs: OK research/AFL/2026-12-18.md type=CORE 1=65 2=113 3=110 4=59 5=60 6=116 total=523
+
+Data gaps and conflicts:
+- Japan's share of revenue is marked [data unavailable]. Two WebFetch calls on the 10-Q (https://www.sec.gov/Archives/edgar/data/4977/000162828026070776/afl-20260930.htm) did not return the segment note. No blocked URLs.
+- The fact sheet has no operating margin, FCF or P/FCF for AFL, so the note marks them [data unavailable].
+- The cause of the dip is only partly established. The note ties it to the Dec 2 investor update and the Dec 14 CFO departure, but the Dec 2 reaction itself is tagged [Guessing].
+[16:18:43] $ bin/py scripts/check_docs.py note research/AFL/2026-12-18.md
+[16:18:43] OK research/AFL/2026-12-18.md type=CORE 1=65 2=113 3=110 4=59 5=60 6=116 total=523
+[16:18:43] $ bin/py scripts/macro_data.py --asof 2026-12-18
+[16:20:48] {"out": "reports/macro/2026-12-18.md", "series": 24, "unavailable": []}
+[16:20:48] $ claude -p Ticker AMS:LKFT, date 2026-12-18. Research: research/AMS-LKFT/factsheet-2026-12-18.md, research/AMS-LKFT/2026-12-18.md. Macro snapshot: reports/macro/2026-12-18.md. Write research/AMS-LKFT/2026-12-18-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:20:52] {"out": "reports/macro/2026-12-18.md", "series": 24, "unavailable": []}
+[16:20:52] $ claude -p Ticker WTFC, date 2026-12-18. Research: research/WTFC/factsheet-2026-12-18.md, research/WTFC/2026-12-18.md. Macro snapshot: reports/macro/2026-12-18.md. Write research/WTFC/2026-12-18-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:20:56] {"out": "reports/macro/2026-12-18.md", "series": 24, "unavailable": []}
+[16:20:56] $ claude -p Ticker AFL, date 2026-12-18. Research: research/AFL/factsheet-2026-12-18.md, research/AFL/2026-12-18.md. Macro snapshot: reports/macro/2026-12-18.md. Write research/AFL/2026-12-18-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:21:06] research/AMS-LKFT/2026-12-18-macro.md
+OK research/AMS-LKFT/2026-12-18-macro.md macro_weight=context words=50
+[16:21:06] $ bin/py scripts/check_docs.py macro research/AMS-LKFT/2026-12-18-macro.md
+[16:21:06] OK research/AMS-LKFT/2026-12-18-macro.md macro_weight=context words=50
+[16:21:06] $ claude -p Evaluate AMS:LKFT for 2026-12-18: fact sheet research/AMS-LKFT/factsheet-2026-12-18.md, note research/AMS-LKFT/2026-12-18.md, state portfolio/state.json, macro overlay research/AMS-LKFT/2026-12-18-macro.md. Reason for review: dip. Facts: detail: Dip radar: the close 29.62 (2026-12-14) is -17.3% over the 5 sessions since our last research (2026-12-07) vs the S&P 500 -3.3% (beta 0.16); the stock-specific part is -16.7% (-3.83 standard deviations); -17.4% since our. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:21:25] research/WTFC/2026-12-18-macro.md
+OK research/WTFC/2026-12-18-macro.md macro_weight=secondary words=217
+[16:21:25] $ bin/py scripts/check_docs.py macro research/WTFC/2026-12-18-macro.md
+[16:21:25] OK research/WTFC/2026-12-18-macro.md macro_weight=secondary words=217
+[16:21:25] $ claude -p Evaluate WTFC for 2026-12-18: fact sheet research/WTFC/factsheet-2026-12-18.md, note research/WTFC/2026-12-18.md, state portfolio/state.json, macro overlay research/WTFC/2026-12-18-macro.md. Reason for review: dip. Facts: detail: Dip radar: the close 129.2 (2026-12-14) is -16.9% over the 20 sessions since our last research (2026-11-08) vs the S&P 500 -7.5% (beta 0.37); the stock-specific part is -14.1% (-2.56 standard deviations); -14.6% since ou. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:21:31] research/AFL/2026-12-18-macro.md
+OK research/AFL/2026-12-18-macro.md macro_weight=secondary words=214
+[16:21:31] $ bin/py scripts/check_docs.py macro research/AFL/2026-12-18-macro.md
+[16:21:31] OK research/AFL/2026-12-18-macro.md macro_weight=secondary words=214
+[16:21:31] $ claude -p Evaluate AFL for 2026-12-18: fact sheet research/AFL/factsheet-2026-12-18.md, note research/AFL/2026-12-18.md, state portfolio/state.json, macro overlay research/AFL/2026-12-18-macro.md. Reason for review: dip. Facts: detail: Dip radar: the close 112.19 (2026-12-14) is -12.1% over the 20 sessions since our last research (2026-10-10) vs the S&P 500 -7.5% (beta -0.35); the stock-specific part is -14.8% (-2.98 standard deviations); -2.0% since o. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:21:53] research/AMS-LKFT/2026-12-18-evaluation.md
+OK research/AMS-LKFT/2026-12-18-evaluation.md Bear case=132 Bull case=117 decision=AVOID scorecard=5->3
+
+The verdict is AVOID at conviction 3, the same as on 2026-12-07, so no `new_evidence` was needed. The data behind the post-ASH fall couldn't be checked on an allowlisted domain. No fair value can be computed for this stock, so the scenario targets are based on book value (P/B) instead. Entry price is null because price isn't what's stopping a buy.
+[16:21:53] $ bin/py scripts/check_docs.py eval research/AMS-LKFT/2026-12-18-evaluation.md
+[16:21:53] OK research/AMS-LKFT/2026-12-18-evaluation.md Bear case=132 Bull case=117 decision=AVOID scorecard=5->3
+[16:21:53] $ bin/py scripts/valuation.py AMS:LKFT --asof 2026-12-18 --eval research/AMS-LKFT/2026-12-18-evaluation.md
+[16:21:54] {"out": "research/AMS-LKFT/2026-12-18-valuation.md", "used": null, "fair_value": {}, "price": 30.2}
+[16:21:56] == AMS:LKFT: AVOID 3
+[16:22:51] research/AFL/2026-12-18-evaluation.md
+OK research/AFL/2026-12-18-evaluation.md Bear case=141 Bull case=124 decision=AVOID scorecard=2->1
+[16:22:51] $ bin/py scripts/check_docs.py eval research/AFL/2026-12-18-evaluation.md
+[16:22:51] OK research/AFL/2026-12-18-evaluation.md Bear case=141 Bull case=124 decision=AVOID scorecard=2->1
+[16:22:51] $ bin/py scripts/valuation.py AFL --asof 2026-12-18 --eval research/AFL/2026-12-18-evaluation.md
+[16:22:51] {"out": "research/AFL/2026-12-18-valuation.md", "used": ["pb_roe", "pe"], "fair_value": {"bear": 83.58, "base": 110.29, "bull": 145.05}, "price": 113.31}
+[16:22:53] == AFL: AVOID 1
+[16:22:59] research/WTFC/2026-12-18-evaluation.md
+OK research/WTFC/2026-12-18-evaluation.md Bear case=148 Bull case=95 decision=AVOID scorecard=5->3
+[16:22:59] $ bin/py scripts/check_docs.py eval research/WTFC/2026-12-18-evaluation.md
+[16:23:00] OK research/WTFC/2026-12-18-evaluation.md Bear case=148 Bull case=95 decision=AVOID scorecard=5->3
+[16:23:00] $ bin/py scripts/valuation.py WTFC --asof 2026-12-18 --eval research/WTFC/2026-12-18-evaluation.md
+[16:23:00] {"out": "research/WTFC/2026-12-18-valuation.md", "used": ["pb_roe", "fcfe"], "fair_value": {"bear": 136.93, "base": 170.75, "bull": 191.44}, "price": 131.13}
+[16:23:01] == WTFC: AVOID 3
