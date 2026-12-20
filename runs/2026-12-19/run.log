@@ -583,3 +583,96 @@ $ claude -p Ticker CQP, note type CORE, date 2026-12-19. Reason for review: scre
 You've hit your session limit · resets 6pm (Europe/London)
 SKIPPED initiation CQP: claude -p Ticker CQP, note type CORE, date 2026-12-19. Reason for review: screen. Facts: source: weekly screen. SEC filing delta: research/CQP/sec-delta-2026-12-19.md (read it before any web fetch; it does not count toward the fetch cap). --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text exited 1: You've hit your session limit · resets 6pm (Europe/London)
 == research phase done (9 evaluations); trades: weekly_run.py --phase trade --asof 2026-12-19
+$ bin/py scripts/portfolio.py submit runs/2026-12-19/requests-mechanical.json --asof 2026-12-19 --save runs/2026-12-19/submit-mechanical.json
+{
+ "cash_before_usd": 514.1550622316162,
+ "cash_after_usd": 514.1550622316162,
+ "applied": [],
+ "rejected": [],
+ "warnings": [
+  "cash 0.5% vs a 0.25% reserve (residual (bottom-up) regime)"
+ ],
+ "dry_run": false
+}
+$ claude -p Evaluation files: research/TYO-2875/2026-12-19-evaluation.md research/BUD-RICHTER/2026-12-19-evaluation.md research/RELY/2026-12-19-evaluation.md research/BVMF-ABEV3/2026-12-19-evaluation.md research/EPA-RMS/2026-12-19-evaluation.md research/HKG-0966/2026-12-19-evaluation.md research/HOSE-VNM/2026-12-19-evaluation.md research/STO-HACK/2026-12-19-evaluation.md research/SWX-PGHN/2026-12-19-evaluation.md. Date 2026-12-19. Write the requests to runs/2026-12-19/requests-decisions.json and submit with --at-market --save runs/2026-12-19/submit.json (decided trades fill now at the live price where the market is open, else at the next open). Cash strategy: reports/regime/2026-12-19.md (new buys can't take cash below the reserve; if one would, it must name the holding it replaces and why). --agent portfolio-manager --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/portfolio.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(runs/**),Edit(portfolio/requests-*.json),Edit(logs/dry-run-requests-*.json) --output-format text
+| Ticker | Decision | Type | Conviction |
+|---|---|---|---|
+| TYO:2875 | HOLD | CORE | 4 |
+| BUD:RICHTER | TRIM | CORE | 3 |
+| RELY | HOLD | CORE | 4 |
+| BVMF:ABEV3 | BUY | CORE | 4 |
+| EPA:RMS | AVOID (no trade) | CORE | 3 |
+| HKG:0966 | AVOID (no trade) | CORE | 2 |
+| HOSE:VNM | AVOID (no trade) | CORE | 3 |
+| STO:HACK | AVOID (no trade) | CORE | 3 |
+| SWX:PGHN | BUY | CORE | 4 |
+
+The submit ran for real (not a dry run), so the portfolio was written. Results:
+- **Filled now:** none.
+- **Queued for the next open:** BUD:RICHTER TRIM, order 2026-12-19-1. It is 56 shares at an estimated 15,500 HUF, about $2,548.
+- **HOLD recorded (no trade):** TYO:2875 and RELY.
+- **Rejected:** BVMF:ABEV3 BUY and SWX:PGHN BUY, both under rule REPLACEMENT_REQUIRED.
+  - Breaches: CASH_MIN and CASH_RESERVE. Each buy would take cash to about -4.1%, against the 0.25% floor.
+  - Neither evaluation named a holding to replace. The rule requires a named replacement.
+- **Warning:** cash is 0.5% against the 0.25% reserve.
+
+Both rejected BUYs are conviction 4 and were stopped only by cash. Both evaluations say the buy waits in the funding queue. The script's output doesn't confirm either one was queued.
+
+The request file is `runs/2026-12-19/requests-decisions.json`. The submit output is saved to `runs/2026-12-19/submit.json`.
+
+I did not check whether the funding queue picked up ABEV3 or PGHN. Neither was resubmitted with a named holding to replace.
+$ bin/py scripts/funding_queue.py review --weekly --asof 2026-12-19
+{
+ "resubmitted": [],
+ "started": [],
+ "topped_up": [],
+ "dropped": [],
+ "waiting": [
+  {
+   "ticker": "BME:CIE",
+   "reason": "BUY would breach cash would be -4.14% (< 0.25%); cash would be -4.14%, below the 0.25% reserve (residual (bottom-up) regime) -- name the holding it replaces and why the new idea is better",
+   "upside_pct": 36.17723774471349
+  },
+  {
+   "ticker": "SWX:PGHN",
+   "reason": "BUY would breach cash would be -4.12% (< 0.25%); cash would be -4.12%, below the 0.25% reserve (residual (bottom-up) regime) -- name the holding it replaces and why the new idea is better",
+   "upside_pct": 32.18832518853232
+  },
+  {
+   "ticker": "BVMF:ABEV3",
+   "reason": "BUY would breach cash would be -4.16% (< 0.25%); cash would be -4.16%, below the 0.25% reserve (residual (bottom-up) regime) -- name the holding it replaces and why the new idea is better",
+   "upside_pct": 15.67869851946937
+  }
+ ],
+ "added_topups": [],
+ "cash_telemetry": {
+  "date": "2026-12-19",
+  "cash_pct": 2.86,
+  "available_cash_pct": 2.61,
+  "open_core_topup_reserve_pct": 0,
+  "available_tactical_cap_pct": 2.61,
+  "starters_waiting": 0,
+  "starters_blocked_by_cap": 0,
+  "regime_stress": ""
+ }
+}
+$ bin/py scripts/funding_queue.py auto-swap --asof 2026-12-19 --out runs/2026-12-19/requests-auto-swap.json
+{"auto_swaps": []}
+$ bin/py scripts/funding_queue.py brief --asof 2026-12-19 --out runs/2026-12-19/funding-queue.md
+nothing waiting
+$ bin/py scripts/decision_log.py record research/TYO-2875/2026-12-19-evaluation.md research/BUD-RICHTER/2026-12-19-evaluation.md research/RELY/2026-12-19-evaluation.md research/BVMF-ABEV3/2026-12-19-evaluation.md research/EPA-RMS/2026-12-19-evaluation.md research/HKG-0966/2026-12-19-evaluation.md research/HOSE-VNM/2026-12-19-evaluation.md research/STO-HACK/2026-12-19-evaluation.md research/SWX-PGHN/2026-12-19-evaluation.md --asof 2026-12-19
+recorded 9 decision(s); 1022 total
+$ bin/py scripts/decision_log.py update --asof 2026-12-19
+{"rows": 1022, "notes": []}
+$ bin/py scripts/portfolio.py stamp --asof 2026-12-19
+last_scan = 2026-12-19
+$ bin/py scripts/risk.py report --asof 2026-12-19
+OK reports/risk/2026-12-19.md sigma_p=18.21909815210618
+$ bin/py scripts/attribution.py report --asof 2026-12-19
+OK reports/attribution/2026-12-19.md excess=0.10851606159865124
+$ bin/py scripts/calibration.py --asof 2026-12-19
+OK reports/calibration/2026-12-19.md gate_met=False offset=0 share_4plus=10.0
+$ bin/py scripts/weekly_report.py --asof 2026-12-19 --run runs/2026-12-19
+reports/weekly/2026-12-19.md
+$ bin/py scripts/dashboard.py
+docs/index.html

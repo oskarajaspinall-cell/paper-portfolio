@@ -228,6 +228,110 @@
    },
    "ticker": "BME:CIE",
    "valuation": "research/BME-CIE/2026-12-13-valuation.json"
+  },
+  {
+   "added": "2026-12-19",
+   "currency": "CHF",
+   "decision_price": 586.2,
+   "expires": "2027-01-18",
+   "fair_value_base": 864.7284245103529,
+   "last_close": 586.2,
+   "price_date": "2026-12-18",
+   "request": {
+    "action": "BUY",
+    "conviction": 4,
+    "position_type": "CORE",
+    "reason": "Scorecard gives conviction 4: high, flat ROIC, a temporary performance-fee dip and multiples below their own 5-year minimums. The fall to the entry level traces to the evergreen-fund cap and H1 results, which the price already discounts. Python sizes it; with little cash and no holding below the bar, it waits in the funding queue.",
+    "research_note": "research/SWX-PGHN/2026-12-19.md",
+    "thesis": "A high-return private-markets manager trading below its own 5-year minimum multiples on a performance-fee trough, if the evergreen-fund problem does not erode management fees.",
+    "ticker": "SWX:PGHN",
+    "triggers": [
+     {
+      "check": {
+       "field": "operatingMargin",
+       "op": "<",
+       "source": "statistics",
+       "value": 55
+      },
+      "text": "Operating margin (TTM) falls below 55%, showing management fees, not just performance fees, are eroding."
+     },
+     {
+      "check": {
+       "field": "roic",
+       "op": "<",
+       "source": "statistics",
+       "value": 20
+      },
+      "text": "ROIC (TTM) falls below 20%."
+     },
+     {
+      "check": {
+       "field": "debtEbitda",
+       "op": ">",
+       "source": "statistics",
+       "value": 3.0
+      },
+      "text": "Net debt/EBITDA rises above 3.0x."
+     },
+     {
+      "text": "The company reports net outflows or a further redemption cap on its evergreen programmes in its next results (Mar 16, 2027)."
+     }
+    ]
+   },
+   "ticker": "SWX:PGHN",
+   "valuation": "research/SWX-PGHN/2026-12-19-valuation.json"
+  },
+  {
+   "added": "2026-12-19",
+   "currency": "BRL",
+   "decision_price": 14.84,
+   "expires": "2027-01-18",
+   "fair_value_base": 18.01593772057851,
+   "last_close": 14.84,
+   "price_date": "2026-12-18",
+   "request": {
+    "action": "BUY",
+    "conviction": 4,
+    "position_type": "CORE",
+    "reason": "Scorecard conviction 4: high and rising returns, net cash, and earnings multiples low in their own ranges after a political sell-off that left results intact. Brazil policy risk keeps it at the standard size, set by Python. Cash is at the floor and every holding is at the buy bar, so it waits in the funding queue.",
+    "research_note": "research/BVMF-ABEV3/2026-12-19.md",
+    "thesis": "A net-cash, high-ROIC brewer with rising margins trades low in its own earnings-multiple ranges after a political, not operational, sell-off.",
+    "ticker": "BVMF:ABEV3",
+    "triggers": [
+     {
+      "check": {
+       "field": "roic",
+       "op": "<",
+       "source": "statistics",
+       "value": 20
+      },
+      "text": "TTM ROIC falls below 20%, well under every fiscal year shown since FY2021."
+     },
+     {
+      "check": {
+       "field": "operatingMargin",
+       "op": "<",
+       "source": "statistics",
+       "value": 22
+      },
+      "text": "TTM operating margin falls below 22%, under the FY2022 low of 22.1%."
+     },
+     {
+      "check": {
+       "field": "fcfMargin",
+       "op": "<",
+       "source": "statistics",
+       "value": 17
+      },
+      "text": "TTM FCF margin falls below 17%, under the FY2022 low of 17.7%."
+     },
+     {
+      "text": "A company filing or release discloses a new Brazilian federal tax on beer or on interest on capital, or a price control, that management says reduces Brazil beer EBITDA or shareholder distributions."
+     }
+    ]
+   },
+   "ticker": "BVMF:ABEV3",
+   "valuation": "research/BVMF-ABEV3/2026-12-19-valuation.json"
   }
  ],
  "holdings": {
@@ -845,18 +949,18 @@
    "last_decision": {
     "action": "HOLD",
     "conviction": 4,
-    "date": "2026-11-23"
+    "date": "2026-12-19"
    },
    "last_price_usd": 26.684999,
    "market_value_usd": 9766.71,
    "prev_close": 25.594999313354492,
    "prev_close_date": "2026-12-17",
    "reporting_currency": "USD",
-   "research_note": "research/RELY/2026-11-23.md",
+   "research_note": "research/RELY/2026-12-19.md",
    "sector": "Technology",
    "shares": 366,
    "target_pct": 7.0,
-   "thesis": "A net-cash, newly profitable digital remitter with rising margins and a 9.30% FCF yield trades at the bottom of its own P/FCF range, pricing a fade its raised guidance does not show.",
+   "thesis": "A net-cash, newly profitable digital remitter with margins at record levels and a 6.91% FCF yield still trades low in its own P/FCF range, below its base fair value.",
    "triggers": [
     {
      "check": {
@@ -869,24 +973,30 @@
     },
     {
      "check": {
-      "field": "roic",
-      "op": "<",
-      "source": "statistics",
-      "value": 20
-     },
-     "text": "TTM ROIC falls below 20%, showing the returns step-up was not durable."
-    },
-    {
-     "check": {
       "field": "fcfMargin",
       "op": "<",
       "source": "statistics",
       "value": 12
      },
-     "text": "TTM FCF margin falls below 12%, back near the 11.1% of a year earlier."
+     "text": "TTM FCF margin falls below 12%, losing the cash-conversion leg of the thesis."
     },
     {
-     "text": "A regulatory outcome (AUSTRAC or US remittance rules) restricts a major corridor or imposes a material penalty, disclosed in a filing."
+     "check": {
+      "field": "grossMargin",
+      "op": "<",
+      "source": "statistics",
+      "value": 58
+     },
+     "text": "Gross margin falls below 58%, signalling take-rate compression from competition."
+    },
+    {
+     "check": {
+      "field": "roic",
+      "op": "<",
+      "source": "statistics",
+      "value": 25
+     },
+     "text": "ROIC falls below 25%, showing the profit step-up was not durable."
     }
    ],
    "type": "CORE"
@@ -966,18 +1076,18 @@
    "last_decision": {
     "action": "HOLD",
     "conviction": 4,
-    "date": "2026-11-23"
+    "date": "2026-12-19"
    },
    "last_price_usd": 69.908854,
    "market_value_usd": 8738.61,
    "prev_close": 11335.0,
    "prev_close_date": "2026-12-17",
    "reporting_currency": "JPY",
-   "research_note": "research/TYO-2875/2026-11-23.md",
+   "research_note": "research/TYO-2875/2026-12-19.md",
    "sector": "Consumer Staples",
    "shares": 125,
    "target_pct": 8.01,
-   "thesis": "A net-cash, high-ROIC Japanese noodle and food maker with rising rolling margins trades below its own 5-year minimum P/E and P/FCF and well below peers, pricing no growth.",
+   "thesis": "A net-cash, high-ROIC Japanese noodle and food maker with rising rolling margins trades below its own 5-year minimum P/FCF, low in its P/E range and well below peers, pricing little growth.",
    "triggers": [
     {
      "check": {
@@ -1021,7 +1131,7 @@
  },
  "inception_date": "2026-10-07",
  "last_marked": "2026-12-19",
- "last_scan": "2026-12-12",
+ "last_scan": "2026-12-19",
  "last_sold": {
   "CI": "2026-12-15",
   "HKG:0291": "2026-11-24",
@@ -1030,7 +1140,62 @@
   "OTIS": "2026-11-18",
   "ZTS": "2026-12-14"
  },
- "pending": [],
+ "pending": [
+  {
+   "estimate": {
+    "close_date": "2026-12-18",
+    "currency": "HUF",
+    "price": 15500,
+    "shares": 56,
+    "side": "TRIM",
+    "usd": 2548.3
+   },
+   "id": "2026-12-19-1",
+   "placed": "2026-12-19",
+   "placed_at": "2026-12-20T19:42:27+00:00",
+   "request": {
+    "action": "TRIM",
+    "conviction": 3,
+    "position_type": "CORE",
+    "reason": "The business strengthened; the only falling metric, FCF margin, is timing with conversion above 100%. But the price run has consumed most of the discount, so the scorecard gives conviction 3. The thesis has not broken, so TRIM to the smaller conviction-3 size rather than SELL.",
+    "research_note": "research/BUD-RICHTER/2026-12-19.md",
+    "thesis": "A net-cash pharma with rising returns and margins still compounds, but after the re-rating it trades above its own 5-year P/E range with limited upside to fair value.",
+    "ticker": "BUD:RICHTER",
+    "triggers": [
+     {
+      "check": {
+       "field": "operatingMargin",
+       "op": "<",
+       "source": "statistics",
+       "value": 28
+      },
+      "text": "TTM operating margin falls below 28%, reversing most of the rise from 28.7% a year earlier to 34.5%."
+     },
+     {
+      "check": {
+       "field": "roic",
+       "op": "<",
+       "source": "statistics",
+       "value": 16
+      },
+      "text": "TTM ROIC falls below 16%, back to the FY2021 level and erasing the returns improvement."
+     },
+     {
+      "check": {
+       "field": "fcfMargin",
+       "op": "<",
+       "source": "statistics",
+       "value": 18
+      },
+      "text": "TTM FCF margin falls below 18%, showing the rolling slide from 29.3% is structural, not timing."
+     },
+     {
+      "text": "Net debt/EBITDA (ratios page) rises above 1.0x from -0.61x, signalling a debt-funded deal."
+     }
+    ]
+   }
+  }
+ ],
  "receivables": [
   {
    "amount": 0.61,
