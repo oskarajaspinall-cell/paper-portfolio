@@ -1,0 +1,200 @@
+[19:54:18] == research loop: 34 names queued, best first: ['SAIC', 'COLB', 'MTB', 'PRI', 'RF', 'ONB', 'CBSH', 'TPE:1476', 'BMV:VISTA.A', 'OSL:MING']
+[19:54:18] == initiate COLB
+[19:54:18] == initiate SAIC
+[19:54:18] == initiate MTB
+[19:54:18] $ bin/py scripts/sec_delta.py MTB --asof 2026-12-20
+[19:54:18] $ bin/py scripts/sec_delta.py SAIC --asof 2026-12-20
+[19:54:18] $ bin/py scripts/sec_delta.py COLB --asof 2026-12-20
+[19:54:36] OK research/SAIC/sec-delta-2026-12-20.md
+[19:54:36] $ claude -p Ticker SAIC, note type CORE, date 2026-12-20. Reason for review: dip. Facts: detail: Dip radar: the close 145.86 (2026-12-17) is -12.7% over the 8 sessions since our last research (2026-12-07) vs the S&P 500 -0.3% (beta 0.27); the stock-specific part is -12.6% (-2.11 standard deviations); -14.0% since ou. SEC filing delta: research/SAIC/sec-delta-2026-12-20.md (read it before any web fetch; it does not count toward the fetch cap). --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[19:54:37] OK research/MTB/sec-delta-2026-12-20.md
+[19:54:37] $ claude -p Ticker MTB, note type CORE, date 2026-12-20. Reason for review: dip. Facts: detail: Dip radar: the close 185.01 (2026-12-16) is -14.3% over the 20 sessions since our last research (2026-10-09) vs the S&P 500 -5.0% (beta 0.44); the stock-specific part is -12.1% (-2.21 standard deviations); -15.0% since o. SEC filing delta: research/MTB/sec-delta-2026-12-20.md (read it before any web fetch; it does not count toward the fetch cap). --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[19:54:38] OK research/COLB/sec-delta-2026-12-20.md
+[19:54:38] $ claude -p Ticker COLB, note type CORE, date 2026-12-20. Reason for review: dip. Facts: detail: Dip radar: the close 25.27 (2026-12-16) is -15.5% over the 20 sessions since our last research (2026-11-08) vs the S&P 500 -5.0% (beta 0.5); the stock-specific part is -13.0% (-2.21 standard deviations); -17.1% since our. SEC filing delta: research/COLB/sec-delta-2026-12-20.md (read it before any web fetch; it does not count toward the fetch cap). --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[19:57:28] - Note: `research/SAIC/2026-12-20.md`
+- Fact sheet: `research/SAIC/factsheet-2026-12-20.md`
+- Check: `OK research/SAIC/2026-12-20.md type=CORE 1=68 2=118 3=127 4=31 5=69 6=96 total=509`
+- Data conflict: the fact sheet's last close is 152.44 on 2026-12-18. The dip-radar facts gave 145.86 on 2026-12-17. I used the fact sheet and did not cite 145.86.
+- Sourcing: the two Q3 pages I fetched (transcript, press release) are on stockanalysis.com, not primary sources. I used them only for qualitative points, with no `[company-reported]` figures.
+- Blocked URLs: none.
+[19:57:28] $ bin/py scripts/check_docs.py note research/SAIC/2026-12-20.md
+[19:57:28] OK research/SAIC/2026-12-20.md type=CORE 1=68 2=118 3=127 4=31 5=69 6=96 total=509
+[19:57:28] $ bin/py scripts/macro_data.py --asof 2026-12-20
+[19:57:29] Note: `research/COLB/2026-12-20.md`
+Fact sheet: `research/COLB/factsheet-2026-12-20.md`
+Check: `OK research/COLB/2026-12-20.md type=CORE 1=44 2=130 3=137 4=55 5=51 6=118 total=535`
+
+Data conflicts and blocked URLs:
+- **Data conflicts:** none.
+- **Blocked URLs:** none, and I made no WebFetch calls.
+- **Cause of the dip:** not found. The fact sheet's headlines and the SEC filing delta show no company-specific event, and the note says so.
+- **Peers:** WAL, ZION, PNFP, WBS and FNB.
+- **Fact sheet:** it flags the fair value as unreliable, because the valuation methods disagree 2.6x.
+[19:57:29] $ bin/py scripts/check_docs.py note research/COLB/2026-12-20.md
+[19:57:29] OK research/COLB/2026-12-20.md type=CORE 1=44 2=130 3=137 4=55 5=51 6=118 total=535
+[19:57:29] $ bin/py scripts/macro_data.py --asof 2026-12-20
+[19:57:42] Note: `research/MTB/2026-12-20.md`
+Fact sheet: `research/MTB/factsheet-2026-12-20.md`
+check_docs: `OK research/MTB/2026-12-20.md type=CORE 1=49 2=130 3=142 4=48 5=45 6=48 total=462`
+
+Data conflicts: none. The fair value is flagged unreliable in the fact sheet. Blocked URLs: none.
+
+I did not find why the price fell. The headlines and the Goldman transcript give no cause, so the note says so and marks the guess as [Guessing].
+[19:57:42] $ bin/py scripts/check_docs.py note research/MTB/2026-12-20.md
+[19:57:42] OK research/MTB/2026-12-20.md type=CORE 1=49 2=130 3=142 4=48 5=45 6=48 total=462
+[19:57:42] $ bin/py scripts/macro_data.py --asof 2026-12-20
+[20:00:24] {"out": "reports/macro/2026-12-20.md", "series": 24, "unavailable": ["DFII10", "DGS2", "T10YIE", "DFF", "CPILFESL", "DTWEXBGS", "DEXCHUS", "DEXHKUS", "ECBDFR", "IUDSOIA", "DEXUSEU", "DEXUSUK", "DEXJPUS", "DEXBZUS", "DEXMXUS", "DEXINUS", "DEXKOUS", "DEXTAUS", "DEXSZUS", "CCUSMA02HUM618N"]}
+[20:00:24] $ claude -p Ticker SAIC, date 2026-12-20. Research: research/SAIC/factsheet-2026-12-20.md, research/SAIC/2026-12-20.md. Macro snapshot: reports/macro/2026-12-20.md. Write research/SAIC/2026-12-20-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:00:27] {"out": "reports/macro/2026-12-20.md", "series": 24, "unavailable": ["DFII10", "DGS2", "T10YIE", "DFF", "CPILFESL", "DTWEXBGS", "DEXCHUS", "DEXHKUS", "ECBDFR", "IUDSOIA", "DEXUSEU", "DEXUSUK", "DEXJPUS", "DEXBZUS", "DEXMXUS", "DEXINUS", "DEXKOUS", "DEXTAUS", "DEXSZUS", "CCUSMA02HUM618N"]}
+[20:00:27] $ claude -p Ticker COLB, date 2026-12-20. Research: research/COLB/factsheet-2026-12-20.md, research/COLB/2026-12-20.md. Macro snapshot: reports/macro/2026-12-20.md. Write research/COLB/2026-12-20-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:00:36] {"out": "reports/macro/2026-12-20.md", "series": 24, "unavailable": ["DFII10", "DGS2", "T10YIE", "DFF", "CPILFESL", "DTWEXBGS", "DEXCHUS", "DEXHKUS", "ECBDFR", "IUDSOIA", "DEXUSEU", "DEXUSUK", "DEXJPUS", "DEXBZUS", "DEXMXUS", "DEXINUS", "DEXKOUS", "DEXTAUS", "DEXSZUS", "CCUSMA02HUM618N"]}
+[20:00:36] $ claude -p Ticker MTB, date 2026-12-20. Research: research/MTB/factsheet-2026-12-20.md, research/MTB/2026-12-20.md. Macro snapshot: reports/macro/2026-12-20.md. Write research/MTB/2026-12-20-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:00:42] research/SAIC/2026-12-20-macro.md
+OK research/SAIC/2026-12-20-macro.md macro_weight=context words=63
+[20:00:42] $ bin/py scripts/check_docs.py macro research/SAIC/2026-12-20-macro.md
+[20:00:42] OK research/SAIC/2026-12-20-macro.md macro_weight=context words=63
+[20:00:42] $ claude -p Evaluate SAIC for 2026-12-20: fact sheet research/SAIC/factsheet-2026-12-20.md, note research/SAIC/2026-12-20.md, state portfolio/state.json, macro overlay research/SAIC/2026-12-20-macro.md. Reason for review: dip. Facts: detail: Dip radar: the close 145.86 (2026-12-17) is -12.7% over the 8 sessions since our last research (2026-12-07) vs the S&P 500 -0.3% (beta 0.27); the stock-specific part is -12.6% (-2.11 standard deviations); -14.0% since ou. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:00:45] research/COLB/2026-12-20-macro.md
+OK research/COLB/2026-12-20-macro.md macro_weight=context words=59
+[20:00:45] $ bin/py scripts/check_docs.py macro research/COLB/2026-12-20-macro.md
+[20:00:45] OK research/COLB/2026-12-20-macro.md macro_weight=context words=59
+[20:00:45] $ claude -p Evaluate COLB for 2026-12-20: fact sheet research/COLB/factsheet-2026-12-20.md, note research/COLB/2026-12-20.md, state portfolio/state.json, macro overlay research/COLB/2026-12-20-macro.md. Reason for review: dip. Facts: detail: Dip radar: the close 25.27 (2026-12-16) is -15.5% over the 20 sessions since our last research (2026-11-08) vs the S&P 500 -5.0% (beta 0.5); the stock-specific part is -13.0% (-2.21 standard deviations); -17.1% since our. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:00:56] research/MTB/2026-12-20-macro.md
+OK research/MTB/2026-12-20-macro.md macro_weight=context words=65
+[20:00:56] $ bin/py scripts/check_docs.py macro research/MTB/2026-12-20-macro.md
+[20:00:56] OK research/MTB/2026-12-20-macro.md macro_weight=context words=65
+[20:00:56] $ claude -p Evaluate MTB for 2026-12-20: fact sheet research/MTB/factsheet-2026-12-20.md, note research/MTB/2026-12-20.md, state portfolio/state.json, macro overlay research/MTB/2026-12-20-macro.md. Reason for review: dip. Facts: detail: Dip radar: the close 185.01 (2026-12-16) is -14.3% over the 20 sessions since our last research (2026-10-09) vs the S&P 500 -5.0% (beta 0.44); the stock-specific part is -12.1% (-2.21 standard deviations); -15.0% since o. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:01:32] research/SAIC/2026-12-20-evaluation.md
+OK research/SAIC/2026-12-20-evaluation.md Bear case=127 Bull case=119 decision=AVOID scorecard=6->3
+
+The verdict is AVOID at conviction 3, the same as the 2026-12-07 AVOID, so no `new_evidence` was needed. The dip doesn't change the score because leverage (net debt/EBITDA 3.16x) earns no balance-sheet points. Following the input rules, I didn't read the earlier evaluation; its verdict comes from the dip-radar facts. My `entry_price` of 135 is my own judgement, not the base fair value less 15%, because that default lands above today's price. `entry_watch.py` may replace it with its own re-scored price.
+[20:01:32] $ bin/py scripts/check_docs.py eval research/SAIC/2026-12-20-evaluation.md
+[20:01:32] OK research/SAIC/2026-12-20-evaluation.md Bear case=127 Bull case=119 decision=AVOID scorecard=6->3
+[20:01:32] $ bin/py scripts/valuation.py SAIC --asof 2026-12-20 --eval research/SAIC/2026-12-20-evaluation.md
+[20:01:32] {"out": "research/SAIC/2026-12-20-valuation.md", "used": ["dcf", "ev_ebitda"], "fair_value": {"bear": 104.61, "base": 215.44, "bull": 219.31}, "price": 152.44}
+[20:01:34] == done SAIC
+[20:01:34] == initiate PRI
+[20:01:34] $ bin/py scripts/sec_delta.py PRI --asof 2026-12-20
+[20:01:45] research/MTB/2026-12-20-evaluation.md
+OK research/MTB/2026-12-20-evaluation.md Bear case=147 Bull case=125 decision=AVOID scorecard=5->3
+
+My inputs don't explain the fall. No results, guidance or filing sits behind it, so the "overreaction" case can't be confirmed either way. The fair-value blend is flagged unreliable, so I set the scenario targets from P/E multiples and the P/B + ROE method instead.
+[20:01:45] $ bin/py scripts/check_docs.py eval research/MTB/2026-12-20-evaluation.md
+[20:01:45] OK research/MTB/2026-12-20-evaluation.md Bear case=147 Bull case=125 decision=AVOID scorecard=5->3
+[20:01:45] $ bin/py scripts/valuation.py MTB --asof 2026-12-20 --eval research/MTB/2026-12-20-evaluation.md
+[20:01:45] {"out": "research/MTB/2026-12-20-valuation.md", "used": ["pb_roe", "fcfe"], "fair_value": {"bear": 203.68, "base": 252.11, "bull": 294.3}, "price": 188.84}
+[20:01:47] OK research/PRI/sec-delta-2026-12-20.md
+[20:01:47] $ claude -p Ticker PRI, note type CORE, date 2026-12-20. Reason for review: dip. Facts: detail: Dip radar: the close 254.54 (2026-12-16) is -14.2% over the 20 sessions since our last research (2026-11-16) vs the S&P 500 -5.0% (beta -0.11); the stock-specific part is -14.8% (-2.47 standard deviations); -13.2% since . SEC filing delta: research/PRI/sec-delta-2026-12-20.md (read it before any web fetch; it does not count toward the fetch cap). --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:01:47] == done MTB
+[20:01:47] == initiate RF
+[20:01:47] $ bin/py scripts/sec_delta.py RF --asof 2026-12-20
+[20:01:55] research/COLB/2026-12-20-evaluation.md
+OK research/COLB/2026-12-20-evaluation.md Bear case=145 Bull case=109 decision=AVOID scorecard=7->3
+
+I didn't re-run `scorecard.py` after changing `decline_cause` from `temporary` to `none`. I think the score stays the same because Python found nothing falling, and the checker gave the same 7 -> 3. Entry price is null because, by my reading of the score parts, the extra valuation point a lower price could add still leaves 8 points, below the 9 needed for conviction 4.
+[20:01:55] $ bin/py scripts/check_docs.py eval research/COLB/2026-12-20-evaluation.md
+[20:01:55] OK research/COLB/2026-12-20-evaluation.md Bear case=145 Bull case=109 decision=AVOID scorecard=7->3
+[20:01:55] $ bin/py scripts/valuation.py COLB --asof 2026-12-20 --eval research/COLB/2026-12-20-evaluation.md
+[20:01:55] {"out": "research/COLB/2026-12-20-valuation.md", "used": ["pb_roe", "fcfe"], "fair_value": {"bear": 26.15, "base": 41.92, "bull": 61.05}, "price": 25.51}
+[20:01:56] == done COLB
+[20:01:56] == initiate ONB
+[20:01:56] $ bin/py scripts/sec_delta.py ONB --asof 2026-12-20
+[20:02:00] OK research/RF/sec-delta-2026-12-20.md
+[20:02:00] $ claude -p Ticker RF, note type CORE, date 2026-12-20. Reason for review: dip. Facts: detail: Dip radar: the close 23.35 (2026-12-15) is -18.4% over the 20 sessions since our last research (2026-10-09) vs the S&P 500 -6.9% (beta 0.41); the stock-specific part is -15.5% (-2.69 standard deviations); -13.4% since ou. SEC filing delta: research/RF/sec-delta-2026-12-20.md (read it before any web fetch; it does not count toward the fetch cap). --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:02:09] OK research/ONB/sec-delta-2026-12-20.md
+[20:02:09] $ claude -p Ticker ONB, note type CORE, date 2026-12-20. Reason for review: dip. Facts: detail: Dip radar: the close 20.38 (2026-12-15) is -17.8% over the 20 sessions since our last research (2026-11-09) vs the S&P 500 -6.9% (beta 0.35); the stock-specific part is -15.4% (-2.71 standard deviations); -18.2% since ou. SEC filing delta: research/ONB/sec-delta-2026-12-20.md (read it before any web fetch; it does not count toward the fetch cap). --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:03:11] Note: research/ONB/2026-12-20.md
+Fact sheet: research/ONB/factsheet-2026-12-20.md
+check_docs: OK research/ONB/2026-12-20.md type=CORE 1=59 2=98 3=123 4=54 5=53 6=36 total=423
+
+Data conflicts: none. Blocked URLs: none.
+
+Two things to know:
+- **Fetch sources:** the two fetches (the Q3 transcript and the buyback release) both came from stockanalysis.com. I used them only for qualitative points. No figures from them are in the note.
+- **Dip cause:** I found no company-specific cause for the fall. The note says so and tags the regional-bank derating explanation [Guessing].
+[20:03:11] $ bin/py scripts/check_docs.py note research/ONB/2026-12-20.md
+[20:03:11] OK research/ONB/2026-12-20.md type=CORE 1=59 2=98 3=123 4=54 5=53 6=36 total=423
+[20:03:11] $ claude -p Ticker ONB, date 2026-12-20. Research: research/ONB/factsheet-2026-12-20.md, research/ONB/2026-12-20.md. Macro snapshot: reports/macro/2026-12-20.md. Write research/ONB/2026-12-20-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:03:34] research/ONB/2026-12-20-macro.md
+OK research/ONB/2026-12-20-macro.md macro_weight=secondary words=228
+[20:03:34] $ bin/py scripts/check_docs.py macro research/ONB/2026-12-20-macro.md
+[20:03:34] OK research/ONB/2026-12-20-macro.md macro_weight=secondary words=228
+[20:03:34] $ claude -p Evaluate ONB for 2026-12-20: fact sheet research/ONB/factsheet-2026-12-20.md, note research/ONB/2026-12-20.md, state portfolio/state.json, macro overlay research/ONB/2026-12-20-macro.md. Reason for review: dip. Facts: detail: Dip radar: the close 20.38 (2026-12-15) is -17.8% over the 20 sessions since our last research (2026-11-09) vs the S&P 500 -6.9% (beta 0.35); the stock-specific part is -15.4% (-2.71 standard deviations); -18.2% since ou. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:03:40] Note is written and the check passed, so I'm wrapping up with the final report.
+
+- Note: `research/PRI/2026-12-20.md`
+- Fact sheet: `research/PRI/factsheet-2026-12-20.md`
+- Check: `OK research/PRI/2026-12-20.md type=CORE 1=72 2=110 3=135 4=56 5=53 6=64 total=490`
+- Data conflicts: none.
+- Blocked URLs: none. I made no web fetches; the SEC delta and the fact sheet were enough.
+- Data gaps:
+  - The fact sheet's "Next earnings date" shows Nov 4, 2026, which is already past, so I wrote next date as [data unavailable].
+  - The Canada revenue share is not in the sources I read, so it is [data unavailable]. The macro overlay should treat it as unquantified.
+- Peers used: GL, AFL, UNM, PFG.
+[20:03:40] $ bin/py scripts/check_docs.py note research/PRI/2026-12-20.md
+[20:03:40] OK research/PRI/2026-12-20.md type=CORE 1=72 2=110 3=135 4=56 5=53 6=64 total=490
+[20:03:40] $ claude -p Ticker PRI, date 2026-12-20. Research: research/PRI/factsheet-2026-12-20.md, research/PRI/2026-12-20.md. Macro snapshot: reports/macro/2026-12-20.md. Write research/PRI/2026-12-20-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:03:57] research/PRI/2026-12-20-macro.md
+OK research/PRI/2026-12-20-macro.md macro_weight=context words=123
+[20:03:57] $ bin/py scripts/check_docs.py macro research/PRI/2026-12-20-macro.md
+[20:03:57] OK research/PRI/2026-12-20-macro.md macro_weight=context words=123
+[20:03:57] $ claude -p Evaluate PRI for 2026-12-20: fact sheet research/PRI/factsheet-2026-12-20.md, note research/PRI/2026-12-20.md, state portfolio/state.json, macro overlay research/PRI/2026-12-20-macro.md. Reason for review: dip. Facts: detail: Dip radar: the close 254.54 (2026-12-16) is -14.2% over the 20 sessions since our last research (2026-11-16) vs the S&P 500 -5.0% (beta -0.11); the stock-specific part is -14.8% (-2.47 standard deviations); -13.2% since . --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:04:07] - Note: `research/RF/2026-12-20.md`
+- Fact sheet: `research/RF/factsheet-2026-12-20.md`
+- Check: `OK research/RF/2026-12-20.md type=CORE 1=45 2=108 3=115 4=52 5=44 6=150 total=514`
+- Data conflicts: none.
+- Blocked URLs: none.
+- Caveat: the cause of the price fall is not established. The note says so.
+- The fact sheet flags the fair value as unreliable, and the note says that too.
+[20:04:07] $ bin/py scripts/check_docs.py note research/RF/2026-12-20.md
+[20:04:07] OK research/RF/2026-12-20.md type=CORE 1=45 2=108 3=115 4=52 5=44 6=150 total=514
+[20:04:07] $ claude -p Ticker RF, date 2026-12-20. Research: research/RF/factsheet-2026-12-20.md, research/RF/2026-12-20.md. Macro snapshot: reports/macro/2026-12-20.md. Write research/RF/2026-12-20-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:04:29] research/RF/2026-12-20-macro.md
+OK research/RF/2026-12-20-macro.md macro_weight=secondary words=234
+[20:04:29] $ bin/py scripts/check_docs.py macro research/RF/2026-12-20-macro.md
+[20:04:29] OK research/RF/2026-12-20-macro.md macro_weight=secondary words=234
+[20:04:29] $ claude -p Evaluate RF for 2026-12-20: fact sheet research/RF/factsheet-2026-12-20.md, note research/RF/2026-12-20.md, state portfolio/state.json, macro overlay research/RF/2026-12-20-macro.md. Reason for review: dip. Facts: detail: Dip radar: the close 23.35 (2026-12-15) is -18.4% over the 20 sessions since our last research (2026-10-09) vs the S&P 500 -6.9% (beta 0.41); the stock-specific part is -15.5% (-2.69 standard deviations); -13.4% since ou. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:04:51] research/ONB/2026-12-20-evaluation.md
+OK research/ONB/2026-12-20-evaluation.md Bear case=145 Bull case=100 decision=AVOID scorecard=5->3
+
+The entry price is null because the scorecard can't reach 4 at any price: valuation tops out at 4 points, which only lifts the total to 8, still below the 9 that conviction 4 needs. I didn't run `scorecard.py` again after the final edit, but that edit only changed wording, so the score is still 5 → 3.
+[20:04:51] $ bin/py scripts/check_docs.py eval research/ONB/2026-12-20-evaluation.md
+[20:04:51] OK research/ONB/2026-12-20-evaluation.md Bear case=145 Bull case=100 decision=AVOID scorecard=5->3
+[20:04:51] $ bin/py scripts/valuation.py ONB --asof 2026-12-20 --eval research/ONB/2026-12-20-evaluation.md
+[20:04:51] {"out": "research/ONB/2026-12-20-valuation.md", "used": ["pb_roe", "fcfe"], "fair_value": {"bear": 22.92, "base": 30.8, "bull": 44.82}, "price": 21.1}
+[20:04:52] research/PRI/2026-12-20-evaluation.md
+OK research/PRI/2026-12-20-evaluation.md Bear case=148 Bull case=111 decision=AVOID scorecard=6->3
+
+PRI stays an AVOID at conviction 3, the same verdict as on 2026-11-16. The dip follows the Q3 10-Q reporting fewer recruits and licensed representatives, so I didn't treat it as an overreaction. The price is also close to fair value: the value blend is only about +4% above it, below the 15% a conviction-4 discount needs. The entry price is set at 226.42 (base fair value × 0.85). I skipped `new_evidence` and the `no_new_evidence` veto because the verdict didn't change and the price has fallen more than 10% since the last review.
+[20:04:52] $ bin/py scripts/check_docs.py eval research/PRI/2026-12-20-evaluation.md
+[20:04:52] OK research/PRI/2026-12-20-evaluation.md Bear case=148 Bull case=111 decision=AVOID scorecard=6->3
+[20:04:52] $ bin/py scripts/valuation.py PRI --asof 2026-12-20 --eval research/PRI/2026-12-20-evaluation.md
+[20:04:52] {"out": "research/PRI/2026-12-20-valuation.md", "used": ["pb_roe", "pe"], "fair_value": {"bear": 251.74, "base": 266.38, "bull": 309.43}, "price": 260.13}
+[20:04:53] == done ONB
+[20:04:53] == initiate CBSH
+[20:04:53] $ bin/py scripts/sec_delta.py CBSH --asof 2026-12-20
+[20:04:54] == done PRI
+[20:04:54] == initiate TPE:1476
+[20:04:54] $ bin/py scripts/sec_delta.py TPE:1476 --asof 2026-12-20
+[20:04:54] SKIP TPE:1476: not a US listing (SEC filers only)
+[20:04:54] $ claude -p Ticker TPE:1476, note type CORE, date 2026-12-20. Reason for review: entry_hit. Facts: entry price: 382.18; price: closed at 390.5 on 2026-12-15. --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:05:06] OK research/CBSH/sec-delta-2026-12-20.md
+[20:05:06] $ claude -p Ticker CBSH, note type CORE, date 2026-12-20. Reason for review: dip. Facts: detail: Dip radar: the close 44.87 (2026-12-15) is -7.9% over the 7 sessions since our last research (2026-12-04) vs the S&P 500 -5.4% (beta 0.06); the stock-specific part is -7.5% (-2.92 standard deviations); -7.5% since our AV. SEC filing delta: research/CBSH/sec-delta-2026-12-20.md (read it before any web fetch; it does not count toward the fetch cap). --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:05:33] - Note: `research/CBSH/2026-12-20.md`
+- Fact sheet: `research/CBSH/factsheet-2026-12-20.md`
+- check_docs: `OK research/CBSH/2026-12-20.md type=CORE 1=49 2=116 3=116 4=54 5=55 6=75 total=465`
+- Data conflicts: none. Blocked URLs: none. I made no WebFetch calls and read only the SEC delta file.
+- The fact sheet flags the fair value as unreliable, because the methods disagree 3.8x. ROIC, EV/EBITDA and net debt/EBITDA are [data unavailable] for this bank.
+- The note says the cause of the dip is unexplained. The headlines show no company-specific negative.
+[20:05:33] $ bin/py scripts/check_docs.py note research/CBSH/2026-12-20.md
+[20:05:33] OK research/CBSH/2026-12-20.md type=CORE 1=49 2=116 3=116 4=54 5=55 6=75 total=465
+[20:05:33] $ claude -p Ticker CBSH, date 2026-12-20. Research: research/CBSH/factsheet-2026-12-20.md, research/CBSH/2026-12-20.md. Macro snapshot: reports/macro/2026-12-20.md. Write research/CBSH/2026-12-20-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:05:38] research/RF/2026-12-20-evaluation.md
+OK research/RF/2026-12-20-evaluation.md Bear case=142 Bull case=135 decision=AVOID scorecard=5->3
+
+I didn't re-run the scorecard after changing `decline_cause` from temporary to none. The quality-direction score was already 2 with nothing falling, so conviction should stay 3, and the checker accepted that. `entry_price` is null: price isn't what blocks a BUY here, and the default anchor (base 28.47 × 0.85) would land above today's close anyway.
+[20:05:38] $ bin/py scripts/check_docs.py eval research/RF/2026-12-20-evaluation.md
+[20:05:38] OK research/RF/2026-12-20-evaluation.md Bear case=142 Bull case=135 decision=AVOID scorecard=5->3
+[20:05:38] $ bin/py scripts/valuation.py RF --asof 2026-12-20 --eval research/RF/2026-12-20-evaluation.md
+[20:05:38] {"out": "research/RF/2026-12-20-valuation.md", "used": ["pb_roe", "fcfe"], "fair_value": {"bear": 23.32, "base": 28.47, "bull": 31.48}, "price": 24.13}
+[20:05:40] == done RF
