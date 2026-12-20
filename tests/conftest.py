@@ -77,6 +77,7 @@ def cfg():
     c["portfolio"]["min_cash_pct"] = 0   # 2026-11-15: now 40 / 8 (tests/test_v2_risk.py)
     c["core"].update(trim_above_pct=15, trim_to_pct=15, max_entry_pct=15, min_size_pct=0, vol_lookback_sessions=126)
     c["screen"]["split_weeks"] = 1   # 2026-12-07 two-set screen: older screen fixtures read every page fresh
+    c["core"]["conviction_size_pct"].update({"2": 3, "3": 5})  # 2026-12-20 sells 2-3s in full (tests/test_portfolio.py real_cfg)
     return c
 
 

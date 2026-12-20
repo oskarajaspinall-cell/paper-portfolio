@@ -730,6 +730,14 @@ class Engine:
     # ---- per-action validation + application on working state `s`; returns ledger rows
     def _apply(self, s, r) -> list[dict]:
         t, act, ptype = r["ticker"], r["action"], r["position_type"]
+        c = self.cfg["core"]
+        if (act == "TRIM" and ptype == "CORE" and r.get("conviction") is not None
+                and int(r["conviction"]) < int(c["min_buy_conviction"])
+                and not float(c["conviction_size_pct"].get(str(r["conviction"]), 0))):
+            # owner 2026-12-20: a core holding below the buy bar is sold in full (its size is 0), freeing the cash
+            # for the conviction-4 ideas waiting in the funding queue; a trim to a smaller size kept money in a 3
+            act = r["action"] = "SELL"
+            r["reason"] = f"{r.get('reason', '')} [conviction {r['conviction']} below the buy bar: sold in full]".strip()
         held = s["holdings"].get(t)
         rows = []
         if act == "BUY":

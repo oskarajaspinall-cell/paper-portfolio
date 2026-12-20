@@ -962,3 +962,14 @@ def test_yahoo_blank_answer_is_retried(monkeypatch):
     monkeypatch.setattr(prices, "_currency", lambda t: "USD")
     df, _ = conftest.REAL_YF("JPYUSD=X", "1mo")
     assert len(df) == 1 and len(calls) == 3
+
+
+def test_core_downgrade_to_3_is_sold_in_full(real_cfg):
+    """Owner 2026-12-20: a core holding below the buy bar is sold, freeing cash for the conviction-4 ideas."""
+    e = engine(real_cfg, {"NVDA": holding("NVDA", "CORE", 6.3)})
+    e.process([{"ticker": "NVDA", "action": "TRIM", "position_type": "CORE", "conviction": 3, "reason": "x",
+                "target_weight_pct": 5}])
+    assert [(r["side"], r["ticker"]) for r in e.ledger] == [("SELL", "NVDA")] and "NVDA" not in e.s["holdings"]
+    e = engine(real_cfg, {"NVDA": holding("NVDA", "CORE", 6.3, conv=3)})  # a HOLD at 3 (re-check) -> SELL as well
+    import portfolio as P
+    assert [r["action"] for r in P.size_down_requests(e.s, e, real_cfg)] == ["SELL"]
