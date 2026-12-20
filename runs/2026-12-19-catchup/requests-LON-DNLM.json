@@ -1,0 +1,31 @@
+[
+ {
+  "ticker": "LON:DNLM",
+  "action": "BUY",
+  "position_type": "CORE",
+  "conviction": 4,
+  "thesis": "A high-return UK homewares leader trades below its own 5-year minimum EV/EBITDA and P/FCF while the price implies a revenue collapse its growing sales do not show, with the return slippage explained by a margin-investment phase.",
+  "reason": "Scorecard conviction 4: very high returns, a sound balance sheet and multiples below their own 5-year floors, with the ROIC slip explained by investment and cost inflation. Margin risk and an unreliable fair value keep it at the standard size, set by Python. Cash is at the floor, so it replaces BUD:RICHTER, a conviction-3 holding.",
+  "research_note": "research/LON-DNLM/2026-12-20.md",
+  "triggers": [
+   {
+    "text": "TTM gross margin falls below 50%, showing own-brand pricing power is eroding.",
+    "check": {"source": "statistics", "field": "grossMargin", "op": "<", "value": 50}
+   },
+   {
+    "text": "TTM ROIC falls below 25%, showing the return decline is structural rather than an investment phase.",
+    "check": {"source": "statistics", "field": "roic", "op": "<", "value": 25}
+   },
+   {
+    "text": "TTM FCF margin falls below 10%, showing the cash engine is breaking.",
+    "check": {"source": "statistics", "field": "fcfMargin", "op": "<", "value": 10}
+   },
+   {
+    "text": "TTM operating margin falls below 10.5%, showing cost inflation is overwhelming the cost-saving plan.",
+    "check": {"source": "statistics", "field": "operatingMargin", "op": "<", "value": 10.5}
+   }
+  ],
+  "replaces": "BUD:RICHTER",
+  "replacement_reason": "BUD:RICHTER was re-scored at conviction 3 on 2026-12-19 (below the buy bar, TRIM pending, executed as a sale); DNLM is at conviction 4 with a larger discount to its own valuation history, and cash is at the floor."
+ }
+]

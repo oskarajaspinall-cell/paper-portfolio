@@ -401,3 +401,253 @@ The decision is AVOID at conviction 3. I didn't read `portfolio/state.json` beca
 [20:12:08] $ bin/py scripts/valuation.py HKG:1651 --asof 2026-12-20 --eval research/HKG-1651/2026-12-20-evaluation.md
 [20:12:09] {"out": "research/HKG-1651/2026-12-20-valuation.md", "used": ["dcf", "ev_ebitda"], "fair_value": {"bear": 15.14, "base": 34.57, "bull": 47.99}, "price": 36.82}
 [20:12:11] == done HKG:1651
+[20:12:17] == Research batch 02: 6 researched, 0 BUY, 6 AVOID -> reports/research/2026-12-20-batch-02.md; uploaded to GitHub
+[20:12:17] == initiate SWX:BCHN
+[20:12:17] $ bin/py scripts/sec_delta.py SWX:BCHN --asof 2026-12-20
+[20:12:17] SKIP SWX:BCHN: not a US listing (SEC filers only)
+[20:12:17] $ claude -p Ticker SWX:BCHN, note type CORE, date 2026-12-20. Reason for review: screen. Facts: source: global core ranking. --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:12:21] research/LON-DNLM/2026-12-20-evaluation-2.md
+OK research/LON-DNLM/2026-12-20-evaluation-2.md Bear case=137 Bull case=142 decision=BUY scorecard=9->4
+[20:12:21] $ bin/py scripts/check_docs.py eval research/LON-DNLM/2026-12-20-evaluation-2.md
+[20:12:21] OK research/LON-DNLM/2026-12-20-evaluation-2.md Bear case=137 Bull case=142 decision=BUY scorecard=9->4
+[20:12:21] == LON:DNLM: second opinion conviction 4 -> BUY 4
+[20:12:21] $ bin/py scripts/check_docs.py eval research/LON-DNLM/2026-12-20-evaluation.md
+[20:12:21] OK research/LON-DNLM/2026-12-20-evaluation.md Bear case=142 Bull case=146 decision=BUY scorecard=9->4
+[20:12:23] == portfolio-manager LON:DNLM (BUY 4)
+[20:12:23] $ claude -p Evaluation files: research/LON-DNLM/2026-12-20-evaluation.md. Date 2026-12-20. Write the requests to runs/2026-12-19-catchup/requests-LON-DNLM.json and submit with --at-market --save runs/2026-12-19-catchup/submit-LON-DNLM.json (decided trades fill now at the live price where the market is open, else at the next open). --agent portfolio-manager --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/portfolio.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(runs/**),Edit(portfolio/requests-*.json),Edit(logs/dry-run-requests-*.json) --output-format text
+[20:12:44] research/STNE/2026-12-20-macro.md
+OK research/STNE/2026-12-20-macro.md macro_weight=secondary words=217
+[20:12:44] $ bin/py scripts/check_docs.py macro research/STNE/2026-12-20-macro.md
+[20:12:44] OK research/STNE/2026-12-20-macro.md macro_weight=secondary words=217
+[20:12:44] $ claude -p Evaluate STNE for 2026-12-20: fact sheet research/STNE/factsheet-2026-12-20.md, note research/STNE/2026-12-20.md, state portfolio/state.json, macro overlay research/STNE/2026-12-20-macro.md. Reason for review: screen. Facts: source: global core ranking. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:12:46] | Ticker | Decision | Type | Conviction |
+|---|---|---|---|
+| LON:DNLM | BUY (replaces BUD:RICHTER) | CORE | 4 |
+
+The BUY was rejected, so nothing was filled or queued.
+
+```json
+{
+ "mode": "at_market",
+ "placed": [],
+ "applied": [],
+ "rejected": [
+  {
+   "date": "2026-12-20",
+   "ticker": "LON:DNLM",
+   "action": "BUY",
+   "type": "CORE",
+   "rule": "REPLACEMENT_INVALID",
+   "detail": "replaced holding BUD:RICHTER is not held"
+  }
+ ],
+ "warnings": [
+  "cash 0.5% vs a 0.25% reserve (residual (bottom-up) regime)"
+ ],
+ "filled_now": [],
+ "queued_for_next_open": [],
+ "dry_run": false
+}
+```
+
+The rule is `REPLACEMENT_INVALID`: BUD:RICHTER is no longer held, so the named replacement doesn't exist. The evaluation said its trim was pending and would execute as a sale, so it was probably already sold. I did not work around the rejection.
+
+I wrote the requests to `runs/2026-12-19-catchup/requests-LON-DNLM.json`. I also passed `--save runs/2026-12-19-catchup/submit-LON-DNLM.json`, but I did not check whether the script wrote that file.
+[20:12:46] == done LON:DNLM
+[20:12:46] == initiate TBBK
+[20:12:46] $ bin/py scripts/sec_delta.py TBBK --asof 2026-12-20
+[20:13:00] I've written the note and it passed the check, so the work is done. This is the final report.
+
+- Note: `research/SWX-BCHN/2026-12-20.md`
+- Fact sheet: `research/SWX-BCHN/factsheet-2026-12-20.md`
+- check_docs: `OK research/SWX-BCHN/2026-12-20.md type=CORE 1=60 2=128 3=129 4=35 5=46 6=59 total=457`
+- Blocked URL: `https://www.burckhardtcompression.com/investors/` isn't on the allowlist, and I didn't retry or look for a workaround. As a result, section 1 says the revenue-by-country split is [data unavailable].
+- Data conflicts: none.
+[20:13:00] $ bin/py scripts/check_docs.py note research/SWX-BCHN/2026-12-20.md
+[20:13:00] OK research/SWX-BCHN/2026-12-20.md type=CORE 1=60 2=128 3=129 4=35 5=46 6=59 total=457
+[20:13:00] $ claude -p Ticker SWX:BCHN, date 2026-12-20. Research: research/SWX-BCHN/factsheet-2026-12-20.md, research/SWX-BCHN/2026-12-20.md. Macro snapshot: reports/macro/2026-12-20.md. Write research/SWX-BCHN/2026-12-20-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:13:03] OK research/TBBK/sec-delta-2026-12-20.md
+[20:13:03] $ claude -p Ticker TBBK, note type CORE, date 2026-12-20. Reason for review: screen. Facts: source: global core ranking. SEC filing delta: research/TBBK/sec-delta-2026-12-20.md (read it before any web fetch; it does not count toward the fetch cap). --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:13:19] research/SWX-BCHN/2026-12-20-macro.md
+OK research/SWX-BCHN/2026-12-20-macro.md macro_weight=context words=43
+[20:13:19] $ bin/py scripts/check_docs.py macro research/SWX-BCHN/2026-12-20-macro.md
+[20:13:19] OK research/SWX-BCHN/2026-12-20-macro.md macro_weight=context words=43
+[20:13:19] $ claude -p Evaluate SWX:BCHN for 2026-12-20: fact sheet research/SWX-BCHN/factsheet-2026-12-20.md, note research/SWX-BCHN/2026-12-20.md, state portfolio/state.json, macro overlay research/SWX-BCHN/2026-12-20-macro.md. Reason for review: screen. Facts: source: global core ranking. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:13:29] research/STNE/2026-12-20-evaluation.md
+OK research/STNE/2026-12-20-evaluation.md Bear case=145 Bull case=105 decision=AVOID scorecard=5->3
+
+The decision is AVOID at conviction 3. There's no entry price because the fact sheet has no fair value (no BRL FX rate). I didn't read portfolio/state.json because this isn't a BUY.
+[20:13:29] $ bin/py scripts/check_docs.py eval research/STNE/2026-12-20-evaluation.md
+[20:13:29] OK research/STNE/2026-12-20-evaluation.md Bear case=145 Bull case=105 decision=AVOID scorecard=5->3
+[20:13:29] $ bin/py scripts/valuation.py STNE --asof 2026-12-20 --eval research/STNE/2026-12-20-evaluation.md
+[20:13:31] {"out": "research/STNE/2026-12-20-valuation.md", "used": null, "fair_value": {}, "price": 7.21}
+[20:13:32] == done STNE
+[20:13:32] == initiate GABC
+[20:13:32] $ bin/py scripts/sec_delta.py GABC --asof 2026-12-20
+[20:13:36] Note: research/TBBK/2026-12-20.md
+Fact sheet: research/TBBK/factsheet-2026-12-20.md
+check_docs: OK research/TBBK/2026-12-20.md type=CORE 1=58 2=126 3=134 4=52 5=55 6=43 total=468
+Data conflicts: none. No URLs blocked, and I made no web fetches.
+[20:13:36] $ bin/py scripts/check_docs.py note research/TBBK/2026-12-20.md
+[20:13:36] OK research/TBBK/2026-12-20.md type=CORE 1=58 2=126 3=134 4=52 5=55 6=43 total=468
+[20:13:36] $ claude -p Ticker TBBK, date 2026-12-20. Research: research/TBBK/factsheet-2026-12-20.md, research/TBBK/2026-12-20.md. Macro snapshot: reports/macro/2026-12-20.md. Write research/TBBK/2026-12-20-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:13:46] OK research/GABC/sec-delta-2026-12-20.md
+[20:13:46] $ claude -p Ticker GABC, note type CORE, date 2026-12-20. Reason for review: screen. Facts: source: global core ranking. SEC filing delta: research/GABC/sec-delta-2026-12-20.md (read it before any web fetch; it does not count toward the fetch cap). --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:13:54] research/TBBK/2026-12-20-macro.md
+OK research/TBBK/2026-12-20-macro.md macro_weight=context words=50
+[20:13:54] $ bin/py scripts/check_docs.py macro research/TBBK/2026-12-20-macro.md
+[20:13:54] OK research/TBBK/2026-12-20-macro.md macro_weight=context words=50
+[20:13:54] $ claude -p Evaluate TBBK for 2026-12-20: fact sheet research/TBBK/factsheet-2026-12-20.md, note research/TBBK/2026-12-20.md, state portfolio/state.json, macro overlay research/TBBK/2026-12-20-macro.md. Reason for review: screen. Facts: source: global core ranking. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:14:16] research/SWX-BCHN/2026-12-20-evaluation.md
+OK research/SWX-BCHN/2026-12-20-evaluation.md Bear case=147 Bull case=144 decision=BUY scorecard=10->4
+[20:14:16] $ bin/py scripts/check_docs.py eval research/SWX-BCHN/2026-12-20-evaluation.md
+[20:14:16] OK research/SWX-BCHN/2026-12-20-evaluation.md Bear case=147 Bull case=144 decision=BUY scorecard=10->4
+[20:14:16] $ bin/py scripts/valuation.py SWX:BCHN --asof 2026-12-20 --eval research/SWX-BCHN/2026-12-20-evaluation.md
+[20:14:18] {"out": "research/SWX-BCHN/2026-12-20-valuation.md", "used": ["dcf", "ev_ebitda"], "fair_value": {"bear": 175.01, "base": 842.46, "bull": 1152.05}, "price": 524}
+[20:14:18] $ claude -p Independent second evaluation of SWX:BCHN for 2026-12-20: fact sheet research/SWX-BCHN/factsheet-2026-12-20.md, note research/SWX-BCHN/2026-12-20.md, state portfolio/state.json, macro overlay research/SWX-BCHN/2026-12-20-macro.md. Write it to research/SWX-BCHN/2026-12-20-evaluation-2.md (not the usual file). Do not read research/SWX-BCHN/2026-12-20-evaluation.md or any other evaluation of this stock dated 2026-12-20. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:14:32] Both checks are done, and the final reply is below.
+
+- Note: `research/GABC/2026-12-20.md`
+- Fact sheet: `research/GABC/factsheet-2026-12-20.md`
+- check_docs: `OK research/GABC/2026-12-20.md type=CORE 1=40 2=124 3=125 4=48 5=59 6=49 total=445`
+- Data conflicts: none. The fact sheet marks the fair value unreliable (methods disagree 3.7x), and the note says so.
+- Blocked URLs: none. I made no WebFetch calls and used only the fact sheet and the SEC delta file.
+- The news section gave no company-specific reason for the 15.5% three-month fall, so the note marks the cause "unexplained [Guessing]".
+[20:14:32] $ bin/py scripts/check_docs.py note research/GABC/2026-12-20.md
+[20:14:32] OK research/GABC/2026-12-20.md type=CORE 1=40 2=124 3=125 4=48 5=59 6=49 total=445
+[20:14:32] $ claude -p Ticker GABC, date 2026-12-20. Research: research/GABC/factsheet-2026-12-20.md, research/GABC/2026-12-20.md. Macro snapshot: reports/macro/2026-12-20.md. Write research/GABC/2026-12-20-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:14:47] research/GABC/2026-12-20-macro.md
+OK research/GABC/2026-12-20-macro.md macro_weight=context words=116
+[20:14:47] $ bin/py scripts/check_docs.py macro research/GABC/2026-12-20-macro.md
+[20:14:47] OK research/GABC/2026-12-20-macro.md macro_weight=context words=116
+[20:14:47] $ claude -p Evaluate GABC for 2026-12-20: fact sheet research/GABC/factsheet-2026-12-20.md, note research/GABC/2026-12-20.md, state portfolio/state.json, macro overlay research/GABC/2026-12-20-macro.md. Reason for review: screen. Facts: source: global core ranking. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:15:19] research/TBBK/2026-12-20-evaluation.md
+OK research/TBBK/2026-12-20-evaluation.md Bear case=141 Bull case=128 decision=AVOID scorecard=8->3
+
+I didn't read portfolio/state.json, because it's only needed for a BUY. I set the entry price at 44.0 by working out where the scorecard's 30% upside band would be reached. The usual base fair value × 0.85 comes to more than today's close, so it couldn't be used. Python re-sets the entry price anyway.
+[20:15:19] $ bin/py scripts/check_docs.py eval research/TBBK/2026-12-20-evaluation.md
+[20:15:19] OK research/TBBK/2026-12-20-evaluation.md Bear case=141 Bull case=128 decision=AVOID scorecard=8->3
+[20:15:19] $ bin/py scripts/valuation.py TBBK --asof 2026-12-20 --eval research/TBBK/2026-12-20-evaluation.md
+[20:15:19] {"out": "research/TBBK/2026-12-20-valuation.md", "used": ["pb_roe", "fcfe"], "fair_value": {"bear": 42.47, "base": 61.44, "bull": 70.06}, "price": 45.26}
+[20:15:21] == done TBBK
+[20:15:21] == initiate STO:INDU.A
+[20:15:21] $ bin/py scripts/sec_delta.py STO:INDU.A --asof 2026-12-20
+[20:15:21] SKIP STO:INDU.A: not a US listing (SEC filers only)
+[20:15:21] $ claude -p Ticker STO:INDU.A, note type CORE, date 2026-12-20. Reason for review: screen. Facts: source: global core ranking. --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:15:31] research/GABC/2026-12-20-evaluation.md
+OK research/GABC/2026-12-20-evaluation.md Bear case=124 Bull case=116 decision=AVOID scorecard=7->3
+
+The decision is AVOID at conviction 3, so I didn't read `portfolio/state.json`. The 35.0 entry price is my own pick, anchored below the P/B + ROE bear value. I didn't use the default (base fair value less 15%) because the fact sheet flags the fair value as unreliable.
+[20:15:31] $ bin/py scripts/check_docs.py eval research/GABC/2026-12-20-evaluation.md
+[20:15:31] OK research/GABC/2026-12-20-evaluation.md Bear case=124 Bull case=116 decision=AVOID scorecard=7->3
+[20:15:31] $ bin/py scripts/valuation.py GABC --asof 2026-12-20 --eval research/GABC/2026-12-20-evaluation.md
+[20:15:31] {"out": "research/GABC/2026-12-20-valuation.md", "used": ["pb_roe", "fcfe"], "fair_value": {"bear": 48.29, "base": 57.35, "bull": 62.94}, "price": 41.5}
+[20:15:33] == done GABC
+[20:15:33] == initiate HKG:2096
+[20:15:33] $ bin/py scripts/sec_delta.py HKG:2096 --asof 2026-12-20
+[20:15:33] SKIP HKG:2096: not a US listing (SEC filers only)
+[20:15:33] $ claude -p Ticker HKG:2096, note type CORE, date 2026-12-20. Reason for review: screen. Facts: source: global core ranking. --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:15:37] research/SWX-BCHN/2026-12-20-evaluation-2.md
+OK research/SWX-BCHN/2026-12-20-evaluation-2.md Bear case=138 Bull case=138 decision=BUY scorecard=10->4
+
+I accidentally created an empty file, `research/SWX-BCHN/scratch-unused.txt`. My permissions don't let me delete it, so please remove it yourself. The BUY names BUD:RICHTER as the holding it replaces, because RICHTER is at conviction 3 with a TRIM pending. I didn't check how much cash that sale frees; if it isn't enough, the BUY waits in the funding queue.
+[20:15:37] $ bin/py scripts/check_docs.py eval research/SWX-BCHN/2026-12-20-evaluation-2.md
+[20:15:37] OK research/SWX-BCHN/2026-12-20-evaluation-2.md Bear case=138 Bull case=138 decision=BUY scorecard=10->4
+[20:15:37] == SWX:BCHN: second opinion conviction 4 -> BUY 4
+[20:15:37] $ bin/py scripts/check_docs.py eval research/SWX-BCHN/2026-12-20-evaluation.md
+[20:15:37] OK research/SWX-BCHN/2026-12-20-evaluation.md Bear case=147 Bull case=144 decision=BUY scorecard=10->4
+[20:15:39] == portfolio-manager SWX:BCHN (BUY 4)
+[20:15:39] $ claude -p Evaluation files: research/SWX-BCHN/2026-12-20-evaluation.md. Date 2026-12-20. Write the requests to runs/2026-12-19-catchup/requests-SWX-BCHN.json and submit with --at-market --save runs/2026-12-19-catchup/submit-SWX-BCHN.json (decided trades fill now at the live price where the market is open, else at the next open). --agent portfolio-manager --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/portfolio.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(runs/**),Edit(portfolio/requests-*.json),Edit(logs/dry-run-requests-*.json) --output-format text
+[20:15:58] | Ticker | Decision | Type | Conviction |
+|---|---|---|---|
+| SWX:BCHN | BUY | CORE | 4 |
+
+```json
+{
+ "mode": "at_market",
+ "placed": [],
+ "applied": [],
+ "rejected": [
+  {
+   "date": "2026-12-20",
+   "ticker": "SWX:BCHN",
+   "action": "BUY",
+   "type": "CORE",
+   "rule": "REPLACEMENT_INVALID",
+   "detail": "replaced holding BUD:RICHTER is not held"
+  }
+ ],
+ "warnings": [
+  "cash 0.5% vs a 0.25% reserve (residual (bottom-up) regime)"
+ ],
+ "filled_now": [],
+ "queued_for_next_open": [],
+ "dry_run": false
+}
+```
+
+The BUY was rejected under `REPLACEMENT_INVALID`. The evaluator named BUD:RICHTER as the holding to replace, but the portfolio no longer holds it. Nothing was filled or queued, and the portfolio is unchanged.
+[20:15:58] == done SWX:BCHN
+[20:15:58] == initiate BVMF:HYPE3
+[20:15:58] $ bin/py scripts/sec_delta.py BVMF:HYPE3 --asof 2026-12-20
+[20:15:58] SKIP BVMF:HYPE3: not a US listing (SEC filers only)
+[20:15:58] $ claude -p Ticker BVMF:HYPE3, note type CORE, date 2026-12-20. Reason for review: screen. Facts: source: global core ranking. --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:16:03] Checks passed, so the note is finished. Here's the result:
+
+- Note: `research/STO-INDU.A/2026-12-20.md`
+- Fact sheet: `research/STO-INDU.A/factsheet-2026-12-20.md`
+- check_docs: `OK research/STO-INDU.A/2026-12-20.md type=CORE 1=61 2=111 3=129 4=41 5=49 6=73 total=464`
+- Data conflicts: none.
+- Blocked URLs: `https://www.industrivarden.net/` is not on the allowlist, so the hook blocked it and I did not retry. The note has no primary-source portfolio detail or net asset value (NAV).
+- Peer swap: `STO:INVE.B` returned a 404, so I used `STO:INVE.A` instead.
+- Fact sheet gaps: free cash flow (FCF), P/FCF and short interest show `[data unavailable]`. The note says so.
+[20:16:03] $ bin/py scripts/check_docs.py note research/STO-INDU.A/2026-12-20.md
+[20:16:03] OK research/STO-INDU.A/2026-12-20.md type=CORE 1=61 2=111 3=129 4=41 5=49 6=73 total=464
+[20:16:03] $ claude -p Ticker STO:INDU.A, date 2026-12-20. Research: research/STO-INDU.A/factsheet-2026-12-20.md, research/STO-INDU.A/2026-12-20.md. Macro snapshot: reports/macro/2026-12-20.md. Write research/STO-INDU.A/2026-12-20-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:16:21] research/STO-INDU.A/2026-12-20-macro.md
+OK research/STO-INDU.A/2026-12-20-macro.md macro_weight=context words=121
+[20:16:21] $ bin/py scripts/check_docs.py macro research/STO-INDU.A/2026-12-20-macro.md
+[20:16:21] OK research/STO-INDU.A/2026-12-20-macro.md macro_weight=context words=121
+[20:16:21] $ claude -p Evaluate STO:INDU.A for 2026-12-20: fact sheet research/STO-INDU.A/factsheet-2026-12-20.md, note research/STO-INDU.A/2026-12-20.md, state portfolio/state.json, macro overlay research/STO-INDU.A/2026-12-20-macro.md. Reason for review: screen. Facts: source: global core ranking. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:16:30] - Note: `research/HKG-2096/2026-12-20.md`
+- Fact sheet: `research/HKG-2096/factsheet-2026-12-20.md`
+- check_docs: `OK research/HKG-2096/2026-12-20.md type=CORE 1=51 2=116 3=144 4=39 5=43 6=55 total=448`
+- Data conflicts: none.
+- Blocked URLs: none.
+- I made no WebFetch calls, so the China share of revenue is not quantified. The note says only that Simcere reports in CNY.
+- Peer swap: stockanalysis.com has no page for HKG:1276, so I replaced it with HKG:2616. The peers are HKG:1177, HKG:1093, HKG:3692 and HKG:2616.
+[20:16:30] $ bin/py scripts/check_docs.py note research/HKG-2096/2026-12-20.md
+[20:16:30] OK research/HKG-2096/2026-12-20.md type=CORE 1=51 2=116 3=144 4=39 5=43 6=55 total=448
+[20:16:30] $ claude -p Ticker HKG:2096, date 2026-12-20. Research: research/HKG-2096/factsheet-2026-12-20.md, research/HKG-2096/2026-12-20.md. Macro snapshot: reports/macro/2026-12-20.md. Write research/HKG-2096/2026-12-20-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:16:32] - Note: `research/BVMF-HYPE3/2026-12-20.md`
+- Fact sheet: `research/BVMF-HYPE3/factsheet-2026-12-20.md`
+- Check: `OK research/BVMF-HYPE3/2026-12-20.md type=CORE 1=55 2=120 3=100 4=47 5=46 6=55 total=423`
+- Data conflicts: none.
+- Blocked URLs: none. I made no WebFetch calls.
+- Not verified: I did not read a primary source, so Brazil's share of revenue is not confirmed. The note says so.
+[20:16:32] $ bin/py scripts/check_docs.py note research/BVMF-HYPE3/2026-12-20.md
+[20:16:32] OK research/BVMF-HYPE3/2026-12-20.md type=CORE 1=55 2=120 3=100 4=47 5=46 6=55 total=423
+[20:16:32] $ claude -p Ticker BVMF:HYPE3, date 2026-12-20. Research: research/BVMF-HYPE3/factsheet-2026-12-20.md, research/BVMF-HYPE3/2026-12-20.md. Macro snapshot: reports/macro/2026-12-20.md. Write research/BVMF-HYPE3/2026-12-20-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:16:53] research/HKG-2096/2026-12-20-macro.md
+OK research/HKG-2096/2026-12-20-macro.md macro_weight=context words=65
+[20:16:53] $ bin/py scripts/check_docs.py macro research/HKG-2096/2026-12-20-macro.md
+[20:16:53] OK research/HKG-2096/2026-12-20-macro.md macro_weight=context words=65
+[20:16:53] $ claude -p Evaluate HKG:2096 for 2026-12-20: fact sheet research/HKG-2096/factsheet-2026-12-20.md, note research/HKG-2096/2026-12-20.md, state portfolio/state.json, macro overlay research/HKG-2096/2026-12-20-macro.md. Reason for review: screen. Facts: source: global core ranking. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:16:58] research/BVMF-HYPE3/2026-12-20-macro.md
+OK research/BVMF-HYPE3/2026-12-20-macro.md macro_weight=context words=94
+[20:16:58] $ bin/py scripts/check_docs.py macro research/BVMF-HYPE3/2026-12-20-macro.md
+[20:16:58] OK research/BVMF-HYPE3/2026-12-20-macro.md macro_weight=context words=94
+[20:16:58] $ claude -p Evaluate BVMF:HYPE3 for 2026-12-20: fact sheet research/BVMF-HYPE3/factsheet-2026-12-20.md, note research/BVMF-HYPE3/2026-12-20.md, state portfolio/state.json, macro overlay research/BVMF-HYPE3/2026-12-20-macro.md. Reason for review: screen. Facts: source: global core ranking. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[20:17:27] research/STO-INDU.A/2026-12-20-evaluation.md
+OK research/STO-INDU.A/2026-12-20-evaluation.md Bear case=149 Bull case=104 decision=AVOID scorecard=6->3
+
+The scorecard gives conviction 3, so the decision is AVOID. The low P/E comes from gains on its holdings, not a real discount: the shares trade at about book value, close to peers, and the fair value is flagged unreliable.
+
+- **Entry price:** I set it at 449 SEK (book multiple back at 0.9x), not the usual base fair value less 15%, because that fair value is unreliable.
+- **Not checked:** net asset value, free cash flow and the SEK and Riksbank checks are all unavailable in the inputs.
+- **Risk:** the AVOID partly rests on not being able to test the discount to net asset value. If that discount is actually wide, this verdict is too harsh.
+[20:17:27] $ bin/py scripts/check_docs.py eval research/STO-INDU.A/2026-12-20-evaluation.md
+[20:17:27] OK research/STO-INDU.A/2026-12-20-evaluation.md Bear case=149 Bull case=104 decision=AVOID scorecard=6->3
+[20:17:27] $ bin/py scripts/valuation.py STO:INDU.A --asof 2026-12-20 --eval research/STO-INDU.A/2026-12-20-evaluation.md
+[20:17:28] {"out": "research/STO-INDU.A/2026-12-20-valuation.md", "used": ["dcf", "pe"], "fair_value": {"bear": 1039.59, "base": 1188.8, "bull": 1445.34}, "price": 528.5}
+[20:17:30] == done STO:INDU.A
