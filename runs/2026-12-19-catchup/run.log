@@ -975,3 +975,71 @@ The entry price is 7.60 BRL, set at the mechanical bear fair value. The usual ba
 [01:25:17] SKIP SHA:600132: not a US listing (SEC filers only)
 [01:25:17] $ claude -p Ticker SHA:600132, note type CORE, date 2026-12-21. Reason for review: screen. Facts: source: global core ranking. --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
 [01:25:19] == done BVMF:LREN3
+[01:25:31] == Research batch 03: 6 researched, 0 BUY, 6 AVOID -> reports/research/2026-12-21-batch-03.md; uploaded to GitHub
+[01:25:53] == initiate DLO
+[01:25:53] $ bin/py scripts/sec_delta.py DLO --asof 2026-12-21
+[01:25:57] SKIP DLO: no 10-K/10-Q with a comparable earlier filing
+[01:25:57] $ claude -p Ticker DLO, note type CORE, date 2026-12-21. Reason for review: screen. Facts: source: global core ranking. --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[01:26:16] - Note: `research/SHA-600132/2026-12-21.md`
+- Fact sheet: `research/SHA-600132/factsheet-2026-12-21.md`
+- check_docs: `OK research/SHA-600132/2026-12-21.md type=CORE 1=48 2=131 3=125 4=36 5=49 6=48 total=437`
+- Data conflicts: none.
+- Blocked URLs: none. I made no WebFetch calls, so brand and segment mix and dividend detail are marked [data unavailable] in the note.
+[01:26:16] $ bin/py scripts/check_docs.py note research/SHA-600132/2026-12-21.md
+[01:26:16] OK research/SHA-600132/2026-12-21.md type=CORE 1=48 2=131 3=125 4=36 5=49 6=48 total=437
+[01:26:16] $ claude -p Ticker SHA:600132, date 2026-12-21. Research: research/SHA-600132/factsheet-2026-12-21.md, research/SHA-600132/2026-12-21.md. Macro snapshot: reports/macro/2026-12-21.md. Write research/SHA-600132/2026-12-21-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[01:26:44] research/SHA-600132/2026-12-21-macro.md
+OK research/SHA-600132/2026-12-21-macro.md macro_weight=context words=135
+[01:26:44] $ bin/py scripts/check_docs.py macro research/SHA-600132/2026-12-21-macro.md
+[01:26:44] OK research/SHA-600132/2026-12-21-macro.md macro_weight=context words=135
+[01:26:44] $ claude -p Evaluate SHA:600132 for 2026-12-21: fact sheet research/SHA-600132/factsheet-2026-12-21.md, note research/SHA-600132/2026-12-21.md, state portfolio/state.json, macro overlay research/SHA-600132/2026-12-21-macro.md. Reason for review: screen. Facts: source: global core ranking. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[01:26:45] == initiate IDX:INDF
+[01:26:45] $ bin/py scripts/sec_delta.py IDX:INDF --asof 2026-12-21
+[01:26:45] SKIP IDX:INDF: not a US listing (SEC filers only)
+[01:26:45] $ claude -p Ticker IDX:INDF, note type CORE, date 2026-12-21. Reason for review: screen. Facts: source: global core ranking. --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[02:39:06] API Error: Your computer went to sleep mid-response. The response above may be incomplete.
+[02:39:06] !! FAILED DLO: claude -p Ticker DLO, note type CORE, date 2026-12-21. Reason for review: screen. Facts: source: global core ranking. --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(r
+[03:01:26] == initiate KLSE:SUNWAY
+[03:01:26] $ bin/py scripts/sec_delta.py KLSE:SUNWAY --asof 2026-12-21
+[03:01:26] SKIP KLSE:SUNWAY: not a US listing (SEC filers only)
+[03:01:26] $ claude -p Ticker KLSE:SUNWAY, note type CORE, date 2026-12-21. Reason for review: screen. Facts: source: global core ranking. --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[03:43:07] API Error: Your computer went to sleep mid-response. The response above may be incomplete.
+[03:43:07] !! FAILED IDX:INDF: claude -p Ticker IDX:INDF, note type CORE, date 2026-12-21. Reason for review: screen. Facts: source: global core ranking. --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),E
+[05:18:51] == initiate NMIH
+[05:18:51] $ bin/py scripts/sec_delta.py NMIH --asof 2026-12-21
+[05:51:16] OK research/NMIH/sec-delta-2026-12-21.md
+[05:51:16] $ claude -p Ticker NMIH, note type CORE, date 2026-12-21. Reason for review: screen. Facts: source: global core ranking. SEC filing delta: research/NMIH/sec-delta-2026-12-21.md (read it before any web fetch; it does not count toward the fetch cap). --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[06:50:09] The fetch was blocked because sunway.com.my isn't on the allowlist. I'll check which domain was recorded for this company.
+API Error: Your computer went to sleep mid-response. The response above may be incomplete.
+[06:50:09] !! FAILED KLSE:SUNWAY: claude -p Ticker KLSE:SUNWAY, note type CORE, date 2026-12-21. Reason for review: screen. Facts: source: global core ranking. --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**
+[13:25:50] Note: `research/NMIH/2026-12-21.md`
+Fact sheet: `research/NMIH/factsheet-2026-12-21.md`
+check_docs: OK research/NMIH/2026-12-21.md type=CORE 1=56 2=145 3=136 4=62 5=52 6=58 total=509
+
+Data conflicts: none. The fact sheet marks the mechanical fair value unreliable (methods disagree 2.0x), and the note says so. Blocked URLs: none. I made no WebFetch calls.
+[13:25:50] $ bin/py scripts/check_docs.py note research/NMIH/2026-12-21.md
+[13:25:50] OK research/NMIH/2026-12-21.md type=CORE 1=56 2=145 3=136 4=62 5=52 6=58 total=509
+[13:25:50] $ claude -p Ticker NMIH, date 2026-12-21. Research: research/NMIH/factsheet-2026-12-21.md, research/NMIH/2026-12-21.md. Macro snapshot: reports/macro/2026-12-21.md. Write research/NMIH/2026-12-21-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[13:26:07] research/NMIH/2026-12-21-macro.md
+OK research/NMIH/2026-12-21-macro.md macro_weight=context words=62
+[13:26:07] $ bin/py scripts/check_docs.py macro research/NMIH/2026-12-21-macro.md
+[13:26:07] OK research/NMIH/2026-12-21-macro.md macro_weight=context words=62
+[13:26:07] $ claude -p Evaluate NMIH for 2026-12-21: fact sheet research/NMIH/factsheet-2026-12-21.md, note research/NMIH/2026-12-21.md, state portfolio/state.json, macro overlay research/NMIH/2026-12-21-macro.md. Reason for review: screen. Facts: source: global core ranking. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[13:26:50] research/SHA-600132/2026-12-21-evaluation.md
+OK research/SHA-600132/2026-12-21-evaluation.md Bear case=139 Bull case=111 decision=AVOID scorecard=8->3
+
+I didn't read `portfolio/state.json` because the decision is AVOID, so no replacement check was needed. One thing to know: the statistics page's `debtEbitda` is gross debt (0.04x today), not net debt, so that trigger watches for debt rising above 1.0x rather than for the net-cash position ending.
+[13:26:50] $ bin/py scripts/check_docs.py eval research/SHA-600132/2026-12-21-evaluation.md
+[13:26:50] OK research/SHA-600132/2026-12-21-evaluation.md Bear case=139 Bull case=111 decision=AVOID scorecard=8->3
+[13:26:50] $ bin/py scripts/valuation.py SHA:600132 --asof 2026-12-21 --eval research/SHA-600132/2026-12-21-evaluation.md
+[13:26:52] {"out": "research/SHA-600132/2026-12-21-valuation.md", "used": ["dcf", "ev_ebitda"], "fair_value": {"bear": 37.98, "base": 51.6, "bull": 87.22}, "price": 43.17}
+[13:26:53] == done SHA:600132
+[13:27:06] research/NMIH/2026-12-21-evaluation.md
+OK research/NMIH/2026-12-21-evaluation.md Bear case=149 Bull case=139 decision=AVOID scorecard=6->3
+
+I didn't read `portfolio/state.json` because the decision is AVOID, not a buy. The $31.50 entry price is my own judgement, near the 5-year-low P/E of 6.0x. I couldn't use the usual rule (base fair value minus 15%) because the fair value is flagged unreliable and that level sits above today's price. The system may re-set the entry price itself from the scorecard.
+[13:27:06] $ bin/py scripts/check_docs.py eval research/NMIH/2026-12-21-evaluation.md
+[13:27:06] OK research/NMIH/2026-12-21-evaluation.md Bear case=149 Bull case=139 decision=AVOID scorecard=6->3
+[13:27:06] $ bin/py scripts/valuation.py NMIH --asof 2026-12-21 --eval research/NMIH/2026-12-21-evaluation.md
+[13:27:06] {"out": "research/NMIH/2026-12-21-valuation.md", "used": ["pb_roe", "pe"], "fair_value": {"bear": 59.28, "base": 68.9, "bull": 71.97}, "price": 36.86}
+[13:27:08] == done NMIH
