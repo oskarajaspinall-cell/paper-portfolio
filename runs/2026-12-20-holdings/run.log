@@ -483,3 +483,248 @@ I did not look at the H1 FY2027 results from 2026-11-25. Neither the note nor th
 
 This was not a dry run. The HOLD recorded the refreshed thesis, triggers and conviction. No trade was filled or queued, and nothing was rejected.
 [01:10:37] == done HKG:3998
+[01:10:49] == Research batch 01: 6 researched, 0 BUY, 6 AVOID -> reports/research/2026-12-21-batch-01.md; uploaded to GitHub
+[01:10:50] == initiate LDOS
+[01:10:50] $ bin/py scripts/sec_delta.py LDOS --asof 2026-12-21
+[01:11:00] OK research/LDOS/sec-delta-2026-12-21.md
+[01:11:00] $ claude -p Ticker LDOS, note type CORE, date 2026-12-21. Reason for review: owner_request. Facts: source: global core ranking. SEC filing delta: research/LDOS/sec-delta-2026-12-21.md (read it before any web fetch; it does not count toward the fetch cap). --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[01:11:01] - Note: `research/HKG-9999/2026-12-21.md`
+- Fact sheet: `research/HKG-9999/factsheet-2026-12-21.md`
+- check_docs: `OK research/HKG-9999/2026-12-21.md type=CORE 1=72 2=144 3=143 4=38 5=53 6=63 total=513`
+- Blocked URL: `https://ir.netease.com/news-releases` returned 403. I didn't retry it. Section 1 therefore has no `[company-reported]` mainland China revenue share, and says [data unavailable].
+- Data conflicts: none.
+[01:11:01] $ bin/py scripts/check_docs.py note research/HKG-9999/2026-12-21.md
+[01:11:01] OK research/HKG-9999/2026-12-21.md type=CORE 1=72 2=144 3=143 4=38 5=53 6=63 total=513
+[01:11:01] $ claude -p Ticker HKG:9999, date 2026-12-21. Research: research/HKG-9999/factsheet-2026-12-21.md, research/HKG-9999/2026-12-21.md. Macro snapshot: reports/macro/2026-12-21.md. Write research/HKG-9999/2026-12-21-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[01:11:34] research/HKG-9999/2026-12-21-macro.md
+OK research/HKG-9999/2026-12-21-macro.md macro_weight=context words=80
+[01:11:34] $ bin/py scripts/check_docs.py macro research/HKG-9999/2026-12-21-macro.md
+[01:11:34] OK research/HKG-9999/2026-12-21-macro.md macro_weight=context words=80
+[01:11:34] $ claude -p Evaluate HKG:9999 for 2026-12-21: fact sheet research/HKG-9999/factsheet-2026-12-21.md, note research/HKG-9999/2026-12-21.md, state portfolio/state.json, macro overlay research/HKG-9999/2026-12-21-macro.md. Reason for review: owner_request. Facts: source: global core ranking. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[01:11:48] - Note: `research/INTU/2026-12-21.md`
+- Fact sheet: `research/INTU/factsheet-2026-12-21.md`
+- Check: `OK research/INTU/2026-12-21.md type=CORE 1=75 2=137 3=126 4=50 5=58 6=41 total=487`
+- Blocked URLs: none. I made no WebFetch calls. The first check failed on a businesswire.com link, so I swapped it for the `stockanalysis.com/news/pr/...` URL the fact sheet lists.
+- Data conflicts: none.
+- Fair value: the fact sheet flags the base fair value as unreliable (+115% from the price), and the note says to weigh it lightly.
+- Gaps: I did not check Intuit's revenue split by country, so the note leaves it as [Guessing].
+[01:11:48] $ bin/py scripts/check_docs.py note research/INTU/2026-12-21.md
+[01:11:48] OK research/INTU/2026-12-21.md type=CORE 1=75 2=137 3=126 4=50 5=58 6=41 total=487
+[01:11:48] $ claude -p Ticker INTU, date 2026-12-21. Research: research/INTU/factsheet-2026-12-21.md, research/INTU/2026-12-21.md. Macro snapshot: reports/macro/2026-12-21.md. Write research/INTU/2026-12-21-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[01:12:04] research/INTU/2026-12-21-macro.md
+OK research/INTU/2026-12-21-macro.md macro_weight=context words=48
+[01:12:04] $ bin/py scripts/check_docs.py macro research/INTU/2026-12-21-macro.md
+[01:12:05] OK research/INTU/2026-12-21-macro.md macro_weight=context words=48
+[01:12:05] $ claude -p Evaluate INTU for 2026-12-21: fact sheet research/INTU/factsheet-2026-12-21.md, note research/INTU/2026-12-21.md, state portfolio/state.json, macro overlay research/INTU/2026-12-21-macro.md. Reason for review: owner_request. Facts: source: global core ranking. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[01:12:32] - Note: `research/LDOS/2026-12-21.md`
+- Fact sheet: `research/LDOS/factsheet-2026-12-21.md`
+- Check: `OK research/LDOS/2026-12-21.md type=CORE 1=67 2=134 3=150 4=62 5=64 6=79 total=556`
+- Data conflicts: none.
+- Blocked URLs: none. I made no WebFetch calls.
+- I first wrote section 6 with a company-reported figure that had no tag or URL in its sentence, so the check failed. I rewrote that sentence and the check passed.
+[01:12:32] $ bin/py scripts/check_docs.py note research/LDOS/2026-12-21.md
+[01:12:32] OK research/LDOS/2026-12-21.md type=CORE 1=67 2=134 3=150 4=62 5=64 6=79 total=556
+[01:12:32] $ claude -p Ticker LDOS, date 2026-12-21. Research: research/LDOS/factsheet-2026-12-21.md, research/LDOS/2026-12-21.md. Macro snapshot: reports/macro/2026-12-21.md. Write research/LDOS/2026-12-21-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[01:12:48] research/INTU/2026-12-21-evaluation.md
+OK research/INTU/2026-12-21-evaluation.md Bear case=143 Bull case=140 decision=HOLD scorecard=9->4
+
+I didn't work out INTU's exact weight in the portfolio; "near its conviction size" in the rationale is a rough judgement. The scorecard allows an ADD, but I kept HOLD because nothing has changed since the 4 December HOLD at conviction 4.
+[01:12:48] $ bin/py scripts/check_docs.py eval research/INTU/2026-12-21-evaluation.md
+[01:12:48] OK research/INTU/2026-12-21-evaluation.md Bear case=143 Bull case=140 decision=HOLD scorecard=9->4
+[01:12:48] $ bin/py scripts/valuation.py INTU --asof 2026-12-21 --eval research/INTU/2026-12-21-evaluation.md
+[01:12:49] {"out": "research/INTU/2026-12-21-valuation.md", "used": ["dcf", "ev_revenue"], "fair_value": {"bear": 254.55, "base": 597.87, "bull": 709.73}, "price": 277.76}
+[01:12:50] == portfolio-manager INTU (HOLD 4)
+[01:12:50] $ claude -p Evaluation files: research/INTU/2026-12-21-evaluation.md. Date 2026-12-21. Write the requests to runs/2026-12-20-holdings/requests-INTU.json and submit with --at-market --save runs/2026-12-20-holdings/submit-INTU.json (decided trades fill now at the live price where the market is open, else at the next open). --agent portfolio-manager --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/portfolio.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(runs/**),Edit(portfolio/requests-*.json),Edit(logs/dry-run-requests-*.json) --output-format text
+[01:12:53] research/LDOS/2026-12-21-macro.md
+OK research/LDOS/2026-12-21-macro.md macro_weight=context words=49
+[01:12:53] $ bin/py scripts/check_docs.py macro research/LDOS/2026-12-21-macro.md
+[01:12:53] OK research/LDOS/2026-12-21-macro.md macro_weight=context words=49
+[01:12:53] $ claude -p Evaluate LDOS for 2026-12-21: fact sheet research/LDOS/factsheet-2026-12-21.md, note research/LDOS/2026-12-21.md, state portfolio/state.json, macro overlay research/LDOS/2026-12-21-macro.md. Reason for review: owner_request. Facts: source: global core ranking. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[01:12:53] research/HKG-9999/2026-12-21-evaluation.md
+OK research/HKG-9999/2026-12-21-evaluation.md Bear case=141 Bull case=126 decision=ADD scorecard=9->4
+
+I first wrote HOLD, but the checker failed it as a change from the 28 November ADD at 4 with no new evidence, so I changed it to ADD. NetEase is about 6.9% of the portfolio by my count against its 7% target, so the ADD is likely small or nothing. I didn't run a second opinion (`evaluation-2`), which a core ADD needs before it trades.
+[01:12:53] $ bin/py scripts/check_docs.py eval research/HKG-9999/2026-12-21-evaluation.md
+[01:12:53] OK research/HKG-9999/2026-12-21-evaluation.md Bear case=141 Bull case=126 decision=ADD scorecard=9->4
+[01:12:53] $ bin/py scripts/valuation.py HKG:9999 --asof 2026-12-21 --eval research/HKG-9999/2026-12-21-evaluation.md
+[01:12:54] {"out": "research/HKG-9999/2026-12-21-valuation.md", "used": ["dcf", "ev_revenue"], "fair_value": {"bear": 146.28, "base": 217.04, "bull": 243.61}, "price": 166}
+[01:12:54] $ claude -p Independent second evaluation of HKG:9999 for 2026-12-21: fact sheet research/HKG-9999/factsheet-2026-12-21.md, note research/HKG-9999/2026-12-21.md, state portfolio/state.json, macro overlay research/HKG-9999/2026-12-21-macro.md. Write it to research/HKG-9999/2026-12-21-evaluation-2.md (not the usual file). Do not read research/HKG-9999/2026-12-21-evaluation.md or any other evaluation of this stock dated 2026-12-21. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[01:13:05] | Ticker | Decision | Type | Conviction |
+|---|---|---|---|
+| INTU | HOLD | CORE | 4 |
+
+```json
+{
+ "mode": "at_market",
+ "placed": [],
+ "applied": [
+  {
+   "side": "HOLD",
+   "ticker": "INTU",
+   "type": "CORE",
+   "shares": 0,
+   "reason": "Quality, direction and balance sheet score fully and every multiple sits below its 5-year minimum; the AI threat to the consumer franchise and a broken price trend keep it at 4, not 5. Evidence is unchanged since the 4 December HOLD and the position is near its conviction size, so HOLD rather than ADD."
+  }
+ ],
+ "rejected": [],
+ "warnings": [
+  "cash 0.5% vs a 0.25% reserve (residual (bottom-up) regime)"
+ ],
+ "filled_now": [],
+ "queued_for_next_open": [],
+ "dry_run": false
+}
+```
+
+No trade was made. The HOLD recorded the refreshed thesis, triggers and conviction. Nothing was filled, queued or rejected.
+
+The requests file is `runs/2026-12-20-holdings/requests-INTU.json`. I passed `--save runs/2026-12-20-holdings/submit-INTU.json`, but I didn't check that the file was written.
+[01:13:05] == done INTU
+[01:13:05] == initiate SHA:603939
+[01:13:05] $ bin/py scripts/sec_delta.py SHA:603939 --asof 2026-12-21
+[01:13:05] SKIP SHA:603939: not a US listing (SEC filers only)
+[01:13:05] $ claude -p Ticker SHA:603939, note type CORE, date 2026-12-21. Reason for review: owner_request. Facts: source: global core ranking. --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[01:13:59] research/HKG-9999/2026-12-21-evaluation-2.md
+OK research/HKG-9999/2026-12-21-evaluation-2.md Bear case=138 Bull case=131 decision=ADD scorecard=9->4
+
+I first wrote HOLD, and the checker failed it: a different verdict from the earlier ADD 4 needs new evidence, and nothing has changed. The scorecard allows an ADD at 9 points, so the decision is ADD at conviction 4. I didn't check whether an ADD fits the China/HK 25% cap; `portfolio.py` checks that when it sizes the order.
+[01:13:59] $ bin/py scripts/check_docs.py eval research/HKG-9999/2026-12-21-evaluation-2.md
+[01:13:59] OK research/HKG-9999/2026-12-21-evaluation-2.md Bear case=138 Bull case=131 decision=ADD scorecard=9->4
+[01:13:59] == HKG:9999: second opinion conviction 4 -> ADD 4
+[01:13:59] $ bin/py scripts/check_docs.py eval research/HKG-9999/2026-12-21-evaluation.md
+[01:13:59] OK research/HKG-9999/2026-12-21-evaluation.md Bear case=141 Bull case=126 decision=ADD scorecard=9->4
+[01:13:59] research/LDOS/2026-12-21-evaluation.md
+OK research/LDOS/2026-12-21-evaluation.md Bear case=121 Bull case=116 decision=HOLD scorecard=9->4
+
+I also read the 2026-12-12 evaluation, which was not one of the inputs you listed. I needed it to check that this verdict matches the last one: it was HOLD at conviction 4, and today's decision is the same. ADD was allowed (9 points), but I chose HOLD because the position is already at its 7.01% target.
+[01:13:59] $ bin/py scripts/check_docs.py eval research/LDOS/2026-12-21-evaluation.md
+[01:14:00] OK research/LDOS/2026-12-21-evaluation.md Bear case=121 Bull case=116 decision=HOLD scorecard=9->4
+[01:14:00] $ bin/py scripts/valuation.py LDOS --asof 2026-12-21 --eval research/LDOS/2026-12-21-evaluation.md
+[01:14:00] {"out": "research/LDOS/2026-12-21-valuation.md", "used": ["dcf", "ev_ebitda"], "fair_value": {"bear": 141.04, "base": 261.0, "bull": 280.35}, "price": 139.03}
+[01:14:01] == portfolio-manager HKG:9999 (ADD 4)
+[01:14:01] $ claude -p Evaluation files: research/HKG-9999/2026-12-21-evaluation.md. Date 2026-12-21. Write the requests to runs/2026-12-20-holdings/requests-HKG-9999.json and submit with --at-market --save runs/2026-12-20-holdings/submit-HKG-9999.json (decided trades fill now at the live price where the market is open, else at the next open). --agent portfolio-manager --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/portfolio.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(runs/**),Edit(portfolio/requests-*.json),Edit(logs/dry-run-requests-*.json) --output-format text
+[01:14:04] - Note: `research/SHA-603939/2026-12-21.md`
+- Fact sheet: `research/SHA-603939/factsheet-2026-12-21.md`
+- check_docs: `OK research/SHA-603939/2026-12-21.md type=CORE 1=50 2=128 3=140 4=37 5=33 6=44 total=432`
+- Data conflicts: none. Blocked URLs: none. I made no WebFetch calls. Segment mix and the Q3 2026 results contents are marked [data unavailable].
+[01:14:04] $ bin/py scripts/check_docs.py note research/SHA-603939/2026-12-21.md
+[01:14:05] OK research/SHA-603939/2026-12-21.md type=CORE 1=50 2=128 3=140 4=37 5=33 6=44 total=432
+[01:14:05] $ claude -p Ticker SHA:603939, date 2026-12-21. Research: research/SHA-603939/factsheet-2026-12-21.md, research/SHA-603939/2026-12-21.md. Macro snapshot: reports/macro/2026-12-21.md. Write research/SHA-603939/2026-12-21-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[01:14:17] | Ticker | Decision | Type | Conviction |
+|---|---|---|---|
+| HKG:9999 | ADD | CORE | 4 |
+
+```json
+{
+ "mode": "at_market",
+ "placed": [
+  {
+   "id": "2026-12-21-3",
+   "ticker": "HKG:9999",
+   "action": "ADD",
+   "type": "CORE",
+   "est_side": "ADD",
+   "est_shares": 7,
+   "est_price": 166.0,
+   "est_currency": "HKD",
+   "est_close_date": "2026-12-18",
+   "est_usd": 148.32,
+   "replaces": null
+ }
+ ],
+ "applied": [],
+ "rejected": [],
+ "warnings": ["cash 0.5% vs a 0.25% reserve (residual (bottom-up) regime)"],
+ "filled_now": [],
+ "queued_for_next_open": [
+  {"id": "2026-12-21-3", "ticker": "HKG:9999", "action": "ADD", "type": "CORE", "est_shares": 7, "est_price": 166.0, "est_currency": "HKD", "est_usd": 148.32}
+ ],
+ "dry_run": false
+}
+```
+
+Nothing filled now because the Hong Kong market is closed. The ADD is queued for the next open: 7 shares at an estimated 166.0 HKD (about $148). It is small because cash is only 0.5%. Nothing was rejected.
+
+I didn't re-check the evaluation file, because the caller said it was already checked. The `reason` strings in the output are shortened here, but the saved file has them in full.
+[01:14:17] == done HKG:9999
+[01:14:17] == portfolio-manager LDOS (HOLD 4)
+[01:14:17] $ claude -p Evaluation files: research/LDOS/2026-12-21-evaluation.md. Date 2026-12-21. Write the requests to runs/2026-12-20-holdings/requests-LDOS.json and submit with --at-market --save runs/2026-12-20-holdings/submit-LDOS.json (decided trades fill now at the live price where the market is open, else at the next open). --agent portfolio-manager --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/portfolio.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(runs/**),Edit(portfolio/requests-*.json),Edit(logs/dry-run-requests-*.json) --output-format text
+[01:14:31] | Ticker | Decision | Type | Conviction |
+|---|---|---|---|
+| LDOS | HOLD | CORE | 4 |
+
+```json
+{
+ "mode": "at_market",
+ "placed": [],
+ "applied": [
+  {
+   "side": "HOLD",
+   "ticker": "LDOS",
+   "type": "CORE",
+   "shares": 0,
+   "reason": "Quality and cash conversion are intact; the one-year ROCE dip is acquisition capital, not erosion. Valuation stays below own-history and peer multiples. Nothing material has changed since the 2026-12-12 HOLD; the position sits at its conviction-4 size, so HOLD rather than ADD."
+  }
+ ],
+ "rejected": [],
+ "warnings": [
+  "cash 0.5% vs a 0.25% reserve (residual (bottom-up) regime)"
+ ],
+ "filled_now": [],
+ "queued_for_next_open": [],
+ "dry_run": false
+}
+```
+
+The HOLD is recorded and no trade was made. The refreshed thesis, triggers and conviction are saved. Nothing was filled, queued or rejected.
+
+I skipped `check_docs.py`, as the caller had already checked the file. I didn't verify that `submit-LDOS.json` was written.
+[01:14:31] == done LDOS
+[01:14:36] research/SHA-603939/2026-12-21-macro.md
+OK research/SHA-603939/2026-12-21-macro.md macro_weight=context words=84
+[01:14:36] $ bin/py scripts/check_docs.py macro research/SHA-603939/2026-12-21-macro.md
+[01:14:36] OK research/SHA-603939/2026-12-21-macro.md macro_weight=context words=84
+[01:14:36] $ claude -p Evaluate SHA:603939 for 2026-12-21: fact sheet research/SHA-603939/factsheet-2026-12-21.md, note research/SHA-603939/2026-12-21.md, state portfolio/state.json, macro overlay research/SHA-603939/2026-12-21-macro.md. Reason for review: owner_request. Facts: source: global core ranking. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[01:15:25] research/SHA-603939/2026-12-21-evaluation.md
+OK research/SHA-603939/2026-12-21-evaluation.md Bear case=125 Bull case=130 decision=HOLD scorecard=10->4
+
+The decision is HOLD at conviction 4. The scorecard allowed an ADD, but I chose HOLD because the position is already a little above its 8.8% size and cash is at the floor.
+
+I only read the four input files. The Q3 filing itself wasn't reviewed, and the macro overlay's check on Chinese drug-pricing regulation is unverified, so regulation is the main risk the scorecard can't see.
+[01:15:25] $ bin/py scripts/check_docs.py eval research/SHA-603939/2026-12-21-evaluation.md
+[01:15:25] OK research/SHA-603939/2026-12-21-evaluation.md Bear case=125 Bull case=130 decision=HOLD scorecard=10->4
+[01:15:25] $ bin/py scripts/valuation.py SHA:603939 --asof 2026-12-21 --eval research/SHA-603939/2026-12-21-evaluation.md
+[01:15:27] {"out": "research/SHA-603939/2026-12-21-valuation.md", "used": ["dcf", "ev_ebitda"], "fair_value": {"bear": 24.89, "base": 43.41, "bull": 61.07}, "price": 28.12}
+[01:15:28] == portfolio-manager SHA:603939 (HOLD 4)
+[01:15:28] $ claude -p Evaluation files: research/SHA-603939/2026-12-21-evaluation.md. Date 2026-12-21. Write the requests to runs/2026-12-20-holdings/requests-SHA-603939.json and submit with --at-market --save runs/2026-12-20-holdings/submit-SHA-603939.json (decided trades fill now at the live price where the market is open, else at the next open). --agent portfolio-manager --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/portfolio.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(runs/**),Edit(portfolio/requests-*.json),Edit(logs/dry-run-requests-*.json) --output-format text
+[01:15:43] | Ticker | Decision | Type | Conviction |
+|---|---|---|---|
+| SHA:603939 | HOLD | CORE | 4 |
+
+```json
+{
+ "mode": "at_market",
+ "placed": [],
+ "applied": [
+  {
+   "side": "HOLD",
+   "ticker": "SHA:603939",
+   "type": "CORE",
+   "shares": 0,
+   "reason": "The thesis is intact and still has room: returns and margins are at 2-year highs, the FCF-margin gap is cyclical timing, and the price sits well below base fair value. The position is already slightly above its vol-scaled size and cash is at the floor, so HOLD rather than ADD."
+  }
+ ],
+ "rejected": [],
+ "warnings": [
+  "cash 0.5% vs a 0.25% reserve (residual (bottom-up) regime)"
+ ],
+ "filled_now": [],
+ "queued_for_next_open": [],
+ "dry_run": false
+}
+```
+
+No trade was made. The HOLD only records the refreshed thesis, triggers and conviction.
+
+I did not run `check_docs.py` on the evaluation file, because the caller had already checked it.
+[01:15:43] == done SHA:603939
