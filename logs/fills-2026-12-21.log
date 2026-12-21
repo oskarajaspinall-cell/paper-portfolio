@@ -1,0 +1,153 @@
+== start Mon Dec 21 21:30:04 GMT 2026
+{
+ "applied": [
+  {
+   "side": "SELL",
+   "ticker": "BUD:RICHTER",
+   "type": "CORE",
+   "shares": 173,
+   "fill_price": 15420,
+   "currency": "HUF",
+   "fill_close_date": "2026-12-21",
+   "gross_usd": 7816.17,
+   "costs_usd": 19.54,
+   "cash_change_usd": 7796.63,
+   "reason": "The business strengthened; the only falling metric, FCF margin, is timing with conversion above 100%. But the price run has consumed most of the discount, so the scorecard gives conviction 3. The thesis has not broken, so TRIM to the smaller conviction-3 size rather than SELL. [conviction 3 below the buy bar: sold in full] [order 2026-12-19-1 filled at the open of 2026-12-21; open from stockanalysis]"
+  },
+  {
+   "side": "ADD",
+   "ticker": "DECK",
+   "type": "CORE",
+   "shares": 2,
+   "fill_price": 76.37000274658203,
+   "currency": "USD",
+   "fill_close_date": "2026-12-21",
+   "gross_usd": 152.74,
+   "costs_usd": 0.15,
+   "cash_change_usd": -152.89,
+   "reason": "Scorecard holds at conviction 4 with an ADD allowed: quality and balance sheet intact, the falling ROIC is explained by invested capital while ROCE and margins hold, and the price sits below every own-history multiple. Same evidence as the 2026-12-08 ADD; Python sizes any top-up to the vol-scaled target from available cash. [entry timing: breaking_down: below its 50-day average and its last swing low 77.65 on 1.4x more down-day than up-day volume] [order 2026-12-21-2 filled at the open of 2026-12-21; open 76.37 from yfinance, stockanalysis.com 76.37]"
+  }
+ ],
+ "rejected": [
+  {
+   "date": "2026-12-21",
+   "ticker": "HKG:9999",
+   "action": "ADD",
+   "type": "CORE",
+   "rule": "COUNTRY_MAX",
+   "detail": "at the open of 2026-12-21: China/HK exposure would be 25.14% (> 25%)",
+   "breaches": [
+    "COUNTRY_MAX"
+   ]
+  }
+ ],
+ "still_pending": [],
+ "expired": []
+}
+== 21:30:30 corporate_actions.py
+{
+ "dry_run": false,
+ "applied": [],
+ "receivables": [
+  {
+   "ticker": "JKHY",
+   "ex_date": "2026-12-09",
+   "pay_date": "2026-12-30",
+   "net_usd": 13.48
+  },
+  {
+   "ticker": "LDOS",
+   "ex_date": "2026-12-15",
+   "pay_date": "2026-12-31",
+   "net_usd": 20.27
+  },
+  {
+   "ticker": "HKG:3998",
+   "ex_date": "2026-12-17",
+   "pay_date": "2027-01-12",
+   "net_usd": 127.68
+  }
+ ],
+ "upcoming": [
+  {
+   "ticker": "GNTX",
+   "ex_date": "2027-01-06",
+   "pay_date": "2027-01-20",
+   "amount": 0.12,
+   "currency": "USD"
+  },
+  {
+   "ticker": "INTU",
+   "ex_date": "2027-01-08",
+   "pay_date": "2027-01-15",
+   "amount": 1.38,
+   "currency": "USD"
+  },
+  {
+   "ticker": "TYO:2875",
+   "ex_date": "2027-03-30",
+   "pay_date": "2027-06-28",
+   "amount": 140.0,
+   "currency": "JPY"
+  }
+ ],
+ "notes": [
+  "RELY: dividend page not read, retried next run (https://stockanalysis.com/stocks/rely/dividend/ :: field 'http' :: status 404)"
+ ]
+}
+== 21:32:10 portfolio.py
+{"total": 107114.5, "cash": 8158.84, "core": 98794.23, "tactical": 0, "receivable": 161.43, "sectors": {"Financials": 9775.66, "Materials": 7652.1, "Consumer Discretionary": 24180.3, "Technology": 31095.02, "Communication Services": 7407.0, "Healthcare": 10005.96, "Consumer Staples": 8678.19}, "n": 12}
+== 21:32:33 entry_watch.py
+{"watching": 236, "hits": ["TADAWUL:4190"], "close_to_entry": ["TADAWUL:4190", "TPE:1476", "TBBK", "KOSDAQ:145020", "BUD:RICHTER", "RLI", "ATAT", "EPA:MC", "R", "BMV:OMA.B", "HKG:0322", "SHA:601336", "SHA:600030", "HSY", "RJF", "BME:HBX", "LRN", "INVH", "CPT", "EPA:DSY", "ITW", "NZE:SPK", "JKHY", "HLNE", "LON:ICG", "JSE:AVI", "CB", "AMP", "NVR", "TEL", "LON:RMV", "SHA:600132"], "entered": ["BUD:RICHTER", "NVR", "SHA:600132", "TBBK", "TPE:1476"]}
+{"asof": "2026-12-22", "spy_close": 731.48, "close_date": "2026-12-21", "high_52w": 779.09, "drawdown_pct": 6.11, "multiplier": 1.0, "weekly_regime": "neutral", "reserve_pct": 18.5}
+{"asof": "2026-12-22", "watched": 564, "signals": 1, "queued": ["BBWI"], "no_data": 0}
+{
+ "resubmitted": [
+  {
+   "ticker": "BME:CIE",
+   "est_shares": 249,
+   "est_price": 29.4,
+   "upside_pct": 34.09289226902909
+  }
+ ],
+ "started": [],
+ "topped_up": [],
+ "dropped": [],
+ "waiting": [
+  {
+   "ticker": "SWX:PGHN",
+   "reason": "BUY would breach cash would be -6.70% (< 0.25%); cash would be -6.70%, below the 0.25% reserve (residual (bottom-up) regime) -- name the holding it replaces and why the new idea is better",
+   "upside_pct": 31.82850667832198
+  },
+  {
+   "ticker": "BVMF:ABEV3",
+   "reason": "BUY would breach cash would be -6.73% (< 0.25%); cash would be -6.73%, below the 0.25% reserve (residual (bottom-up) regime) -- name the holding it replaces and why the new idea is better",
+   "upside_pct": 13.837658224729799
+  }
+ ],
+ "added_topups": [],
+ "cash_telemetry": {
+  "date": "2026-12-21",
+  "cash_pct": 0.28,
+  "available_cash_pct": 0.03,
+  "open_core_topup_reserve_pct": 0,
+  "available_tactical_cap_pct": 0.03,
+  "starters_waiting": 0,
+  "starters_blocked_by_cap": 0,
+  "regime_stress": ""
+ }
+}
+{"auto_swaps": []}
+{
+ "swept": [],
+ "skipped": "orders pending"
+}
+OK reports/attribution/2026-12-22.md excess=0.1080008616100191
+OK reports/risk/2026-12-22.md sigma_p=15.298035815270659
+== 21:46:14 decision_log.py
+{"rows": 1065, "notes": []}
+{"rows": 14, "notes": []}
+== 21:47:13 shadow_shorts.py
+short universe pass: 29 at a profit peak
+{"candidates": 35, "qualify": [], "opened": [], "closed": [], "open": []}
+summary: $107,114 (+0.27%) · 2 trade(s) · cash 8% vs 0.25% reserve · dip BBWI
