@@ -1318,6 +1318,10 @@ def place_orders(requests, state_path, mkt, cfg, watch, today, dry_run=False, po
     # orders already waiting for their open have claimed their cash: apply them to the working copy first,
     # so the new requests are checked against what will really be left (cash floor, reserve, sector caps)
     eng.process([copy.deepcopy(o["request"]) for o in state.get("pending", [])])
+    for r in requests:  # a holding a waiting order already sells (2026-12-21, HKG:2096 / RICHTER): use that sale's cash
+        if r.get("replaces") in state["holdings"] and r["replaces"] not in work["holdings"]:
+            r.pop("replaces")
+            r.pop("replacement_reason", None)
     k_rows, k_rej = len(eng.applied_rows), len(eng.rejections)
     eng.process(requests)
     eng.rejections = eng.rejections[k_rej:]

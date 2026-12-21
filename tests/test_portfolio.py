@@ -973,3 +973,17 @@ def test_core_downgrade_to_3_is_sold_in_full(real_cfg):
     e = engine(real_cfg, {"NVDA": holding("NVDA", "CORE", 6.3, conv=3)})  # a HOLD at 3 (re-check) -> SELL as well
     import portfolio as P
     assert [r["action"] for r in P.size_down_requests(e.s, e, real_cfg)] == ["SELL"]
+
+
+def test_buy_replacing_a_holding_a_pending_order_already_sells_uses_that_cash(cfg, tmp_path):
+    from portfolio import fill_pending, place_orders
+    sp = tmp_path / "state.json"
+    place_orders([core_buy("AAPL", conv=4)], sp, OpenMarket(cfg), cfg, WATCH, "2026-10-10", port_dir=tmp_path)
+    fill_pending(sp, OpenMarket(cfg, opens={"AAPL": [("2026-10-12", 210.0)]}, asof="2026-10-13"), cfg, WATCH,
+                 port_dir=tmp_path)
+    place_orders([dict(core_buy("AAPL"), action="SELL")], sp, OpenMarket(cfg), cfg, WATCH, "2026-10-13",
+                 port_dir=tmp_path)
+    out = place_orders([core_buy("MSFT", replaces="AAPL", replacement_reason="x")], sp, OpenMarket(cfg), cfg, WATCH,
+                       "2026-10-13", port_dir=tmp_path)
+    assert out["rejected"] == [] and [p["ticker"] for p in out["placed"]] == ["MSFT"]
+    assert [o["request"]["ticker"] for o in json.loads(sp.read_text())["pending"]] == ["AAPL", "MSFT"]
