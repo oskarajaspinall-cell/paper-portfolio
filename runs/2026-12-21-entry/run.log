@@ -1,0 +1,85 @@
+[15:30:28] == re-research CBSH (dip radar)
+[15:30:28] == re-research ONB (dip radar)
+[15:30:28] == re-research RF (dip radar)
+[15:30:28] $ bin/py scripts/sec_delta.py CBSH --asof 2026-12-21
+[15:30:28] $ bin/py scripts/sec_delta.py ONB --asof 2026-12-21
+[15:30:28] $ bin/py scripts/sec_delta.py RF --asof 2026-12-21
+[15:30:40] OK research/ONB/sec-delta-2026-12-21.md
+[15:30:40] $ claude -p Ticker ONB, note type CORE, date 2026-12-21. Reason for review: dip. Facts: detail: Dip radar: the close 20.38 (2026-12-15) is -17.8% over the 20 sessions since our last research (2026-11-09) vs the S&P 500 -6.9% (beta 0.35); the stock-specific part is -15.4% (-2.71 standard deviations); -18.2% since ou. SEC filing delta: research/ONB/sec-delta-2026-12-21.md (read it before any web fetch; it does not count toward the fetch cap). --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[15:30:42] OK research/RF/sec-delta-2026-12-21.md
+[15:30:42] $ claude -p Ticker RF, note type CORE, date 2026-12-21. Reason for review: dip. Facts: detail: Dip radar: the close 23.35 (2026-12-15) is -18.4% over the 20 sessions since our last research (2026-10-09) vs the S&P 500 -6.9% (beta 0.41); the stock-specific part is -15.5% (-2.69 standard deviations); -13.4% since ou. SEC filing delta: research/RF/sec-delta-2026-12-21.md (read it before any web fetch; it does not count toward the fetch cap). --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[15:30:43] OK research/CBSH/sec-delta-2026-12-21.md
+[15:30:43] $ claude -p Ticker CBSH, note type CORE, date 2026-12-21. Reason for review: dip. Facts: detail: Dip radar: the close 44.87 (2026-12-15) is -7.9% over the 7 sessions since our last research (2026-12-04) vs the S&P 500 -5.4% (beta 0.06); the stock-specific part is -7.5% (-2.92 standard deviations); -7.5% since our AV. SEC filing delta: research/CBSH/sec-delta-2026-12-21.md (read it before any web fetch; it does not count toward the fetch cap). --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[15:34:49] - Note: `research/ONB/2026-12-21.md`
+- Fact sheet: `research/ONB/factsheet-2026-12-21.md`
+- Check: `OK research/ONB/2026-12-21.md type=CORE 1=54 2=138 3=125 4=51 5=52 6=104 total=524`
+- Data conflicts: none.
+- Blocked URLs: none.
+- The fact sheet flags the mechanical fair value as unreliable, because the methods disagree 6.3x. The note says so.
+- I cited the Q3 call transcript and the buyback press release at their stockanalysis.com URLs. The transcript URL came from the fact-sheet headline list. I read only the press release, not the transcript.
+- The note names no company-specific cause for the dip. It says the sector sell-off explanation is `[Guessing]`.
+[15:34:49] $ bin/py scripts/check_docs.py note research/ONB/2026-12-21.md
+[15:34:49] OK research/ONB/2026-12-21.md type=CORE 1=54 2=138 3=125 4=51 5=52 6=104 total=524
+[15:34:49] $ claude -p Ticker ONB, date 2026-12-21. Research: research/ONB/factsheet-2026-12-21.md, research/ONB/2026-12-21.md. Macro snapshot: reports/macro/2026-12-21.md. Write research/ONB/2026-12-21-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[15:35:01] - Note: `research/RF/2026-12-21.md`
+- Fact sheet: `research/RF/factsheet-2026-12-21.md`
+- check_docs: `OK research/RF/2026-12-21.md type=CORE 1=40 2=98 3=119 4=47 5=51 6=101 total=456`
+- Data conflicts: none.
+- Blocked URLs: none. I made no WebFetch calls.
+- The cause of the price fall is not established. There was no earnings-day reaction, and the listed headlines show no company-specific shock. The note says so.
+- The fact sheet's fair value is flagged unreliable (methods disagree 2.1x).
+[15:35:01] $ bin/py scripts/check_docs.py note research/RF/2026-12-21.md
+[15:35:01] OK research/RF/2026-12-21.md type=CORE 1=40 2=98 3=119 4=47 5=51 6=101 total=456
+[15:35:01] $ claude -p Ticker RF, date 2026-12-21. Research: research/RF/factsheet-2026-12-21.md, research/RF/2026-12-21.md. Macro snapshot: reports/macro/2026-12-21.md. Write research/RF/2026-12-21-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[15:35:04] - Note: `research/CBSH/2026-12-21.md`
+- Fact sheet: `research/CBSH/factsheet-2026-12-21.md`
+- check_docs: `OK research/CBSH/2026-12-21.md type=CORE 1=63 2=116 3=128 4=45 5=60 6=104 total=516`
+- Data conflicts: none. The fact sheet's fair value is flagged unreliable (methods disagree 3.8x). I did not use the 10-Q's ROE (14.03%) because the fact sheet shows ROE.
+- Blocked URLs: none. I made no WebFetch calls and used only the SEC delta file.
+- The first `check_docs` run failed on a number I had taken from the dip-radar facts, which isn't in the fact sheet. I rewrote section 6 without it and the second run passed.
+- The dip's cause is unexplained. Q3 earnings were in line, there was no earnings-type reaction in the last 10 sessions, and the 10-Q lists no material risk-factor changes. The note says so.
+[15:35:04] $ bin/py scripts/check_docs.py note research/CBSH/2026-12-21.md
+[15:35:04] OK research/CBSH/2026-12-21.md type=CORE 1=63 2=116 3=128 4=45 5=60 6=104 total=516
+[15:35:04] $ claude -p Ticker CBSH, date 2026-12-21. Research: research/CBSH/factsheet-2026-12-21.md, research/CBSH/2026-12-21.md. Macro snapshot: reports/macro/2026-12-21.md. Write research/CBSH/2026-12-21-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[15:35:10] research/ONB/2026-12-21-macro.md
+OK research/ONB/2026-12-21-macro.md macro_weight=secondary words=249
+[15:35:10] $ bin/py scripts/check_docs.py macro research/ONB/2026-12-21-macro.md
+[15:35:10] OK research/ONB/2026-12-21-macro.md macro_weight=secondary words=249
+[15:35:10] $ claude -p Evaluate ONB for 2026-12-21: fact sheet research/ONB/factsheet-2026-12-21.md, note research/ONB/2026-12-21.md, state portfolio/state.json, macro overlay research/ONB/2026-12-21-macro.md. Reason for review: dip. Facts: detail: Dip radar: the close 20.38 (2026-12-15) is -17.8% over the 20 sessions since our last research (2026-11-09) vs the S&P 500 -6.9% (beta 0.35); the stock-specific part is -15.4% (-2.71 standard deviations); -18.2% since ou. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[15:35:22] research/CBSH/2026-12-21-macro.md
+OK research/CBSH/2026-12-21-macro.md macro_weight=context words=66
+[15:35:22] $ bin/py scripts/check_docs.py macro research/CBSH/2026-12-21-macro.md
+[15:35:22] OK research/CBSH/2026-12-21-macro.md macro_weight=context words=66
+[15:35:22] $ claude -p Evaluate CBSH for 2026-12-21: fact sheet research/CBSH/factsheet-2026-12-21.md, note research/CBSH/2026-12-21.md, state portfolio/state.json, macro overlay research/CBSH/2026-12-21-macro.md. Reason for review: dip. Facts: detail: Dip radar: the close 44.87 (2026-12-15) is -7.9% over the 7 sessions since our last research (2026-12-04) vs the S&P 500 -5.4% (beta 0.06); the stock-specific part is -7.5% (-2.92 standard deviations); -7.5% since our AV. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[15:35:33] research/RF/2026-12-21-macro.md
+OK research/RF/2026-12-21-macro.md macro_weight=secondary words=196
+[15:35:33] $ bin/py scripts/check_docs.py macro research/RF/2026-12-21-macro.md
+[15:35:33] OK research/RF/2026-12-21-macro.md macro_weight=secondary words=196
+[15:35:33] $ claude -p Evaluate RF for 2026-12-21: fact sheet research/RF/factsheet-2026-12-21.md, note research/RF/2026-12-21.md, state portfolio/state.json, macro overlay research/RF/2026-12-21-macro.md. Reason for review: dip. Facts: detail: Dip radar: the close 23.35 (2026-12-15) is -18.4% over the 20 sessions since our last research (2026-10-09) vs the S&P 500 -6.9% (beta 0.41); the stock-specific part is -15.5% (-2.69 standard deviations); -13.4% since ou. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[15:36:19] research/ONB/2026-12-21-evaluation.md
+OK research/ONB/2026-12-21-evaluation.md Bear case=147 Bull case=110 decision=AVOID scorecard=5->3
+
+The decision is AVOID at conviction 3. ONB isn't held and was last an AVOID 3 on 2026-11-09, so no `new_evidence` field was needed. I set the entry price at 18.0, just below the 5-year minimum price-to-book. The usual entry price (base fair value less 15%) would be above today's price, and that fair value is flagged unreliable anyway.
+[15:36:19] $ bin/py scripts/check_docs.py eval research/ONB/2026-12-21-evaluation.md
+[15:36:19] OK research/ONB/2026-12-21-evaluation.md Bear case=147 Bull case=110 decision=AVOID scorecard=5->3
+[15:36:19] $ bin/py scripts/valuation.py ONB --asof 2026-12-21 --eval research/ONB/2026-12-21-evaluation.md
+[15:36:20] {"out": "research/ONB/2026-12-21-valuation.md", "used": ["pb_roe", "fcfe"], "fair_value": {"bear": 22.92, "base": 30.8, "bull": 44.82}, "price": 21.1}
+[15:36:22] == ONB: AVOID 3
+[15:36:36] research/CBSH/2026-12-21-evaluation.md
+OK research/CBSH/2026-12-21-evaluation.md Bear case=144 Bull case=116 decision=AVOID scorecard=7->3
+
+The decision is AVOID at conviction 3, the same as the 2026-12-04 verdict, so I added no `new_evidence` block. I didn't read the 2026-12-20 evaluation (it wasn't one of my inputs), and the checker didn't flag a conflict. I set the entry price at 39.5, where my scenarios would show 30% upside. That's below the 0.85 × base fair value default, because the default sits above today's price and the fair value is flagged unreliable.
+[15:36:36] $ bin/py scripts/check_docs.py eval research/CBSH/2026-12-21-evaluation.md
+[15:36:37] OK research/CBSH/2026-12-21-evaluation.md Bear case=144 Bull case=116 decision=AVOID scorecard=7->3
+[15:36:37] $ bin/py scripts/valuation.py CBSH --asof 2026-12-21 --eval research/CBSH/2026-12-21-evaluation.md
+[15:36:37] {"out": "research/CBSH/2026-12-21-valuation.md", "used": ["pb_roe", "fcfe"], "fair_value": {"bear": 56.82, "base": 63.14, "bull": 68.06}, "price": 45.15}
+[15:36:39] == CBSH: AVOID 3
+[15:36:40] research/RF/2026-12-21-evaluation.md
+OK research/RF/2026-12-21-evaluation.md Bear case=143 Bull case=112 decision=AVOID scorecard=5->3
+
+Not checked: the earlier 2026-10-09 evaluation (I wasn't allowed to read it). It falls outside the 30-day window, so no `new_evidence` is needed. I set the entry price at the bear value of $21.03 because the default (base fair value × 0.85) comes out above today's price.
+[15:36:40] $ bin/py scripts/check_docs.py eval research/RF/2026-12-21-evaluation.md
+[15:36:40] OK research/RF/2026-12-21-evaluation.md Bear case=143 Bull case=112 decision=AVOID scorecard=5->3
+[15:36:40] $ bin/py scripts/valuation.py RF --asof 2026-12-21 --eval research/RF/2026-12-21-evaluation.md
+[15:36:40] {"out": "research/RF/2026-12-21-valuation.md", "used": ["pb_roe", "fcfe"], "fair_value": {"bear": 23.32, "base": 28.47, "bull": 31.48}, "price": 24.13}
+[15:36:42] == RF: AVOID 3
