@@ -1,0 +1,31 @@
+[15:30:30] == re-research BBWI (dip radar)
+[15:30:30] $ bin/py scripts/sec_delta.py BBWI --asof 2026-12-22
+[15:30:45] OK research/BBWI/sec-delta-2026-12-22.md
+[15:30:45] $ claude -p Ticker BBWI, note type CORE, date 2026-12-22. Reason for review: dip. Facts: detail: Dip radar: the close 13.92 (2026-12-21) is -25.4% over the 20 sessions since our last research (2026-10-31) vs the S&P 500 +6.0% (beta 1.0); the stock-specific part is -31.4% (-2.1 standard deviations); -38.9% since our . SEC filing delta: research/BBWI/sec-delta-2026-12-22.md (read it before any web fetch; it does not count toward the fetch cap). --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[15:32:30] Note: research/BBWI/2026-12-22.md
+Fact sheet: research/BBWI/factsheet-2026-12-22.md
+check_docs: OK research/BBWI/2026-12-22.md type=CORE 1=54 2=123 3=133 4=34 5=68 6=133 total=545
+
+Data conflicts: none. Blocked URLs: none. The 10-Q fetch was truncated at about 100,000 of 105,217 characters, so I did not read Item 1A or Part II. I did not confirm what caused the 30 November drops, and the note tags that [Guessing].
+
+Skipped: I did not read the earnings release or call transcript, so the note has no company-reported full-year guidance.
+[15:32:30] $ bin/py scripts/check_docs.py note research/BBWI/2026-12-22.md
+[15:32:30] OK research/BBWI/2026-12-22.md type=CORE 1=54 2=123 3=133 4=34 5=68 6=133 total=545
+[15:32:30] $ bin/py scripts/macro_data.py --asof 2026-12-22
+[15:34:16] {"out": "reports/macro/2026-12-22.md", "series": 24, "unavailable": ["BCB432"]}
+[15:34:16] $ claude -p Ticker BBWI, date 2026-12-22. Research: research/BBWI/factsheet-2026-12-22.md, research/BBWI/2026-12-22.md. Macro snapshot: reports/macro/2026-12-22.md. Write research/BBWI/2026-12-22-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[15:34:42] research/BBWI/2026-12-22-macro.md
+OK research/BBWI/2026-12-22-macro.md macro_weight=context words=72
+[15:34:42] $ bin/py scripts/check_docs.py macro research/BBWI/2026-12-22-macro.md
+[15:34:42] OK research/BBWI/2026-12-22-macro.md macro_weight=context words=72
+[15:34:42] $ claude -p Evaluate BBWI for 2026-12-22: fact sheet research/BBWI/factsheet-2026-12-22.md, note research/BBWI/2026-12-22.md, state portfolio/state.json, macro overlay research/BBWI/2026-12-22-macro.md. Reason for review: dip. Facts: detail: Dip radar: the close 13.92 (2026-12-21) is -25.4% over the 20 sessions since our last research (2026-10-31) vs the S&P 500 +6.0% (beta 1.0); the stock-specific part is -31.4% (-2.1 standard deviations); -38.9% since our . --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[15:35:30] I wrote `research/BBWI/2026-12-22-evaluation.md` and the checker printed:
+
+OK research/BBWI/2026-12-22-evaluation.md Bear case=146 Bull case=133 decision=AVOID scorecard=5->3
+
+The decision is AVOID at conviction 3. The fall came after weaker Q3 margins and store traffic, and I judged that decline structural rather than an overreaction. I set no entry price because price is not the obstacle: the stock is already below every 5-year multiple minimum.
+[15:35:30] $ bin/py scripts/check_docs.py eval research/BBWI/2026-12-22-evaluation.md
+[15:35:30] OK research/BBWI/2026-12-22-evaluation.md Bear case=146 Bull case=133 decision=AVOID scorecard=5->3
+[15:35:30] $ bin/py scripts/valuation.py BBWI --asof 2026-12-22 --eval research/BBWI/2026-12-22-evaluation.md
+[15:35:30] {"out": "research/BBWI/2026-12-22-valuation.md", "used": ["dcf", "ev_ebitda"], "fair_value": {"bear": 42.72, "base": 68.76, "bull": 90.24}, "price": 13.92}
+[15:35:32] == BBWI: AVOID 3
