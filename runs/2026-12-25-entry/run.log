@@ -1,0 +1,31 @@
+[15:30:32] == re-research NVR (dip radar)
+[15:30:32] $ bin/py scripts/sec_delta.py NVR --asof 2026-12-25
+[15:30:46] OK research/NVR/sec-delta-2026-12-25.md
+[15:30:46] $ claude -p Ticker NVR, note type CORE, date 2026-12-25. Reason for review: dip. Facts: detail: Dip radar: the close 4857.21 (2026-12-24) is -19.3% over the 20 sessions since our last research (2026-10-09) vs the S&P 500 +3.3% (beta 0.33); the stock-specific part is -20.4% (-2.2 standard deviations); -18.2% since o. SEC filing delta: research/NVR/sec-delta-2026-12-25.md (read it before any web fetch; it does not count toward the fetch cap). --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[15:32:16] The note is written and `check_docs.py` passes. The final reply follows.
+
+- Note: `research/NVR/2026-12-25.md`
+- Fact sheet: `research/NVR/factsheet-2026-12-25.md`
+- Check: `OK research/NVR/2026-12-25.md type=CORE 1=52 2=129 3=107 4=44 5=55 6=37 total=424`
+- Data conflicts: none.
+- Blocked URLs: none. I made no WebFetch calls. The WSJ and PR Newswire URLs are cited only as the fact sheet lists them.
+- Peers used: DHI, PHM, LEN, TOL.
+[15:32:16] $ bin/py scripts/check_docs.py note research/NVR/2026-12-25.md
+[15:32:16] OK research/NVR/2026-12-25.md type=CORE 1=52 2=129 3=107 4=44 5=55 6=37 total=424
+[15:32:16] $ bin/py scripts/macro_data.py --asof 2026-12-25
+[15:33:30] {"out": "reports/macro/2026-12-25.md", "series": 24, "unavailable": []}
+[15:33:30] $ claude -p Ticker NVR, date 2026-12-25. Research: research/NVR/factsheet-2026-12-25.md, research/NVR/2026-12-25.md. Macro snapshot: reports/macro/2026-12-25.md. Write research/NVR/2026-12-25-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[15:34:01] research/NVR/2026-12-25-macro.md
+OK research/NVR/2026-12-25-macro.md macro_weight=primary words=193
+[15:34:01] $ bin/py scripts/check_docs.py macro research/NVR/2026-12-25-macro.md
+[15:34:01] OK research/NVR/2026-12-25-macro.md macro_weight=primary words=193
+[15:34:01] $ claude -p Evaluate NVR for 2026-12-25: fact sheet research/NVR/factsheet-2026-12-25.md, note research/NVR/2026-12-25.md, state portfolio/state.json, macro overlay research/NVR/2026-12-25-macro.md. Reason for review: dip. Facts: detail: Dip radar: the close 4857.21 (2026-12-24) is -19.3% over the 20 sessions since our last research (2026-10-09) vs the S&P 500 +3.3% (beta 0.33); the stock-specific part is -20.4% (-2.2 standard deviations); -18.2% since o. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[15:34:52] research/NVR/2026-12-25-evaluation.md
+OK research/NVR/2026-12-25-evaluation.md Bear case=128 Bull case=93 decision=AVOID scorecard=4->2
+
+I didn't check the earlier 2026-10-09 evaluation directly; the dip-radar facts say it was an AVOID at conviction 3, more than 30 days ago, so no `new_evidence` was needed. Even with a 15% margin of safety, the entry price (3,757.81) leaves the scorecard short of 4 at that price, so a hit there may be skipped.
+[15:34:52] $ bin/py scripts/check_docs.py eval research/NVR/2026-12-25-evaluation.md
+[15:34:52] OK research/NVR/2026-12-25-evaluation.md Bear case=128 Bull case=93 decision=AVOID scorecard=4->2
+[15:34:52] $ bin/py scripts/valuation.py NVR --asof 2026-12-25 --eval research/NVR/2026-12-25-evaluation.md
+[15:34:52] {"out": "research/NVR/2026-12-25-valuation.md", "used": ["dcf", "pe"], "fair_value": {"bear": 3251.4, "base": 4420.95, "bull": 7771.18}, "price": 4857.21}
+[15:34:54] == NVR: AVOID 2
