@@ -1,0 +1,140 @@
+{
+ "industry": {
+  "industry": "Banks - Regional",
+  "known": true,
+  "best": "P/B + sustainable ROE",
+  "second": "FCFE / DDM",
+  "best_models": [
+   "pb_roe"
+  ],
+  "second_models": [
+   "fcfe",
+   "ddm"
+  ],
+  "stockanalysis": "Neither"
+ },
+ "methods": [
+  {
+   "model": "pb_roe",
+   "label": "P/B + ROE",
+   "slot": "best",
+   "status": "ok",
+   "values": {
+    "bear": 20.003745447701228,
+    "base": 22.153123682957023,
+    "bull": 22.15498622908809
+   },
+   "cost_of_equity": 0.0940695,
+   "assumptions": {
+    "roe": {
+     "bear": 0.1324,
+     "base": 0.14394,
+     "bull": 0.14395
+    },
+    "justified_pb": {
+     "bear": 1.5549555158210207,
+     "base": 1.7220336038338198,
+     "bull": 1.7221783855392032
+    },
+    "bvps": 12.864513
+   }
+  },
+  {
+   "model": "fcfe",
+   "label": "FCFE DCF",
+   "slot": "second",
+   "status": "ok",
+   "values": {
+    "bear": 26.204221824298404,
+    "base": 31.472358860963215,
+    "bull": 35.522426412393315
+   },
+   "implied_growth": -0.01641557944404956,
+   "discount_rate": 0.0940695,
+   "cost_of_equity": 0.0940695,
+   "assumptions": {
+    "cash_flow": "net income (cash flow distorted by float / balance-sheet flows)",
+    "growth": {
+     "bear": 0.002945802882782636,
+     "base": 0.03610854765052761,
+     "bull": 0.05354258483654517
+    },
+    "cash_flow_margin": {
+     "bear": 0.41351799011182905,
+     "base": 0.43280563643339154,
+     "bull": 0.454715583377937
+    },
+    "cagr_3y": 0.05354258483654517,
+    "cagr_5y": 0.040891605765565275,
+    "terminal_growth": 0.025
+   }
+  },
+  {
+   "model": "ddm",
+   "label": "dividend discount",
+   "slot": "second",
+   "status": "ok",
+   "quote_ccy": true,
+   "values": {
+    "bear": 11.296391149558298,
+    "base": 13.059309825610434,
+    "bull": 15.41912492910893
+   },
+   "cost_of_equity": 0.0940695,
+   "assumptions": {
+    "dividend_growth": {
+     "bear": 0.015000000000000001,
+     "base": 0.025,
+     "bull": 0.035
+    },
+    "dps": 0.88
+   }
+  }
+ ],
+ "price": 25.29,
+ "risk_free": 0.050199999999999995,
+ "country_risk_premium": 0.0,
+ "reporting_currency": "USD",
+ "beta_mode": "capm",
+ "beta_used": 0.8773900000000001,
+ "terminal_growth": 0.025,
+ "overrides": [],
+ "fair_value": {
+  "bear": 22.070570906566953,
+  "base": 25.259535408959085,
+  "bull": 26.610799623523167
+ },
+ "used": [
+  "pb_roe",
+  "fcfe"
+ ],
+ "weights": [
+  2,
+  1
+ ],
+ "upside": {
+  "bear": -0.1273004781903142,
+  "base": -0.0012046101637371853,
+  "bull": 0.05222616146789916
+ },
+ "implied_growth": -0.01641557944404956,
+ "reliability": {
+  "reliable": false,
+  "reasons": [
+   "methods disagree 2.4x (base 13.06-31.47)"
+  ]
+ },
+ "ticker": "FFIN",
+ "asof": "2026-12-26",
+ "quote_currency": "USD",
+ "financials_currency": "USD",
+ "fx_fin_to_quote": 1.0,
+ "price_date": "2026-12-24",
+ "sources": {
+  "income": "https://stockanalysis.com/stocks/ffin/financials/income-statement/",
+  "balance": "https://stockanalysis.com/stocks/ffin/financials/balance-sheet/",
+  "cashflow": "https://stockanalysis.com/stocks/ffin/financials/cash-flow-statement/",
+  "ratios": "https://stockanalysis.com/stocks/ffin/financials/ratios/",
+  "statistics": "https://stockanalysis.com/stocks/ffin/statistics/"
+ }
+}
