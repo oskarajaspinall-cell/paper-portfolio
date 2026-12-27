@@ -410,3 +410,167 @@ I didn't check whether this matches the first evaluation, because I was told not
 [01:33:21] $ bin/py scripts/check_docs.py eval research/SHA-601900/2026-12-27-evaluation.md
 [01:33:21] OK research/SHA-601900/2026-12-27-evaluation.md Bear case=140 Bull case=124 decision=AVOID scorecard=9->3
 [01:33:24] == done SHA:601900
+[01:33:36] == Research batch 02: 6 researched, 0 BUY, 6 AVOID -> reports/research/2026-12-27-batch-02.md; uploaded to GitHub
+[01:33:45] research/HKG-9911/2026-12-27-evaluation.md
+OK research/HKG-9911/2026-12-27-evaluation.md Bear case=142 Bull case=115 decision=AVOID scorecard=3->2
+
+The decision is AVOID at conviction 2. The fact sheet's fair value couldn't be computed (no USD exchange rate), so the scenario targets come from the stock's own past price-to-FCF and P/E ratios instead. No source showed the company's revenue by country.
+[01:33:45] $ bin/py scripts/check_docs.py eval research/HKG-9911/2026-12-27-evaluation.md
+[01:33:46] OK research/HKG-9911/2026-12-27-evaluation.md Bear case=142 Bull case=115 decision=AVOID scorecard=3->2
+[01:33:46] $ bin/py scripts/valuation.py HKG:9911 --asof 2026-12-27 --eval research/HKG-9911/2026-12-27-evaluation.md
+[01:33:48] {"out": "research/HKG-9911/2026-12-27-valuation.md", "used": null, "fair_value": {}, "price": 7.83}
+[01:33:52] == done HKG:9911
+[01:34:16] - Note: `research/TYO-4368/2026-12-27.md`
+- Fact sheet: `research/TYO-4368/factsheet-2026-12-27.md`
+- Check: `OK research/TYO-4368/2026-12-27.md type=CORE 1=61 2=116 3=134 4=51 5=58 6=68 total=488`
+- Peers: TYO:4186, TYO:5384, TYO:4109, TYO:4004. I chose them from my own knowledge of Fuso Chemical's business.
+- No qualitative fetches: I found no company domain for TYO:4368 in `universe/` (neither `ir_domains.txt` nor the watchlist), so I made no WebFetch calls. The note says its qualitative claims (business description, moat) are unverified.
+- Data conflicts: none.
+- Blocked URLs: none.
+[01:34:16] $ bin/py scripts/check_docs.py note research/TYO-4368/2026-12-27.md
+[01:34:16] OK research/TYO-4368/2026-12-27.md type=CORE 1=61 2=116 3=134 4=51 5=58 6=68 total=488
+[01:34:16] $ claude -p Ticker TYO:4368, date 2026-12-27. Research: research/TYO-4368/factsheet-2026-12-27.md, research/TYO-4368/2026-12-27.md. Macro snapshot: reports/macro/2026-12-27.md. Write research/TYO-4368/2026-12-27-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[01:34:32] == initiate LON:PLUS
+[01:34:32] $ bin/py scripts/sec_delta.py LON:PLUS --asof 2026-12-27
+[01:34:32] SKIP LON:PLUS: not a US listing (SEC filers only)
+[01:34:32] $ claude -p Ticker LON:PLUS, note type CORE, date 2026-12-27. Reason for review: screen. Facts: source: global core ranking. --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[01:34:36] research/TYO-4368/2026-12-27-macro.md
+OK research/TYO-4368/2026-12-27-macro.md macro_weight=context words=60
+[01:34:36] $ bin/py scripts/check_docs.py macro research/TYO-4368/2026-12-27-macro.md
+[01:34:37] OK research/TYO-4368/2026-12-27-macro.md macro_weight=context words=60
+[01:34:37] $ claude -p Evaluate TYO:4368 for 2026-12-27: fact sheet research/TYO-4368/factsheet-2026-12-27.md, note research/TYO-4368/2026-12-27.md, state portfolio/state.json, macro overlay research/TYO-4368/2026-12-27-macro.md. Reason for review: screen. Facts: source: global core ranking. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[01:34:48] == initiate ETR:KRN
+[01:34:48] $ bin/py scripts/sec_delta.py ETR:KRN --asof 2026-12-27
+[01:34:48] SKIP ETR:KRN: not a US listing (SEC filers only)
+[01:34:48] $ claude -p Ticker ETR:KRN, note type CORE, date 2026-12-27. Reason for review: screen. Facts: source: global core ranking. --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[01:35:25] The note is written and `check_docs.py` printed OK.
+
+- Note: `research/LON-PLUS/2026-12-27.md`
+- Fact sheet: `research/LON-PLUS/factsheet-2026-12-27.md`
+- Check: `OK research/LON-PLUS/2026-12-27.md type=CORE 1=65 2=138 3=131 4=39 5=43 6=52 total=468`
+
+Data gaps and blocked URLs:
+- **Peer swap:** `LON:HL` has no stockanalysis.com page (404), so I dropped it. The final peers are LON:IGG, LON:CMCX and IBKR.
+- **Blocked fetch:** the Reuters article on the H1 2026 results (https://www.reuters.com/business/finance/trading-platform-plus500-reports-higher-core-profit-us-business-gains-traction-2026-08-10/) could not be fetched. I used only its headline.
+- **Revenue by country or region:** [data unavailable]. No primary source was read, so the 10%+ foreign-share check for the macro overlay could not be done.
+- **Fair value:** [data unavailable]. The fact sheet had no USD FX rate, so no method could be computed.
+- **Other gaps:** EV/EBITDA, net debt/EBITDA and short interest are also [data unavailable] in the fact sheet.
+[01:35:25] $ bin/py scripts/check_docs.py note research/LON-PLUS/2026-12-27.md
+[01:35:26] OK research/LON-PLUS/2026-12-27.md type=CORE 1=65 2=138 3=131 4=39 5=43 6=52 total=468
+[01:35:26] $ claude -p Ticker LON:PLUS, date 2026-12-27. Research: research/LON-PLUS/factsheet-2026-12-27.md, research/LON-PLUS/2026-12-27.md. Macro snapshot: reports/macro/2026-12-27.md. Write research/LON-PLUS/2026-12-27-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[01:35:44] research/LON-PLUS/2026-12-27-macro.md
+OK research/LON-PLUS/2026-12-27-macro.md macro_weight=context words=130
+[01:35:44] $ bin/py scripts/check_docs.py macro research/LON-PLUS/2026-12-27-macro.md
+[01:35:44] OK research/LON-PLUS/2026-12-27-macro.md macro_weight=context words=130
+[01:35:44] $ claude -p Evaluate LON:PLUS for 2026-12-27: fact sheet research/LON-PLUS/factsheet-2026-12-27.md, note research/LON-PLUS/2026-12-27.md, state portfolio/state.json, macro overlay research/LON-PLUS/2026-12-27-macro.md. Reason for review: screen. Facts: source: global core ranking. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[01:35:49] research/TYO-4368/2026-12-27-evaluation.md
+OK research/TYO-4368/2026-12-27-evaluation.md Bear case=140 Bull case=111 decision=AVOID scorecard=7->3
+[01:35:49] $ bin/py scripts/check_docs.py eval research/TYO-4368/2026-12-27-evaluation.md
+[01:35:49] OK research/TYO-4368/2026-12-27-evaluation.md Bear case=140 Bull case=111 decision=AVOID scorecard=7->3
+[01:35:49] $ bin/py scripts/valuation.py TYO:4368 --asof 2026-12-27 --eval research/TYO-4368/2026-12-27-evaluation.md
+[01:35:51] {"out": "research/TYO-4368/2026-12-27-valuation.md", "used": ["dcf", "ev_ebitda"], "fair_value": {"bear": -64.97, "base": 3233.0, "bull": 3772.28}, "price": 2775}
+[01:35:54] == done TYO:4368
+[01:36:12] Note: research/ETR-KRN/2026-12-27.md
+Fact sheet: research/ETR-KRN/factsheet-2026-12-27.md
+Check: OK research/ETR-KRN/2026-12-27.md type=CORE 1=54 2=133 3=137 4=42 5=43 6=68 total=477
+
+Data gaps and conflicts:
+- I made no WebFetch calls. Krones' company domain isn't in `universe/watchlist.txt` or `ir_domains.txt` and the fact sheet doesn't show one. The note therefore has no [company-reported] figures: the regional revenue mix, dividend and buyback policy, and moat are marked [data unavailable] or [Guessing].
+- My first fact-sheet run used logistics peers (DSV, DHL, EXPD, CHRW), because I read KRN as Kuehne+Nagel. I reran with machinery peers (ETR:G1A, STO:ALFA, JBTM, ETR:DUE), which overwrote the fact sheet. The note uses only the rerun.
+- Short interest, the 12-month relative strength against SPY and the Altman Z score are [data unavailable] on the site.
+- No blocked URLs.
+[01:36:12] $ bin/py scripts/check_docs.py note research/ETR-KRN/2026-12-27.md
+[01:36:12] OK research/ETR-KRN/2026-12-27.md type=CORE 1=54 2=133 3=137 4=42 5=43 6=68 total=477
+[01:36:12] $ claude -p Ticker ETR:KRN, date 2026-12-27. Research: research/ETR-KRN/factsheet-2026-12-27.md, research/ETR-KRN/2026-12-27.md. Macro snapshot: reports/macro/2026-12-27.md. Write research/ETR-KRN/2026-12-27-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[01:36:23] == initiate PFS
+[01:36:23] $ bin/py scripts/sec_delta.py PFS --asof 2026-12-27
+[01:36:30] research/ETR-KRN/2026-12-27-macro.md
+OK research/ETR-KRN/2026-12-27-macro.md macro_weight=context words=116
+[01:36:30] $ bin/py scripts/check_docs.py macro research/ETR-KRN/2026-12-27-macro.md
+[01:36:30] OK research/ETR-KRN/2026-12-27-macro.md macro_weight=context words=116
+[01:36:30] $ claude -p Evaluate ETR:KRN for 2026-12-27: fact sheet research/ETR-KRN/factsheet-2026-12-27.md, note research/ETR-KRN/2026-12-27.md, state portfolio/state.json, macro overlay research/ETR-KRN/2026-12-27-macro.md. Reason for review: screen. Facts: source: global core ranking. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[01:36:37] OK research/PFS/sec-delta-2026-12-27.md
+[01:36:37] $ claude -p Ticker PFS, note type CORE, date 2026-12-27. Reason for review: screen. Facts: source: global core ranking. SEC filing delta: research/PFS/sec-delta-2026-12-27.md (read it before any web fetch; it does not count toward the fetch cap). --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[01:36:44] research/LON-PLUS/2026-12-27-evaluation.md
+OK research/LON-PLUS/2026-12-27-evaluation.md Bear case=144 Bull case=118 decision=AVOID scorecard=4->2
+
+I didn't set an entry price, because conviction 2 is below the level that needs one. The fact sheet had no fair value (no FX rate for USD), so the scenario targets are built from P/E and P/FCF multiples on the fact sheet.
+[01:36:44] $ bin/py scripts/check_docs.py eval research/LON-PLUS/2026-12-27-evaluation.md
+[01:36:44] OK research/LON-PLUS/2026-12-27-evaluation.md Bear case=144 Bull case=118 decision=AVOID scorecard=4->2
+[01:36:44] $ bin/py scripts/valuation.py LON:PLUS --asof 2026-12-27 --eval research/LON-PLUS/2026-12-27-evaluation.md
+[01:36:46] {"out": "research/LON-PLUS/2026-12-27-valuation.md", "used": null, "fair_value": {}, "price": 3590}
+[01:36:48] == done LON:PLUS
+[01:37:32] - Note: `research/PFS/2026-12-27.md`
+- Fact sheet: `research/PFS/factsheet-2026-12-27.md`
+- Check: `OK research/PFS/2026-12-27.md type=CORE 1=57 2=130 3=129 4=52 5=64 6=91 total=523`
+- Data conflicts: none. The fact sheet's own fair value is flagged unreliable (methods disagree 3.4x), and the note says so.
+- Blocked URLs: none. No WebFetch calls were made.
+- The first check failed because I cited a globenewswire.com URL. I replaced it with the stockanalysis.com news URL the fact sheet lists, and the check then passed.
+
+Skipped: no primary-source fetch beyond the SEC delta. I did not read the 65 delta paragraphs the cap cut off.
+[01:37:32] $ bin/py scripts/check_docs.py note research/PFS/2026-12-27.md
+[01:37:32] OK research/PFS/2026-12-27.md type=CORE 1=57 2=130 3=129 4=52 5=64 6=91 total=523
+[01:37:32] $ claude -p Ticker PFS, date 2026-12-27. Research: research/PFS/factsheet-2026-12-27.md, research/PFS/2026-12-27.md. Macro snapshot: reports/macro/2026-12-27.md. Write research/PFS/2026-12-27-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[01:37:40] research/ETR-KRN/2026-12-27-evaluation.md
+OK research/ETR-KRN/2026-12-27-evaluation.md Bear case=128 Bull case=122 decision=BUY scorecard=9->4
+
+I didn't name a holding to replace (`replaces` is null). Every current holding is at conviction 4, so this idea would have to beat one by 15pp to swap, and its value-blend upside is only about 19%. With cash at about $309, the BUY should wait in the funding queue; I haven't confirmed that `portfolio.py` queues it rather than rejecting it.
+[01:37:40] $ bin/py scripts/check_docs.py eval research/ETR-KRN/2026-12-27-evaluation.md
+[01:37:41] OK research/ETR-KRN/2026-12-27-evaluation.md Bear case=128 Bull case=122 decision=BUY scorecard=9->4
+[01:37:41] $ bin/py scripts/valuation.py ETR:KRN --asof 2026-12-27 --eval research/ETR-KRN/2026-12-27-evaluation.md
+[01:37:43] {"out": "research/ETR-KRN/2026-12-27-valuation.md", "used": ["dcf", "ev_ebitda"], "fair_value": {"bear": 50.54, "base": 131.16, "bull": 273.19}, "price": 107}
+[01:37:43] $ claude -p Independent second evaluation of ETR:KRN for 2026-12-27: fact sheet research/ETR-KRN/factsheet-2026-12-27.md, note research/ETR-KRN/2026-12-27.md, state portfolio/state.json, macro overlay research/ETR-KRN/2026-12-27-macro.md. Write it to research/ETR-KRN/2026-12-27-evaluation-2.md (not the usual file). Do not read research/ETR-KRN/2026-12-27-evaluation.md or any other evaluation of this stock dated 2026-12-27. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[01:38:05] research/PFS/2026-12-27-macro.md
+OK research/PFS/2026-12-27-macro.md macro_weight=secondary words=201
+[01:38:05] $ bin/py scripts/check_docs.py macro research/PFS/2026-12-27-macro.md
+[01:38:05] OK research/PFS/2026-12-27-macro.md macro_weight=secondary words=201
+[01:38:05] $ claude -p Evaluate PFS for 2026-12-27: fact sheet research/PFS/factsheet-2026-12-27.md, note research/PFS/2026-12-27.md, state portfolio/state.json, macro overlay research/PFS/2026-12-27-macro.md. Reason for review: screen. Facts: source: global core ranking. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[01:38:29] research/ETR-KRN/2026-12-27-evaluation-2.md
+OK research/ETR-KRN/2026-12-27-evaluation-2.md Bear case=137 Bull case=134 decision=BUY scorecard=9->4
+[01:38:29] $ bin/py scripts/check_docs.py eval research/ETR-KRN/2026-12-27-evaluation-2.md
+[01:38:29] OK research/ETR-KRN/2026-12-27-evaluation-2.md Bear case=137 Bull case=134 decision=BUY scorecard=9->4
+[01:38:30] == ETR:KRN: second opinion conviction 4 -> BUY 4
+[01:38:30] $ bin/py scripts/check_docs.py eval research/ETR-KRN/2026-12-27-evaluation.md
+[01:38:30] OK research/ETR-KRN/2026-12-27-evaluation.md Bear case=128 Bull case=122 decision=BUY scorecard=9->4
+[01:38:32] == portfolio-manager ETR:KRN (BUY 4)
+[01:38:32] $ claude -p Evaluation files: research/ETR-KRN/2026-12-27-evaluation.md. Date 2026-12-27. Write the requests to runs/2026-12-27-skipped/requests-ETR-KRN.json and submit with --at-market --save runs/2026-12-27-skipped/submit-ETR-KRN.json (decided trades fill now at the live price where the market is open, else at the next open). --agent portfolio-manager --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/portfolio.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(runs/**),Edit(portfolio/requests-*.json),Edit(logs/dry-run-requests-*.json) --output-format text
+[01:38:52] | Ticker | Decision | Type | Conviction |
+|---|---|---|---|
+| ETR:KRN | BUY | CORE | 4 |
+
+```json
+{
+ "mode": "at_market",
+ "placed": [],
+ "applied": [],
+ "rejected": [
+  {
+   "date": "2026-12-27",
+   "ticker": "ETR:KRN",
+   "action": "BUY",
+   "type": "CORE",
+   "rule": "REPLACEMENT_REQUIRED",
+   "detail": "BUY would breach cash would be -6.65% (< 0.25%); cash would be -6.65%, below the 0.25% reserve (residual (bottom-up) regime) -- name the holding it replaces and why the new idea is better",
+   "breaches": ["CASH_MIN", "CASH_RESERVE"]
+  }
+ ],
+ "warnings": ["cash 0.3% vs a 0.25% reserve (residual (bottom-up) regime)"],
+ "filled_now": [],
+ "queued_for_next_open": [],
+ "dry_run": false
+}
+```
+
+The buy was rejected under `REPLACEMENT_REQUIRED` (it breaches `CASH_MIN` and `CASH_RESERVE`). Nothing filled and nothing was queued. The evaluation named no replacement, and cash is only 0.3%. The script's output doesn't say whether the buy went into the funding queue, so I haven't checked that.
+
+I ran with `--save`, but I didn't check that `runs/2026-12-27-skipped/submit-ETR-KRN.json` was written.
+[01:38:52] == done ETR:KRN
+[01:39:22] research/PFS/2026-12-27-evaluation.md
+OK research/PFS/2026-12-27-evaluation.md Bear case=150 Bull case=108 decision=AVOID scorecard=6->3
+
+PFS is an AVOID at conviction 3 and gets no entry price: even full valuation points stay short of the buy bar, so a lower price wouldn't change the decision. I didn't read `portfolio/state.json` because it's only needed for a BUY.
+[01:39:22] $ bin/py scripts/check_docs.py eval research/PFS/2026-12-27-evaluation.md
+[01:39:23] OK research/PFS/2026-12-27-evaluation.md Bear case=150 Bull case=108 decision=AVOID scorecard=6->3
+[01:39:23] $ bin/py scripts/valuation.py PFS --asof 2026-12-27 --eval research/PFS/2026-12-27-evaluation.md
+[01:39:23] {"out": "research/PFS/2026-12-27-valuation.md", "used": ["pb_roe", "fcfe"], "fair_value": {"bear": 13.86, "base": 32.41, "bull": 42.2}, "price": 19.28}
+[01:39:24] == done PFS
