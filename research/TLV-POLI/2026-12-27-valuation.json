@@ -1,0 +1,140 @@
+{
+ "industry": {
+  "industry": "Banks - Regional",
+  "known": true,
+  "best": "P/B + sustainable ROE",
+  "second": "FCFE / DDM",
+  "best_models": [
+   "pb_roe"
+  ],
+  "second_models": [
+   "fcfe",
+   "ddm"
+  ],
+  "stockanalysis": "Neither"
+ },
+ "methods": [
+  {
+   "model": "pb_roe",
+   "label": "P/B + ROE",
+   "slot": "best",
+   "status": "ok",
+   "values": {
+    "bear": 6039.30851755611,
+    "base": 7834.708848379053,
+    "bull": 7988.950645311722
+   },
+   "cost_of_equity": 0.1052,
+   "assumptions": {
+    "roe": {
+     "bear": 0.11858,
+     "base": 0.1464,
+     "bull": 0.14879
+    },
+    "justified_pb": {
+     "bear": 1.1668329177057357,
+     "base": 1.5137157107231922,
+     "bull": 1.5435162094763095
+    },
+    "bvps": 51.758126
+   }
+  },
+  {
+   "model": "fcfe",
+   "label": "FCFE DCF",
+   "slot": "second",
+   "status": "ok",
+   "values": {
+    "bear": 7158.620879175383,
+    "base": 10203.8004265808,
+    "bull": 13043.290274605371
+   },
+   "implied_growth": -0.012273585156992894,
+   "discount_rate": 0.1052,
+   "cost_of_equity": 0.1052,
+   "assumptions": {
+    "cash_flow": "net income (cash flow distorted by float / balance-sheet flows)",
+    "growth": {
+     "bear": 0.027547261166440087,
+     "base": 0.061217348500713906,
+     "bull": 0.10477487166997546
+    },
+    "cash_flow_margin": {
+     "bear": 0.31475787855495774,
+     "base": 0.3918801939058172,
+     "bull": 0.42146450531022916
+    },
+    "cagr_3y": 0.09009452233288018,
+    "cagr_5y": 0.10477487166997546,
+    "terminal_growth": 0.025
+   }
+  },
+  {
+   "model": "ddm",
+   "label": "dividend discount",
+   "slot": "second",
+   "status": "ok",
+   "quote_ccy": true,
+   "values": {
+    "bear": 34.93985587583148,
+    "base": 39.683603491271825,
+    "bull": 45.77884615384615
+   },
+   "cost_of_equity": 0.1052,
+   "assumptions": {
+    "dividend_growth": {
+     "bear": 0.015000000000000001,
+     "base": 0.025,
+     "bull": 0.035
+    },
+    "dps": 3.105
+   }
+  }
+ ],
+ "price": 7580,
+ "risk_free": 0.050199999999999995,
+ "country_risk_premium": 0.015,
+ "reporting_currency": "ILS",
+ "beta_mode": "capm",
+ "beta_used": 0.8,
+ "terminal_growth": 0.025,
+ "overrides": [],
+ "fair_value": {
+  "bear": 6412.412638095867,
+  "base": 8624.406041112969,
+  "bull": 9673.730521742938
+ },
+ "used": [
+  "pb_roe",
+  "fcfe"
+ ],
+ "weights": [
+  2,
+  1
+ ],
+ "upside": {
+  "bear": -0.1540352720190149,
+  "base": 0.1377844381415525,
+  "bull": 0.27621774693178613
+ },
+ "implied_growth": -0.012273585156992894,
+ "reliability": {
+  "reliable": false,
+  "reasons": [
+   "methods disagree 257.1x (base 39.68-10203.80)"
+  ]
+ },
+ "ticker": "TLV:POLI",
+ "asof": "2026-12-27",
+ "quote_currency": "ILA",
+ "financials_currency": "ILS",
+ "fx_fin_to_quote": 100.0,
+ "price_date": "2026-12-25",
+ "sources": {
+  "income": "https://stockanalysis.com/quote/tlv/POLI/financials/income-statement/",
+  "balance": "https://stockanalysis.com/quote/tlv/POLI/financials/balance-sheet/",
+  "cashflow": "https://stockanalysis.com/quote/tlv/POLI/financials/cash-flow-statement/",
+  "ratios": "https://stockanalysis.com/quote/tlv/POLI/financials/ratios/",
+  "statistics": "https://stockanalysis.com/quote/tlv/POLI/statistics/"
+ }
+}
