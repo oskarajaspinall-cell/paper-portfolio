@@ -176,6 +176,58 @@
    "valuation": "research/SWX-PGHN/2026-12-19-valuation.json"
   },
   {
+   "added": "2026-12-27",
+   "currency": "EUR",
+   "decision_price": 107,
+   "expires": "2027-01-26",
+   "fair_value_base": 131.16040530164014,
+   "last_close": 107,
+   "price_date": "2026-12-23",
+   "request": {
+    "action": "BUY",
+    "conviction": 4,
+    "position_type": "CORE",
+    "reason": "Scorecard conviction 4: high ROIC, net cash and multiples below their own 5-year lows, with the ROIC dip judged a temporary volume reset rather than lost share. Python sizes it; cash is near the floor, so the buy waits in the funding queue rather than displacing a conviction-4 holding.",
+    "research_note": "research/ETR-KRN/2026-12-27.md",
+    "thesis": "A net-cash, high-ROIC beverage-equipment leader priced below its own 5-year multiple range after a growth-guidance reset that left margins intact.",
+    "ticker": "ETR:KRN",
+    "triggers": [
+     {
+      "check": {
+       "field": "roic",
+       "op": "<",
+       "source": "statistics",
+       "value": 12
+      },
+      "text": "ROIC (TTM, ratios page) falls below 12%"
+     },
+     {
+      "check": {
+       "field": "operatingMargin",
+       "op": "<",
+       "source": "statistics",
+       "value": 6.0
+      },
+      "text": "Operating margin (TTM) falls below 6.0%"
+     },
+     {
+      "check": {
+       "field": "fcfMargin",
+       "op": "<",
+       "source": "statistics",
+       "value": 2.0
+      },
+      "text": "FCF margin (TTM) falls below 2.0%"
+     },
+     {
+      "text": "Reported revenue growth turns negative on two consecutive quarterly reports"
+     }
+    ]
+   },
+   "ticker": "ETR:KRN",
+   "valuation": "research/ETR-KRN/2026-12-27-valuation.json"
+  },
+  {
    "added": "2026-12-19",
    "currency": "BRL",
    "decision_price": 14.84,
@@ -226,57 +278,6 @@
    },
    "ticker": "BVMF:ABEV3",
    "valuation": "research/BVMF-ABEV3/2026-12-19-valuation.json"
-  },
-  {
-   "added": "2026-12-27",
-   "currency": "EUR",
-   "decision_price": 107,
-   "expires": "2027-01-26",
-   "fair_value_base": 131.16040530164014,
-   "price_date": "2026-12-23",
-   "request": {
-    "action": "BUY",
-    "conviction": 4,
-    "position_type": "CORE",
-    "reason": "Scorecard conviction 4: high ROIC, net cash and multiples below their own 5-year lows, with the ROIC dip judged a temporary volume reset rather than lost share. Python sizes it; cash is near the floor, so the buy waits in the funding queue rather than displacing a conviction-4 holding.",
-    "research_note": "research/ETR-KRN/2026-12-27.md",
-    "thesis": "A net-cash, high-ROIC beverage-equipment leader priced below its own 5-year multiple range after a growth-guidance reset that left margins intact.",
-    "ticker": "ETR:KRN",
-    "triggers": [
-     {
-      "check": {
-       "field": "roic",
-       "op": "<",
-       "source": "statistics",
-       "value": 12
-      },
-      "text": "ROIC (TTM, ratios page) falls below 12%"
-     },
-     {
-      "check": {
-       "field": "operatingMargin",
-       "op": "<",
-       "source": "statistics",
-       "value": 6.0
-      },
-      "text": "Operating margin (TTM) falls below 6.0%"
-     },
-     {
-      "check": {
-       "field": "fcfMargin",
-       "op": "<",
-       "source": "statistics",
-       "value": 2.0
-      },
-      "text": "FCF margin (TTM) falls below 2.0%"
-     },
-     {
-      "text": "Reported revenue growth turns negative on two consecutive quarterly reports"
-     }
-    ]
-   },
-   "ticker": "ETR:KRN",
-   "valuation": "research/ETR-KRN/2026-12-27-valuation.json"
   }
  ],
  "holdings": {
@@ -345,16 +346,21 @@
    "exit_plan": null,
    "last_close": 30.75,
    "last_close_date": "2026-12-24",
+   "last_decision": {
+    "action": "HOLD",
+    "conviction": 4,
+    "date": "2026-12-26"
+   },
    "last_price_usd": 32.82451,
    "market_value_usd": 8140.48,
    "prev_close": 30.1,
    "prev_close_date": "2026-12-23",
    "reporting_currency": "EUR",
-   "research_note": "research/BME-CIE/2026-12-13.md",
+   "research_note": "research/BME-CIE/2026-12-26.md",
    "sector": "Consumer Discretionary",
    "shares": 248,
    "target_pct": 7.29,
-   "thesis": "A deleveraged, high-margin auto-parts supplier with improving returns trades below its own 5-year valuation floors while the price implies a shrinking top line.",
+   "thesis": "A deleveraged, high-margin auto-parts supplier with stable-to-improving margins and cash conversion trades below its own 5-year EV/EBITDA floor while the price implies a shrinking top line.",
    "triggers": [
     {
      "check": {
@@ -363,7 +369,7 @@
       "source": "statistics",
       "value": 12
      },
-     "text": "ROIC (TTM) falls below 12%"
+     "text": "TTM ROIC falls below 12%, showing returns eroding beyond a capital-base effect."
     },
     {
      "check": {
@@ -372,7 +378,7 @@
       "source": "statistics",
       "value": 12.5
      },
-     "text": "Operating margin (TTM) falls below 12.5%"
+     "text": "TTM operating margin falls below 12.5%, showing lost pricing power with OEMs."
     },
     {
      "check": {
@@ -381,10 +387,16 @@
       "source": "statistics",
       "value": 7
      },
-     "text": "FCF margin (TTM) falls below 7%"
+     "text": "TTM FCF margin falls below 7%, breaking the cash-conversion leg of the thesis."
     },
     {
-     "text": "Net debt / EBITDA (ratios page) rises above 2.5x"
+     "check": {
+      "field": "debtEbitda",
+      "op": ">",
+      "source": "statistics",
+      "value": 2.5
+     },
+     "text": "Net debt/EBITDA rises above 2.5x, reversing the deleveraging."
     }
    ],
    "type": "CORE"
@@ -893,18 +905,18 @@
    "last_decision": {
     "action": "HOLD",
     "conviction": 4,
-    "date": "2026-12-19"
+    "date": "2026-12-26"
    },
    "last_price_usd": 27.389999,
    "market_value_usd": 10024.74,
    "prev_close": 27.389999389648438,
    "prev_close_date": "2026-12-23",
    "reporting_currency": "USD",
-   "research_note": "research/RELY/2026-12-19.md",
+   "research_note": "research/RELY/2026-12-26.md",
    "sector": "Technology",
    "shares": 366,
    "target_pct": 7.0,
-   "thesis": "A net-cash, newly profitable digital remitter with margins at record levels and a 6.91% FCF yield still trades low in its own P/FCF range, below its base fair value.",
+   "thesis": "A net-cash, newly profitable digital remitter with record margins and a 6.73% FCF yield, still low in its own P/FCF range and below its base fair value, whose margin expansion has room to run.",
    "triggers": [
     {
      "check": {
@@ -913,7 +925,7 @@
       "source": "statistics",
       "value": 8
      },
-     "text": "TTM operating margin falls below 8%, reversing most of the step-up from 2.2% a year earlier to 13.0%."
+     "text": "TTM operating margin falls below 8%, reversing most of the step-up to 13.0%."
     },
     {
      "check": {
@@ -931,16 +943,16 @@
       "source": "statistics",
       "value": 58
      },
-     "text": "Gross margin falls below 58%, signalling take-rate compression from competition."
+     "text": "Gross margin falls below 58%, showing take-rate pressure."
     },
     {
      "check": {
-      "field": "roic",
-      "op": "<",
+      "field": "sharesgrowthyoy",
+      "op": ">",
       "source": "statistics",
-      "value": 25
+      "value": 4
      },
-     "text": "ROIC falls below 25%, showing the profit step-up was not durable."
+     "text": "Share count growth YoY rises above 4%, showing dilution outrunning the buyback."
     }
    ],
    "type": "CORE"
@@ -1025,18 +1037,18 @@
    "last_decision": {
     "action": "HOLD",
     "conviction": 4,
-    "date": "2026-12-19"
+    "date": "2026-12-26"
    },
    "last_price_usd": 67.888681,
    "market_value_usd": 8486.09,
    "prev_close": 11165.0,
    "prev_close_date": "2026-12-24",
    "reporting_currency": "JPY",
-   "research_note": "research/TYO-2875/2026-12-19.md",
+   "research_note": "research/TYO-2875/2026-12-26.md",
    "sector": "Consumer Staples",
    "shares": 125,
    "target_pct": 8.01,
-   "thesis": "A net-cash, high-ROIC Japanese noodle and food maker with rising rolling margins trades below its own 5-year minimum P/FCF, low in its P/E range and well below peers, pricing little growth.",
+   "thesis": "A net-cash, high-ROIC Japanese noodle and food maker with still-rising rolling margins trades below its 5-year minimum P/FCF, low in its P/E range and well below peers, pricing little growth.",
    "triggers": [
     {
      "check": {
@@ -1054,7 +1066,7 @@
       "source": "statistics",
       "value": 13
      },
-     "text": "TTM operating margin falls below 13%, back under the FY2024 level of 13.6%, showing the margin gains were input-cost relief."
+     "text": "TTM operating margin falls below 13%, a giveback toward FY2023-FY2024 levels."
     },
     {
      "check": {
@@ -1063,16 +1075,10 @@
       "source": "statistics",
       "value": 28
      },
-     "text": "TTM gross margin falls below 28%, under the FY2024 level of 28.7%, signalling lost pricing power."
+     "text": "TTM gross margin falls below 28%, showing input-cost pressure the brand cannot pass on."
     },
     {
-     "check": {
-      "field": "fcfMargin",
-      "op": "<",
-      "source": "statistics",
-      "value": 6
-     },
-     "text": "TTM FCF margin falls below 6%, back to the level of a year earlier, showing the cash recovery was transitory."
+     "text": "Net debt/EBITDA rises above 0x on the ratios page, ending the net cash position."
     }
    ],
    "type": "CORE"
@@ -1080,7 +1086,7 @@
  },
  "inception_date": "2026-10-07",
  "last_marked": "2026-12-27",
- "last_scan": "2026-12-19",
+ "last_scan": "2026-12-26",
  "last_sold": {
   "BUD:RICHTER": "2026-12-21",
   "CI": "2026-12-15",

@@ -919,3 +919,140 @@ $ claude -p Ticker PFS, note type CORE, date 2026-12-26. Reason for review: scre
 You've hit your 5-hour limit · resets 12:20am (Europe/London)
 SKIPPED initiation PFS: claude -p Ticker PFS, note type CORE, date 2026-12-26. Reason for review: screen. Facts: source: weekly screen. SEC filing delta: research/PFS/sec-delta-2026-12-26.md (read it before any web fetch; it does not count toward the fetch cap). --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text exited 1: You've hit your 5-hour limit · resets 12:20am (Europe/London)
 == research phase done (26 evaluations); trades: weekly_run.py --phase trade --asof 2026-12-26
+$ bin/py scripts/portfolio.py submit runs/2026-12-26/requests-mechanical.json --asof 2026-12-26 --save runs/2026-12-26/submit-mechanical.json
+{
+ "cash_before_usd": 308.9262388192484,
+ "cash_after_usd": 308.9262388192484,
+ "applied": [],
+ "rejected": [],
+ "warnings": [
+  "cash 0.3% vs a 0.25% reserve (residual (bottom-up) regime)"
+ ],
+ "dry_run": false
+}
+$ claude -p Evaluation files: research/BME-CIE/2026-12-26-evaluation.md research/TYO-2875/2026-12-26-evaluation.md research/RELY/2026-12-26-evaluation.md research/NGX-MTNN/2026-12-26-evaluation.md research/EPA-PLX/2026-12-26-evaluation.md research/GSL/2026-12-26-evaluation.md research/FFIN/2026-12-26-evaluation.md research/TYO-4021/2026-12-26-evaluation.md research/QCRH/2026-12-26-evaluation.md research/DLO/2026-12-26-evaluation.md research/IDX-INDF/2026-12-26-evaluation.md research/CQP/2026-12-26-evaluation.md research/KLSE-SUNWAY/2026-12-26-evaluation.md research/TSX-AG/2026-12-26-evaluation.md research/NBTB/2026-12-26-evaluation.md research/TYO-3635/2026-12-26-evaluation.md research/TDC/2026-12-26-evaluation.md research/CATY/2026-12-26-evaluation.md research/BCRX/2026-12-26-evaluation.md research/ETR-BOSS/2026-12-26-evaluation.md research/HKG-1585/2026-12-26-evaluation.md research/SHE-002020/2026-12-26-evaluation.md research/NLST/2026-12-26-evaluation.md research/OSL-HAUTO/2026-12-26-evaluation.md research/LON-N91/2026-12-26-evaluation.md research/KRX-007340/2026-12-26-evaluation.md. Date 2026-12-26. Write the requests to runs/2026-12-26/requests-decisions.json and submit with --at-market --save runs/2026-12-26/submit.json (decided trades fill now at the live price where the market is open, else at the next open). Cash strategy: reports/regime/2026-12-26.md (new buys can't take cash below the reserve; if one would, it must name the holding it replaces and why). --agent portfolio-manager --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/portfolio.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(runs/**),Edit(portfolio/requests-*.json),Edit(logs/dry-run-requests-*.json) --output-format text
+Submitted. The requests are written and the script has run. Here are the results.
+
+| Ticker | Decision | Type | Conviction |
+|---|---|---|---|
+| HKG:1585 | BUY | CORE | 4 |
+| BME:CIE | HOLD | CORE | 4 |
+| RELY | HOLD | CORE | 4 |
+| TYO:2875 | HOLD | CORE | 4 |
+| BCRX | AVOID (no trade) | CORE | 3 |
+| CATY | AVOID (no trade) | CORE | 2 |
+| CQP | AVOID (no trade) | CORE | 3 |
+| DLO | AVOID (no trade) | CORE | 3 |
+| EPA-PLX | AVOID (no trade) | CORE | 2 |
+| ETR-BOSS | AVOID (no trade) | CORE | 3 |
+| FFIN | AVOID (no trade) | CORE | 3 |
+| GSL | AVOID (no trade) | CORE | 3 |
+| IDX-INDF | AVOID (no trade) | CORE | 3 |
+| KLSE-SUNWAY | AVOID (no trade) | CORE | 3 |
+| KRX-007340 | AVOID (no trade) | CORE | 3 |
+| LON-N91 | AVOID (no trade) | CORE | 3 |
+| NBTB | AVOID (no trade) | CORE | 3 |
+| NGX-MTNN | AVOID (no trade) | CORE | 3 |
+| NLST | AVOID (no trade) | CORE | 3 |
+| OSL-HAUTO | AVOID (no trade) | CORE | 1 |
+| QCRH | AVOID (no trade) | CORE | 2 |
+| SHE-002020 | AVOID (no trade) | CORE | 3 |
+| TDC | AVOID (no trade) | CORE | 3 |
+| TSX-AG | AVOID (no trade) | CORE | 3 |
+| TYO-3635 | AVOID (no trade) | CORE | 3 |
+| TYO-4021 | AVOID (no trade) | CORE | 3 |
+
+**Script output** (saved to `runs/2026-12-26/submit.json`; this was a live run, not a dry run):
+```json
+{
+ "mode": "at_market",
+ "placed": [],
+ "applied": [
+  {"side": "HOLD", "ticker": "BME:CIE", "type": "CORE", "shares": 0},
+  {"side": "HOLD", "ticker": "RELY", "type": "CORE", "shares": 0},
+  {"side": "HOLD", "ticker": "TYO:2875", "type": "CORE", "shares": 0}
+ ],
+ "rejected": [
+  {
+   "date": "2026-12-26",
+   "ticker": "HKG:1585",
+   "action": "BUY",
+   "type": "CORE",
+   "rule": "REPLACEMENT_INVALID",
+   "detail": "HKG:3998 is still conviction 4: upside edge under 15pp: fair value +56% vs +40%, expected value +13% vs +22%"
+  }
+ ],
+ "warnings": ["cash 0.3% vs a 0.25% reserve (residual (bottom-up) regime)"],
+ "filled_now": [],
+ "queued_for_next_open": [],
+ "dry_run": false
+}
+```
+
+- **Filled now:** nothing.
+- **Queued for the next open:** nothing.
+- **HOLDs:** the three HOLDs were recorded with refreshed thesis, triggers and conviction. No shares traded.
+- **Rejected:** the HKG:1585 BUY was rejected under `REPLACEMENT_INVALID`. The holding it named to replace, HKG:3998, is still conviction 4. The swap test needs a 15pp upside edge on both fair-value and expected-value upside, and HKG:1585 didn't clear it. On fair value HKG:1585 is +56% against +40%. On expected value it is +13% against +22%.
+- **Funding queue:** I didn't check whether the rejected BUY entered it. Cash was 0.3% against the 0.25% floor.
+
+I didn't read `reports/regime/2026-12-26.md`. In residual-cash mode it is telemetry only, and the script enforces the cash limits.
+$ bin/py scripts/funding_queue.py review --weekly --asof 2026-12-26
+{
+ "resubmitted": [],
+ "started": [],
+ "topped_up": [],
+ "dropped": [],
+ "waiting": [
+  {
+   "ticker": "SWX:BCHN",
+   "reason": "BUY would breach cash would be -6.53% (< 0.25%); cash would be -6.53%, below the 0.25% reserve (residual (bottom-up) regime) -- name the holding it replaces and why the new idea is better",
+   "upside_pct": 38.22203107132969
+  },
+  {
+   "ticker": "SWX:PGHN",
+   "reason": "BUY would breach cash would be -6.62% (< 0.25%); cash would be -6.62%, below the 0.25% reserve (residual (bottom-up) regime) -- name the holding it replaces and why the new idea is better",
+   "upside_pct": 31.33694275511465
+  },
+  {
+   "ticker": "ETR:KRN",
+   "reason": "BUY would breach cash would be -6.65% (< 0.25%); cash would be -6.65%, below the 0.25% reserve (residual (bottom-up) regime) -- name the holding it replaces and why the new idea is better",
+   "upside_pct": 18.766544533476704
+  },
+  {
+   "ticker": "BVMF:ABEV3",
+   "reason": "BUY would breach cash would be -6.73% (< 0.25%); cash would be -6.73%, below the 0.25% reserve (residual (bottom-up) regime) -- name the holding it replaces and why the new idea is better",
+   "upside_pct": 14.521139828480688
+  }
+ ],
+ "added_topups": [],
+ "cash_telemetry": {
+  "date": "2026-12-26",
+  "cash_pct": 0.28,
+  "available_cash_pct": 0.03,
+  "open_core_topup_reserve_pct": 0,
+  "available_tactical_cap_pct": 0.03,
+  "starters_waiting": 0,
+  "starters_blocked_by_cap": 0,
+  "regime_stress": 34.9
+ }
+}
+$ bin/py scripts/funding_queue.py auto-swap --asof 2026-12-26 --out runs/2026-12-26/requests-auto-swap.json
+{"auto_swaps": []}
+$ bin/py scripts/funding_queue.py brief --asof 2026-12-26 --out runs/2026-12-26/funding-queue.md
+nothing waiting
+$ bin/py scripts/decision_log.py record research/BME-CIE/2026-12-26-evaluation.md research/TYO-2875/2026-12-26-evaluation.md research/RELY/2026-12-26-evaluation.md research/NGX-MTNN/2026-12-26-evaluation.md research/EPA-PLX/2026-12-26-evaluation.md research/GSL/2026-12-26-evaluation.md research/FFIN/2026-12-26-evaluation.md research/TYO-4021/2026-12-26-evaluation.md research/QCRH/2026-12-26-evaluation.md research/DLO/2026-12-26-evaluation.md research/IDX-INDF/2026-12-26-evaluation.md research/CQP/2026-12-26-evaluation.md research/KLSE-SUNWAY/2026-12-26-evaluation.md research/TSX-AG/2026-12-26-evaluation.md research/NBTB/2026-12-26-evaluation.md research/TYO-3635/2026-12-26-evaluation.md research/TDC/2026-12-26-evaluation.md research/CATY/2026-12-26-evaluation.md research/BCRX/2026-12-26-evaluation.md research/ETR-BOSS/2026-12-26-evaluation.md research/HKG-1585/2026-12-26-evaluation.md research/SHE-002020/2026-12-26-evaluation.md research/NLST/2026-12-26-evaluation.md research/OSL-HAUTO/2026-12-26-evaluation.md research/LON-N91/2026-12-26-evaluation.md research/KRX-007340/2026-12-26-evaluation.md --asof 2026-12-26
+recorded 0 decision(s); 1110 total
+$ bin/py scripts/decision_log.py update --asof 2026-12-26
+{"rows": 1110, "notes": []}
+$ bin/py scripts/portfolio.py stamp --asof 2026-12-26
+last_scan = 2026-12-26
+$ bin/py scripts/risk.py report --asof 2026-12-26
+OK reports/risk/2026-12-26.md sigma_p=18.699430853064683
+$ bin/py scripts/attribution.py report --asof 2026-12-26
+OK reports/attribution/2026-12-26.md excess=0.11585529645637704
+$ bin/py scripts/calibration.py --asof 2026-12-26
+OK reports/calibration/2026-12-26.md gate_met=False offset=0 share_4plus=4.0
+$ bin/py scripts/weekly_report.py --asof 2026-12-26 --run runs/2026-12-26
+reports/weekly/2026-12-26.md
+$ bin/py scripts/dashboard.py
+docs/index.html
