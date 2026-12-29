@@ -14,6 +14,11 @@ DAY=$(date +%F); [ -n "${PP_ASOF:-}" ] && DAY=$(date -j -v-1d -f %F "$PP_ASOF" +
 LOG="logs/fills-$DAY.log"
 exec >>"$LOG" 2>&1
 echo "== start $(date)"
+# launchd fires at 21:30 LOCAL time: east of London (owner in CET, 2026-12-29) that is before the US close, so wait
+# until 16:15 New York. Only while New York is inside its trading day, so a run west of New York never waits.
+while ny=$(TZ=America/New_York date +%H%M); [ "${PP_ASOF:-}" = "" ] && [ "$ny" -ge 0900 ] && [ "$ny" -lt 1615 ]; do
+  echo "waiting for the US close (New York $ny)"; sleep 300
+done
 LOCK=/tmp/paper-portfolio-review.lock      # same lock as the weekly review: never runs alongside it
 if ! mkdir "$LOCK" 2>/dev/null; then echo "weekly review running; skipping"; exit 0; fi
 trap 'rmdir "$LOCK"' EXIT
