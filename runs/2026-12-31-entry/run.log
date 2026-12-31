@@ -1,0 +1,69 @@
+[16:30:26] == re-research LRN (entry price hit)
+[16:30:26] == re-research ATAT (entry price hit)
+[16:30:26] $ bin/py scripts/sec_delta.py LRN --asof 2026-12-31
+[16:30:26] $ bin/py scripts/sec_delta.py ATAT --asof 2026-12-31
+[16:30:34] SKIP ATAT: no 10-K/10-Q with a comparable earlier filing
+[16:30:34] $ claude -p Ticker ATAT, note type CORE, date 2026-12-31. Reason for review: entry_hit. Facts: entry price: 36.7944; price: traded at 36.725 at 10:30 ET. --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:30:41] OK research/LRN/sec-delta-2026-12-31.md
+[16:30:41] $ claude -p Ticker LRN, note type CORE, date 2026-12-31. Reason for review: entry_hit. Facts: entry price: 78.841; price: traded at 77.93 at 10:28 ET. SEC filing delta: research/LRN/sec-delta-2026-12-31.md (read it before any web fetch; it does not count toward the fetch cap). --agent researcher --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/fact_sheet.py:*),Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:32:59] Note: research/ATAT/2026-12-31.md
+Fact sheet: research/ATAT/factsheet-2026-12-31.md
+check_docs: OK research/ATAT/2026-12-31.md type=CORE 1=56 2=111 3=150 4=39 5=40 6=38 total=434
+
+Data conflicts: none.
+Data gaps:
+- The fair value is [data unavailable] because there is no CNY FX rate.
+- The revenue segment mix is [data unavailable].
+Blocked URL: https://ir.yaduo.com returned HTTP 403.
+[16:32:59] $ bin/py scripts/check_docs.py note research/ATAT/2026-12-31.md
+[16:32:59] OK research/ATAT/2026-12-31.md type=CORE 1=56 2=111 3=150 4=39 5=40 6=38 total=434
+[16:32:59] $ bin/py scripts/macro_data.py --asof 2026-12-31
+[16:33:13] - Note: `research/LRN/2026-12-31.md`
+- Fact sheet: `research/LRN/factsheet-2026-12-31.md`
+- check_docs: `OK research/LRN/2026-12-31.md type=CORE 1=50 2=137 3=139 4=57 5=56 6=71 total=510`
+- Data conflicts: none. The fact sheet flags the fair value as unreliable (methods disagree 3.1x), and the note says so.
+- Blocked URLs: none. I made one WebFetch (the stockanalysis.com Q1 transcript).
+- Headlines: two "LRN Corporation" headlines are about a different company (ethics and compliance), so I ignored them.
+- Section 6: I dropped the intraday 77.93 and 78.841 entry figures. They aren't in the fact sheet, so `check_docs` rejected them. The note cites the last close of 78.20 instead.
+[16:33:13] $ bin/py scripts/check_docs.py note research/LRN/2026-12-31.md
+[16:33:13] OK research/LRN/2026-12-31.md type=CORE 1=50 2=137 3=139 4=57 5=56 6=71 total=510
+[16:33:13] $ bin/py scripts/macro_data.py --asof 2026-12-31
+[16:35:08] {"out": "reports/macro/2026-12-31.md", "series": 24, "unavailable": []}
+[16:35:08] $ claude -p Ticker ATAT, date 2026-12-31. Research: research/ATAT/factsheet-2026-12-31.md, research/ATAT/2026-12-31.md. Macro snapshot: reports/macro/2026-12-31.md. Write research/ATAT/2026-12-31-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:35:12] {"out": "reports/macro/2026-12-31.md", "series": 24, "unavailable": []}
+[16:35:12] $ claude -p Ticker LRN, date 2026-12-31. Research: research/LRN/factsheet-2026-12-31.md, research/LRN/2026-12-31.md. Macro snapshot: reports/macro/2026-12-31.md. Write research/LRN/2026-12-31-macro.md. --agent macro-overlay --permission-mode dontAsk --allowedTools Read,Glob,Grep,WebFetch,Bash(bin/py scripts/check_docs.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:35:27] research/LRN/2026-12-31-macro.md
+OK research/LRN/2026-12-31-macro.md macro_weight=context words=51
+[16:35:27] $ bin/py scripts/check_docs.py macro research/LRN/2026-12-31-macro.md
+[16:35:27] OK research/LRN/2026-12-31-macro.md macro_weight=context words=51
+[16:35:27] $ claude -p Evaluate LRN for 2026-12-31: fact sheet research/LRN/factsheet-2026-12-31.md, note research/LRN/2026-12-31.md, state portfolio/state.json, macro overlay research/LRN/2026-12-31-macro.md. Reason for review: entry_hit. Facts: entry price: 78.841; price: traded at 77.93 at 10:28 ET. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:35:30] research/ATAT/2026-12-31-macro.md
+OK research/ATAT/2026-12-31-macro.md macro_weight=context words=82
+[16:35:30] $ bin/py scripts/check_docs.py macro research/ATAT/2026-12-31-macro.md
+[16:35:30] OK research/ATAT/2026-12-31-macro.md macro_weight=context words=82
+[16:35:30] $ claude -p Evaluate ATAT for 2026-12-31: fact sheet research/ATAT/factsheet-2026-12-31.md, note research/ATAT/2026-12-31.md, state portfolio/state.json, macro overlay research/ATAT/2026-12-31-macro.md. Reason for review: entry_hit. Facts: entry price: 36.7944; price: traded at 36.725 at 10:30 ET. --agent evaluator --permission-mode dontAsk --allowedTools Read,Glob,Grep,Bash(bin/py scripts/check_docs.py:*),Bash(bin/py scripts/scorecard.py:*),Edit(research/**),Edit(reports/**),Edit(runs/**) --output-format text
+[16:37:17] research/ATAT/2026-12-31-evaluation.md
+OK research/ATAT/2026-12-31-evaluation.md Bear case=143 Bull case=131 decision=AVOID scorecard=7->3
+
+The decision is AVOID at conviction 3, with a new entry price of 30.07, the 52-week low. There was no fair value to anchor it to because the fact sheet has no CNY exchange rate.
+
+I didn't check what the portfolio caps would allow, because the result was AVOID. A BUY would have needed a holding named to replace it: ATAT reports in CNY, and China/HK exposure is already at about 25%.
+[16:37:17] $ bin/py scripts/check_docs.py eval research/ATAT/2026-12-31-evaluation.md
+[16:37:18] OK research/ATAT/2026-12-31-evaluation.md Bear case=143 Bull case=131 decision=AVOID scorecard=7->3
+[16:37:18] $ bin/py scripts/valuation.py ATAT --asof 2026-12-31 --eval research/ATAT/2026-12-31-evaluation.md
+[16:37:19] {"out": "research/ATAT/2026-12-31-valuation.md", "used": null, "fair_value": {}, "price": 37.21}
+[16:37:20] == ATAT: AVOID 3
+[16:37:23] research/LRN/2026-12-31-evaluation.md
+OK research/LRN/2026-12-31-evaluation.md Bear case=137 Bull case=119 decision=AVOID scorecard=9->3
+
+- **Decision:** AVOID at conviction 3, the same as 12 December.
+- **Why the 4 was vetoed:** the raw scorecard gave 4 (total 9) only because the price slipped 2.8% since the last review. The checker rejected that as new evidence because it needs a move of more than 10%. Re-scoring the 12 December evaluation still gives 3, so no rule change explains it, and the no_new_evidence veto applies.
+- **Conflicting rules:** the old entry price of 78.841 was meant to be where this same evidence earns a 4. The 30-day consistency rule blocks a BUY at that level anyway. You may want to reconcile the two rules.
+- **New entry price:** 72.40, more than 10% below the 12 December price. The Jan 26, 2027 results will probably settle it first.
+
+I didn't check whether a BUY would actually fit the portfolio. If it ever does, note that all 12 holdings are at conviction 4 and cash is about $322, so it would wait in the funding queue.
+[16:37:23] $ bin/py scripts/check_docs.py eval research/LRN/2026-12-31-evaluation.md
+[16:37:23] OK research/LRN/2026-12-31-evaluation.md Bear case=137 Bull case=119 decision=AVOID scorecard=9->3
+[16:37:23] $ bin/py scripts/valuation.py LRN --asof 2026-12-31 --eval research/LRN/2026-12-31-evaluation.md
+[16:37:23] {"out": "research/LRN/2026-12-31-valuation.md", "used": ["dcf", "ev_ebitda"], "fair_value": {"bear": 86.09, "base": 171.06, "bull": 216.74}, "price": 78.2}
+[16:37:24] == LRN: AVOID 3
